@@ -137,6 +137,14 @@
             </a>
         </li>
 
+        <!-- Test -->
+        <li>
+            <a href="<?php echo URLROOT; ?>/">
+                <span class="icon"><span class="mif-flask"></span></span>
+                <span class="caption">Test</span>
+            </a>
+        </li>
+
         <?php if (isset($_SESSION['user_id'])): ?>
             <!-- Groupe : Mon Compte -->
             <li class="item-header"><?php echo $data['txt']['SYS_ACCOUNT'] ?? 'Mon Compte'; ?></li>
