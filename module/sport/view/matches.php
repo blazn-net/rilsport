@@ -34,7 +34,7 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 1.2; min-width: 140px;">
-        <label class="text-bold d-block"><span class="mif-filter mr-1"></span><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'Statut'; ?></label>
+        <label class="text-bold d-block"><span class="mif-filter-list mr-1"></span><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'Statut'; ?></label>
         <select name="status" data-role="select">
             <option value="">-- Tous les statuts --</option>
             <?php foreach ($data['statuses'] as $st): ?>
@@ -45,8 +45,8 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 0 0 auto; padding-bottom: 2px;">
-        <button type="submit" class="button info mr-1"><span class="mif-filter"></span> <span class="btn-text">Filtrer</span></button>
-        <a href="<?php echo URLROOT; ?>/sport/matches" class="button light"><span class="mif-reload"></span> <span class="btn-text">Réinitialiser</span></a>
+        <button type="submit" class="button info mr-1"><span class="mif-filter-list"></span> <span class="btn-text">Filtrer</span></button>
+        <a href="<?php echo URLROOT; ?>/sport/matches" class="button light"><span class="mif-refresh"></span> <span class="btn-text">Réinitialiser</span></a>
     </div>
 </form>
 <?php $matchFiltersHtml = ob_get_clean();

@@ -34,8 +34,8 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 0 0 auto; padding-bottom: 2px;">
-        <button type="submit" class="button info mr-1"><span class="mif-filter"></span> <span class="btn-text">Filtrer</span></button>
-        <a href="<?php echo URLROOT; ?>/sport/competition-editions" class="button light"><span class="mif-reload"></span> <span class="btn-text">Réinitialiser</span></a>
+        <button type="submit" class="button info mr-1"><span class="mif-filter-list"></span> <span class="btn-text">Filtrer</span></button>
+        <a href="<?php echo URLROOT; ?>/sport/competition-editions" class="button light"><span class="mif-refresh"></span> <span class="btn-text">Réinitialiser</span></a>
     </div>
 </form>
 <?php $editionsFiltersHtml = ob_get_clean();

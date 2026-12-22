@@ -250,8 +250,8 @@ public function getAllObjects(string $search = '') {
 - `status_id = 3` → `badge warning`
 
 ### Boutons Filtrer / Réinitialiser
-- Filtrer       : `button info` + `mif-filter` (bleu professionnel `#0072c6`, texte blanc)
-- Réinitialiser : `button light` + `mif-reload` (gris clair neutre `#e2e8f0`, texte sombre `#334155`)
+- Filtrer       : `button info` + `mif-filter-list` (bleu professionnel `#0072c6`, texte blanc)
+- Réinitialiser : `button light` + `mif-refresh` (gris clair neutre `#e2e8f0`, texte sombre `#334155`)
 - *Règle : Le rouge est strictement réservé aux suppressions (`mif-bin`, bouton `alert`). Le marron (`secondary` Metro) est interdit.*
 
 ---

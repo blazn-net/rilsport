@@ -89,11 +89,11 @@ ob_start();
 
                     <div style="flex: 0 0 auto; padding-bottom: 2px;">
                         <button type="submit" class="button info mr-1" id="btn-filter-submit">
-                            <span class="mif-filter"></span>
+                            <span class="mif-filter-list"></span>
                             <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_FILTER'] ?? 'Filtrer'); ?></span>
                         </button>
                         <a href="<?php echo htmlspecialchars($listUrl); ?>" class="button light" id="btn-filter-reset">
-                            <span class="mif-reload"></span>
+                            <span class="mif-refresh"></span>
                             <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_RESET'] ?? 'Réinitialiser'); ?></span>
                         </a>
                     </div>

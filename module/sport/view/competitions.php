@@ -23,7 +23,7 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 1.2; min-width: 160px;">
-        <label class="text-bold d-block"><span class="mif-filter mr-1"></span><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'Type'; ?></label>
+        <label class="text-bold d-block"><span class="mif-filter-list mr-1"></span><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'Type'; ?></label>
         <select name="type" data-role="select">
             <option value="">-- Tous les types --</option>
             <?php foreach ($data['types'] as $t): ?>
@@ -34,8 +34,8 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 0 0 auto; padding-bottom: 2px;">
-        <button type="submit" class="button info mr-1"><span class="mif-filter"></span> <span class="btn-text">Filtrer</span></button>
-        <a href="<?php echo URLROOT; ?>/sport/competitions" class="button light"><span class="mif-reload"></span> <span class="btn-text">Réinitialiser</span></a>
+        <button type="submit" class="button info mr-1"><span class="mif-filter-list"></span> <span class="btn-text">Filtrer</span></button>
+        <a href="<?php echo URLROOT; ?>/sport/competitions" class="button light"><span class="mif-refresh"></span> <span class="btn-text">Réinitialiser</span></a>
     </div>
 </form>
 <?php $compFiltersHtml = ob_get_clean();

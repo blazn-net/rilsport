@@ -198,11 +198,11 @@ $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array
                 </div>
                 <div style="flex: 0 0 auto; padding-bottom: 2px;">
                     <button type="button" class="button info mr-1" id="btn-zone-filter" onclick="applyZoneSearch()">
-                        <span class="mif-filter"></span>
+                        <span class="mif-filter-list"></span>
                         <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_FILTER'] ?? 'Filtrer'); ?></span>
                     </button>
                     <button type="button" class="button light" id="btn-zone-reset" onclick="resetZoneSearch()">
-                        <span class="mif-reload"></span>
+                        <span class="mif-refresh"></span>
                         <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_RESET'] ?? 'Réinitialiser'); ?></span>
                     </button>
                 </div>

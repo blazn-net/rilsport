@@ -41,7 +41,7 @@
     <!-- Sélecteur de groupe / filtres -->
     <div class="list-filter-section mb-4">
         <div class="list-filter-summary d-flex flex-justify-between flex-align-center" onclick="this.parentElement.classList.toggle('collapsed')">
-            <span><span class="mif-filter mr-1"></span> Filtres de sélection</span>
+            <span><span class="mif-filter-list mr-1"></span> Filtres de sélection</span>
             <span class="list-filter-arrow">▼</span>
         </div>
         <div class="list-filter-body">
@@ -58,8 +58,8 @@
                     </select>
                 </div>
                 <div style="flex: 0 0 auto; padding-bottom: 2px;">
-                    <button type="submit" class="button info mr-1"><span class="mif-filter"></span> <span class="btn-text">Afficher</span></button>
-                    <a href="<?php echo URLROOT; ?>/sport/standings" class="button light"><span class="mif-reload"></span> <span class="btn-text">Réinitialiser</span></a>
+                    <button type="submit" class="button info mr-1"><span class="mif-filter-list"></span> <span class="btn-text">Afficher</span></button>
+                    <a href="<?php echo URLROOT; ?>/sport/standings" class="button light"><span class="mif-refresh"></span> <span class="btn-text">Réinitialiser</span></a>
                 </div>
             </form>
         </div>
@@ -155,7 +155,7 @@
                                             </a>
                                             <?php if (!empty($row['is_manual'])): ?>
                                                 <a href="<?php echo URLROOT; ?>/sport/standing/reset/<?php echo (int)$row['id']; ?>" class="button small light" title="Réinitialiser en calcul auto" onclick="return confirm('Réinitialiser cette ligne en calcul automatique ?');">
-                                                    <span class="mif-reload"></span>
+                                                    <span class="mif-refresh"></span>
                                                 </a>
                                             <?php endif; ?>
                                         </div>
