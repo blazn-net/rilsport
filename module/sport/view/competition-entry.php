@@ -33,6 +33,7 @@
                 <div class="p-3 border bd-default border-radius-4">
                     <h5 class="mb-3"><span class="mif-plus mr-1"></span>Inscrire des equipes</h5>
                     <form method="POST" action="<?php echo URLROOT; ?>/sport/competition-entry/<?php echo (int)$data['editionData']->id; ?>">
+                        <?php echo \Core\Csrf::field(); ?>
                         <input type="hidden" name="_action" value="add">
                         <div class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
                             <div style="flex: 2; min-width: 200px;">
@@ -115,6 +116,7 @@
                                     <!-- Changer de groupe -->
                                     <?php if (!empty($data['groups'])): ?>
                                     <form method="POST" action="<?php echo URLROOT; ?>/sport/competition-entry/<?php echo (int)$data['editionData']->id; ?>" style="display:inline-flex;gap:4px;align-items:center;">
+                                        <?php echo \Core\Csrf::field(); ?>
                                         <input type="hidden" name="_action" value="update_group">
                                         <input type="hidden" name="entry_id" value="<?php echo (int)$e['id']; ?>">
                                         <input type="hidden" name="entry_order" value="<?php echo (int)($e['entry_order'] ?? 1); ?>">
@@ -133,6 +135,7 @@
                                     <?php endif; ?>
                                     <!-- Desinscrire -->
                                     <form method="POST" action="<?php echo URLROOT; ?>/sport/competition-entry/<?php echo (int)$data['editionData']->id; ?>" style="display:inline;">
+                                        <?php echo \Core\Csrf::field(); ?>
                                         <input type="hidden" name="_action" value="remove">
                                         <input type="hidden" name="entry_id" value="<?php echo (int)$e['id']; ?>">
                                         <button type="submit" class="button small alert ml-1" title="Desinscrire" onclick="return confirm('Desinscrire cette equipe ?')">

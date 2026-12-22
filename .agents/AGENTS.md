@@ -54,6 +54,8 @@ Les directives complètes sont détaillées dans le dossier [doc/](file:///c:/wa
   - Zéro débordement horizontal global sur la page (`main { overflow-x: hidden !important; }`).
   - Cibles tactiles ≥ 44px, volet `NavView` replié en hamburger et fermeture au tap extérieur.
 
+- **Protection CSRF** : tout formulaire POST inclut `\Core\Csrf::field()`. Les actions qui modifient des données (suppression, désactivation, déconnexion…) passent par `data-post-url` (POST + jeton), jamais par un lien GET. Détails : `doc/architecture_rules.md` §4.F.
+
 ---
 
 ## 3. Conventions de Vocabulaire et Nommage

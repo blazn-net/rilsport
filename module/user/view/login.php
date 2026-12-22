@@ -8,6 +8,7 @@
         <?php endif; ?>
 
         <form method="POST" action="<?php echo URLROOT; ?>/user/login">
+            <?php echo \Core\Csrf::field(); ?>
             <div class="form-group">
                 <label><?php echo $data['txt']['USER_USERNAME'] ?? 'USER_USERNAME'; ?></label>
                 <input type="text" name="login" data-role="input" required value="<?php echo htmlspecialchars($data['login']); ?>">

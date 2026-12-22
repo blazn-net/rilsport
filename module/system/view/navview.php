@@ -148,7 +148,7 @@
                 </a>
             </li>
             <li>
-                <a href="<?php echo URLROOT; ?>/user/logout">
+                <a href="#" data-post-url="<?php echo URLROOT; ?>/user/logout">
                     <span class="icon"><span class="mif-exit"></span></span>
                     <span class="caption"><?php echo $data['txt']['SYS_LOGOUT'] ?? 'SYS_LOGOUT'; ?></span>
                 </a>

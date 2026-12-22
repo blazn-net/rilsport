@@ -7,6 +7,31 @@
     <!-- Metro UI v5 JS -->
     <script src="https://cdn.metroui.org.ua/current/metro.js"></script>
 
+    <!-- Actions POST protégées par jeton CSRF :
+         tout élément portant data-post-url="..." (et data-confirm="..." optionnel)
+         envoie un POST avec le jeton au lieu d'une navigation GET -->
+    <script>
+    document.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-post-url]');
+        if (!el) return;
+        e.preventDefault();
+        var msg = el.getAttribute('data-confirm');
+        if (msg && !confirm(msg)) return;
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = el.getAttribute('data-post-url');
+        form.style.display = 'none';
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'csrf_token';
+        input.value = meta ? meta.getAttribute('content') : '';
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    });
+    </script>
+
     <!-- Contrôles de défilement horizontal permanent pour tableaux responsive -->
     <script>
     (function() {

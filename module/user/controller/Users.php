@@ -19,6 +19,10 @@ class Users extends ListController
         $txt = $this->loadLanguages();
 
         // Gérer les actions (désactiver, réactiver, supprimer)
+        // POST obligatoire (le jeton CSRF est vérifié par le routeur)
+        if (isset($_GET['action']) && isset($_GET['id']) && !\Core\Csrf::isPost()) {
+            \Core\Csrf::reject();
+        }
         if (isset($_GET['action']) && isset($_GET['id'])) {
             $action = $_GET['action'];
             $id = (int) $_GET['id'];

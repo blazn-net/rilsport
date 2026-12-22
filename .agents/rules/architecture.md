@@ -57,3 +57,8 @@ Tout module sous `module/[nom]/` comprend :
 - Zéro débordement horizontal global (`main { overflow-x: hidden !important; }`).
 - Cibles tactiles ≥ 44px, volet `NavView` replié en hamburger sur mobile.
 
+## 7. Sécurité : protection CSRF
+- **Tout `<form method="POST">` contient `<?php echo \Core\Csrf::field(); ?>`** (déjà inclus dans `entity_template.php`). Sans jeton valide, le routeur (`Core\App`) refuse la requête (HTTP 403).
+- **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
+- **Bouton ou lien d'action** : utiliser `data-post-url="URL"` (et `data-confirm="Message"` si besoin) à la place de `href` ou `location.href`. Le script de `footer.php` envoie alors un POST avec le jeton.
+- **Appels AJAX en POST** : envoyer le jeton dans l'en-tête `X-CSRF-Token`, lu depuis `<meta name="csrf-token">`.

@@ -107,4 +107,8 @@ Sur le tableau d'une page List :
 - **Ergonomie tactile** : Les boutons, sélecteurs et liens doivent offrir une zone de frappe confortable (hauteur minimale de 36px à 44px).
 - **Navigation mobile** : Le volet latéral NavView doit se replier en menu hamburger et se fermer automatiquement au clic en dehors.
 
-
+### F. Sécurité : protection CSRF
+- **Tout `<form method="POST">` contient `<?php echo \Core\Csrf::field(); ?>`** (déjà inclus dans `entity_template.php`). Sans jeton valide, le routeur (`Core\App`) refuse la requête (HTTP 403).
+- **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
+- **Bouton ou lien d'action** : utiliser `data-post-url="URL"` (et `data-confirm="Message"` si besoin) à la place de `href` ou `location.href`. Le script de `footer.php` envoie alors un POST avec le jeton.
+- **Appels AJAX en POST** : envoyer le jeton dans l'en-tête `X-CSRF-Token`, lu depuis `<meta name="csrf-token">`.

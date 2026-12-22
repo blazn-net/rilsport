@@ -101,6 +101,7 @@
     <?php else: ?>
     <!-- FORM -->
     <form method="POST" action="<?php echo URLROOT; ?>/sport/competition-group<?php echo !empty($data['group']) ? '/edit/' . (int)$data['group']->id : ''; ?>">
+        <?php echo \Core\Csrf::field(); ?>
         <div class="grid">
             <div class="row">
                 <div class="cell-md-8">

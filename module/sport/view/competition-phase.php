@@ -107,7 +107,7 @@
                                 <?php if (!empty($data['isAdmin'])): ?>
                                 <td class="text-center" style="white-space:nowrap;">
                                     <a href="<?php echo URLROOT; ?>/sport/competition-group/edit/<?php echo (int)$g['id']; ?>" class="button small warning"><span class="mif-pencil"></span></a>
-                                    <a href="<?php echo URLROOT; ?>/sport/competition-group/delete/<?php echo (int)$g['id']; ?>" class="button small alert" onclick="return confirm('Supprimer ?')"><span class="mif-bin"></span></a>
+                                    <button type="button" data-post-url="<?php echo URLROOT; ?>/sport/competition-group/delete/<?php echo (int)$g['id']; ?>" data-confirm="Supprimer ?" class="button small alert"><span class="mif-bin"></span></button>
                                 </td>
                                 <?php endif; ?>
                             </tr>
@@ -123,6 +123,7 @@
     <?php else: ?>
     <!-- ====== FORM ADD/EDIT ====== -->
     <form method="POST" action="<?php echo URLROOT; ?>/sport/competition-phase<?php echo !empty($data['phase']) ? '/edit/' . (int)$data['phase']->id : ''; ?>">
+        <?php echo \Core\Csrf::field(); ?>
         <div class="grid">
             <div class="row">
                 <div class="cell-md-8">

@@ -243,7 +243,8 @@ INSERT INTO t_system_text_key (text_code) VALUES
 ('SYS_MODULE_TITLE'), ('SYS_OBJECT_TITLE'), ('SYS_PAGE_TITLE'), ('SYS_TABLE_TITLE'), ('SYS_COLUMN_TITLE'),
 ('SYS_BTN_ADD'), ('SYS_BTN_ACTIVATE'), ('SYS_MSG_ACTIVATED'), ('SYS_SEARCH_PLACEHOLDER'),
 ('SYS_COL_CODE'), ('SYS_COL_NAME'), ('SYS_COL_STATUS'), ('SYS_COL_ACTIONS'),
-('SYS_CONFIRM_ACTIVATE'), ('SYS_CONFIRM_DISABLE'), ('SYS_CONFIRM_DELETE')
+('SYS_CONFIRM_ACTIVATE'), ('SYS_CONFIRM_DISABLE'), ('SYS_CONFIRM_DELETE'),
+('SYS_ERR_CSRF')
 ON CONFLICT (text_code) DO NOTHING;
 
 INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
@@ -349,7 +350,10 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_CONFIRM_DISABLE',         'es', '¿Realmente desea desactivar este elemento?'),
 ('SYS_CONFIRM_DELETE',          'fr', 'Voulez-vous vraiment supprimer définitivement cet élément ?'),
 ('SYS_CONFIRM_DELETE',          'en', 'Do you really want to permanently delete this item?'),
-('SYS_CONFIRM_DELETE',          'es', '¿Realmente desea eliminar permanentemente este elemento?')
+('SYS_CONFIRM_DELETE',          'es', '¿Realmente desea eliminar permanentemente este elemento?'),
+('SYS_ERR_CSRF',                'fr', 'Requête refusée : jeton de sécurité invalide ou expiré. Rechargez la page et réessayez.'),
+('SYS_ERR_CSRF',                'en', 'Request rejected: invalid or expired security token. Reload the page and try again.'),
+('SYS_ERR_CSRF',                'es', 'Solicitud rechazada: token de seguridad no válido o caducado. Recargue la página e inténtelo de nuevo.')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;

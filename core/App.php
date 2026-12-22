@@ -14,6 +14,11 @@ class App
 
     public function __construct()
     {
+        // Protection CSRF : toute requête POST doit porter un jeton valide
+        if (Csrf::isPost() && !Csrf::isValid()) {
+            Csrf::reject();
+        }
+
         $urlOrig = $this->getUrl();
         if (empty($urlOrig)) {
             $urlOrig = ['main', 'main', 'index'];
@@ -84,6 +89,11 @@ class App
                 $this->currentMethod = $url[0];
                 unset($url[0]);
             }
+        }
+
+        // Protection CSRF : les actions qui modifient des données sont interdites en GET
+        if (in_array(strtolower($this->currentMethod), Csrf::POST_ONLY_METHODS, true) && !Csrf::isPost()) {
+            Csrf::reject();
         }
 
         // Setup params

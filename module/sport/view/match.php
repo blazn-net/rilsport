@@ -145,6 +145,7 @@ $formConfig = [
                 <span class="mif-scoreboard mr-1"></span> <?php echo $data['txt']['MATCH_BTN_ENTER_SCORE'] ?? 'Saisie rapide du score'; ?>
             </div>
             <form method="POST" action="<?php echo URLROOT; ?>/sport/match/score/<?php echo (int)$item->id; ?>" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
+                <?php echo \Core\Csrf::field(); ?>
                 <div style="flex: 1; min-width: 120px;">
                     <label class="text-bold" style="font-size: 12px;"><?php echo $homeName; ?></label>
                     <input type="number" name="score_home" min="0" max="999" data-role="input" value="<?php echo ($item->score_home !== null) ? (int)$item->score_home : ''; ?>" required>

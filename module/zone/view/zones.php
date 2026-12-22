@@ -279,15 +279,15 @@ $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array
                                                class="zone-btn-action" title="Modifier">
                                                 <span class="mif-pencil"></span>
                                             </a>
-                                            <a href="<?php echo URLROOT; ?>/zone/disable/<?php echo (int) $continent['id']; ?>"
+                                            <a href="#" data-post-url="<?php echo URLROOT; ?>/zone/disable/<?php echo (int) $continent['id']; ?>"
                                                class="zone-btn-action action-disable"
-                                               onclick="return confirm('Désactiver « <?php echo addslashes($continent['name']); ?> » ?');"
+                                               data-confirm="<?php echo htmlspecialchars('Désactiver « ' . $continent['name'] . ' » ?'); ?>"
                                                title="Désactiver">
                                                 <span class="mif-cancel"></span>
                                             </a>
-                                            <a href="<?php echo URLROOT; ?>/zone/delete/<?php echo (int) $continent['id']; ?>"
+                                            <a href="#" data-post-url="<?php echo URLROOT; ?>/zone/delete/<?php echo (int) $continent['id']; ?>"
                                                class="zone-btn-action action-delete"
-                                               onclick="return confirm('Confirmer la suppression de « <?php echo addslashes($continent['name']); ?> » ?');"
+                                               data-confirm="<?php echo htmlspecialchars('Confirmer la suppression de « ' . $continent['name'] . ' » ?'); ?>"
                                                title="Supprimer">
                                                 <span class="mif-bin"></span>
                                             </a>
@@ -376,15 +376,15 @@ $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array
                        class="zone-btn-action" title="Modifier">
                         <span class="mif-pencil"></span>
                     </a>
-                    <a href="${URLROOT}/zone/disable/${zone.id}"
+                    <a href="#" data-post-url="${URLROOT}/zone/disable/${zone.id}"
                        class="zone-btn-action action-disable"
-                       onclick="return confirm('Désactiver cette zone ?');"
+                       data-confirm="Désactiver cette zone ?"
                        title="Désactiver">
                         <span class="mif-cancel"></span>
                     </a>
-                    <a href="${URLROOT}/zone/delete/${zone.id}"
+                    <a href="#" data-post-url="${URLROOT}/zone/delete/${zone.id}"
                        class="zone-btn-action action-delete"
-                       onclick="return confirm('Confirmer la suppression de cette zone ?');"
+                       data-confirm="Confirmer la suppression de cette zone ?"
                        title="Supprimer">
                         <span class="mif-bin"></span>
                     </a>

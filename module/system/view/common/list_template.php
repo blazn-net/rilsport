@@ -231,11 +231,12 @@ ob_start();
                                     <?php 
                                     // 2. Désactiver (si actif, Admin)
                                     if ($isActive && !empty($actions['disableUrl'])): 
-                                        $disableUrl = str_replace(['{code}', '{id}'], [htmlspecialchars((string)$code), htmlspecialchars((string)$id)], $actions['disableUrl']);
+                                        $disableUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['disableUrl']);
                                         $confirmMsg = $actions['disableConfirm'] ?? ($data['txt']['SYS_CONFIRM_DISABLE'] ?? 'Voulez-vous vraiment désactiver cet élément ?');
                                     ?>
                                         <button type="button" 
-                                                onclick="if(confirm('<?php echo addslashes($confirmMsg); ?>')) location.href='<?php echo $disableUrl; ?>';" 
+                                                data-post-url="<?php echo htmlspecialchars($disableUrl); ?>"
+                                                data-confirm="<?php echo htmlspecialchars($confirmMsg); ?>"
                                                 class="button small warning" 
                                                 title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_DISABLE'] ?? 'Désactiver'); ?>">
                                             <span class="mif-cancel"></span>
@@ -245,11 +246,12 @@ ob_start();
                                     <?php 
                                     // 3. Réactiver (si inactif, Admin)
                                     if (!$isActive && !empty($actions['activateUrl'])): 
-                                        $activateUrl = str_replace(['{code}', '{id}'], [htmlspecialchars((string)$code), htmlspecialchars((string)$id)], $actions['activateUrl']);
+                                        $activateUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['activateUrl']);
                                         $confirmMsg = $actions['activateConfirm'] ?? ($data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'Voulez-vous vraiment réactiver cet élément ?');
                                     ?>
                                         <button type="button" 
-                                                onclick="if(confirm('<?php echo addslashes($confirmMsg); ?>')) location.href='<?php echo $activateUrl; ?>';" 
+                                                data-post-url="<?php echo htmlspecialchars($activateUrl); ?>"
+                                                data-confirm="<?php echo htmlspecialchars($confirmMsg); ?>"
                                                 class="button small success" 
                                                 title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_ACTIVATE'] ?? 'Réactiver'); ?>">
                                             <span class="mif-checkmark"></span>
@@ -259,11 +261,12 @@ ob_start();
                                     <?php 
                                     // 4. Supprimer définitivement (Admin)
                                     if (!empty($actions['deleteUrl'])): 
-                                        $deleteUrl = str_replace(['{code}', '{id}'], [htmlspecialchars((string)$code), htmlspecialchars((string)$id)], $actions['deleteUrl']);
+                                        $deleteUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['deleteUrl']);
                                         $confirmMsg = $actions['deleteConfirm'] ?? ($data['txt']['SYS_CONFIRM_DELETE'] ?? 'Voulez-vous vraiment supprimer définitivement cet élément ?');
                                     ?>
                                         <button type="button" 
-                                                onclick="if(confirm('<?php echo addslashes($confirmMsg); ?>')) location.href='<?php echo $deleteUrl; ?>';" 
+                                                data-post-url="<?php echo htmlspecialchars($deleteUrl); ?>"
+                                                data-confirm="<?php echo htmlspecialchars($confirmMsg); ?>"
                                                 class="button small alert" 
                                                 title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_DELETE'] ?? 'Supprimer'); ?>">
                                             <span class="mif-bin"></span>

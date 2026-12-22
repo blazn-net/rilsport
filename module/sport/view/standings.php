@@ -17,7 +17,7 @@
 
         <?php if (!empty($data['isAdmin']) && !empty($data['groupId'])): ?>
             <div class="d-flex flex-row" style="gap: 8px;">
-                <a href="<?php echo URLROOT; ?>/sport/standings/recalculate?group=<?php echo (int)$data['groupId']; ?>" 
+                <a href="#" data-post-url="<?php echo URLROOT; ?>/sport/standings/recalculate?group=<?php echo (int)$data['groupId']; ?>"
                    class="button success" title="Recalculer automatiquement les points et le classement à partir des matchs joués">
                     <span class="mif-calculator2"></span>
                     <span class="btn-text ml-1"><?php echo htmlspecialchars($data['txt']['STANDING_BTN_RECALCULATE'] ?? 'Recalculer le classement'); ?></span>
@@ -72,7 +72,7 @@
                 <span class="mif-table mif-4x d-block mb-2 fg-gray"></span>
                 <p class="text-bold" style="font-size: 16px;">Aucune donnée de classement disponible pour ce groupe.</p>
                 <?php if (!empty($data['isAdmin']) && !empty($data['groupId'])): ?>
-                    <a href="<?php echo URLROOT; ?>/sport/standings/recalculate?group=<?php echo (int)$data['groupId']; ?>" class="button success mt-2">
+                    <a href="#" data-post-url="<?php echo URLROOT; ?>/sport/standings/recalculate?group=<?php echo (int)$data['groupId']; ?>" class="button success mt-2">
                         <span class="mif-calculator2 mr-1"></span> Lancer le premier calcul
                     </a>
                 <?php endif; ?>
@@ -154,7 +154,7 @@
                                                 <span class="mif-pencil"></span>
                                             </a>
                                             <?php if (!empty($row['is_manual'])): ?>
-                                                <a href="<?php echo URLROOT; ?>/sport/standing/reset/<?php echo (int)$row['id']; ?>" class="button small light" title="Réinitialiser en calcul auto" onclick="return confirm('Réinitialiser cette ligne en calcul automatique ?');">
+                                                <a href="#" data-post-url="<?php echo URLROOT; ?>/sport/standing/reset/<?php echo (int)$row['id']; ?>" class="button small light" title="Réinitialiser en calcul auto" data-confirm="Réinitialiser cette ligne en calcul automatique ?">
                                                     <span class="mif-refresh"></span>
                                                 </a>
                                             <?php endif; ?>
