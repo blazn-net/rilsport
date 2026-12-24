@@ -20,6 +20,11 @@ if (isset($_GET['lang']) && is_string($_GET['lang']) && Language::isSystemLangua
     $_SESSION['lang'] = $_GET['lang'];
 }
 
+// Langue de la session désactivée entre-temps : on revient à la langue par défaut (DEFAULT_LANG)
+if (isset($_SESSION['lang']) && !Language::isSystemLanguage($_SESSION['lang'])) {
+    unset($_SESSION['lang']);
+}
+
 // Initialisation de la classe App (Routeur)
 $app = new App();
 

@@ -385,3 +385,14 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
+
+-- ============================================================
+-- DONNÉES : traductions manquantes
+-- Traductions des clés déclarées sans texte (sans elles, la page afficherait le code de la clé)
+-- ============================================================
+INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
+('LANG_ADD_LANG_TITLE',               'fr', 'Ajouter une langue'),
+('LANG_ADD_LANG_TITLE',               'en', 'Add a language'),
+('LANG_ADD_LANG_TITLE',               'es', 'Añadir un idioma')
+ON CONFLICT (text_code, lang_code) DO UPDATE
+    SET text_label = EXCLUDED.text_label;
