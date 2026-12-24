@@ -222,7 +222,10 @@ INSERT INTO t_lang_text_key (text_code) VALUES
 ('LANG_SUCCESS_DELETE_LANG'),
 ('LANG_ERR_DELETE_LANG'),
 ('LANG_DELETE_LANG_CONFIRM'),
-('LANG_FORCE_DELETE_LANG_CONFIRM')
+('LANG_FORCE_DELETE_LANG_CONFIRM'),
+('LANG_SUCCESS_ACTIVATE_LANG'),
+('LANG_ERR_ACTIVATE_LANG'),
+('LANG_ACTIVATE_LANG_CONFIRM')
 ON CONFLICT (text_code) DO NOTHING;
 
 
@@ -366,7 +369,19 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 
 ('LANG_FORCE_DELETE_LANG_CONFIRM','fr', 'Êtes-vous sûr de vouloir supprimer définitivement cette langue ? Cette action est irréversible.'),
 ('LANG_FORCE_DELETE_LANG_CONFIRM','en', 'Are you sure you want to permanently delete this language? This action cannot be undone.'),
-('LANG_FORCE_DELETE_LANG_CONFIRM','es', '¿Está seguro de que desea eliminar permanentemente este idioma? Esta acción es irreversible.')
+('LANG_FORCE_DELETE_LANG_CONFIRM','es', '¿Está seguro de que desea eliminar permanentemente este idioma? Esta acción es irreversible.'),
+
+('LANG_SUCCESS_ACTIVATE_LANG',    'fr', 'Langue réactivée avec succès.'),
+('LANG_SUCCESS_ACTIVATE_LANG',    'en', 'Language reactivated successfully.'),
+('LANG_SUCCESS_ACTIVATE_LANG',    'es', 'Idioma reactivado con éxito.'),
+
+('LANG_ERR_ACTIVATE_LANG',        'fr', 'Erreur lors de la réactivation de la langue : '),
+('LANG_ERR_ACTIVATE_LANG',        'en', 'Error reactivating the language: '),
+('LANG_ERR_ACTIVATE_LANG',        'es', 'Error al reactivar el idioma: '),
+
+('LANG_ACTIVATE_LANG_CONFIRM',    'fr', 'Êtes-vous sûr de vouloir réactiver cette langue ?'),
+('LANG_ACTIVATE_LANG_CONFIRM',    'en', 'Are you sure you want to reactivate this language?'),
+('LANG_ACTIVATE_LANG_CONFIRM',    'es', '¿Está seguro de que desea reactivar este idioma?')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;

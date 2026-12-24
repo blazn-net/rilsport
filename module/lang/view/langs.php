@@ -57,8 +57,10 @@ $listConfig = [
     'actions' => [
         'editUrl'         => URLROOT . '/lang/{id}',
         'disableUrl'      => URLROOT . '/lang/delete/{id}',
+        'activateUrl'     => URLROOT . '/lang/activate/{id}',
         'deleteUrl'       => URLROOT . '/lang/forcedelete/{id}',
         'disableConfirm'  => $data['txt']['LANG_DELETE_LANG_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cette langue ?',
+        'activateConfirm' => $data['txt']['LANG_ACTIVATE_LANG_CONFIRM'] ?? 'Voulez-vous vraiment réactiver cette langue ?',
         'deleteConfirm'   => $data['txt']['LANG_FORCE_DELETE_LANG_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement cette langue ?',
     ],
 ];

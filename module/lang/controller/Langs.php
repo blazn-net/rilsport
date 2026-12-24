@@ -8,7 +8,7 @@ class Langs extends Controller {
 
     public function __construct() {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['roles']) || !in_array('admin', $_SESSION['roles'])) {
-            $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
+            $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
             $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
             $this->redirect('');
         }
@@ -17,7 +17,7 @@ class Langs extends Controller {
     }
 
     public function index() {
-        $txt    = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
+        $txt    = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
         $search = trim($_GET['search'] ?? '');
         $langs  = $this->langModel->getAllLangs($search);
 

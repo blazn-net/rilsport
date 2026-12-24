@@ -90,6 +90,13 @@ class Lang {
         return $this->db->execute();
     }
 
+    public function activateLang($code, $userId) {
+        $this->db->query("UPDATE t_lang_lang SET status_id = 1, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE lang_code = :code");
+        $this->db->bind(':code', $code);
+        $this->db->bind(':user', $userId);
+        return $this->db->execute();
+    }
+
     public function forceDeleteLang($code) {
         $this->db->query("DELETE FROM t_lang_lang WHERE lang_code = :code");
         $this->db->bind(':code', $code);

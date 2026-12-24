@@ -8,7 +8,7 @@ class Lang extends Controller {
 
     public function __construct() {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['roles']) || !in_array('admin', $_SESSION['roles'])) {
-            $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
+            $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
             $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
             $this->redirect('');
         }
@@ -17,7 +17,7 @@ class Lang extends Controller {
     }
 
     public function index($id = null) {
-        $txt      = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
+        $txt      = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
         $langData = null;
 
         if ($id) {
@@ -81,7 +81,7 @@ class Lang extends Controller {
     }
 
     public function delete($lang_code) {
-        $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
+        $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
         if (!empty($lang_code)) {
             try {
                 $user_id = $_SESSION['user_id'] ?? 1;
@@ -94,8 +94,22 @@ class Lang extends Controller {
         return $this->redirect('lang/langs');
     }
 
+    public function activate($lang_code) {
+        $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
+        if (!empty($lang_code)) {
+            try {
+                $user_id = $_SESSION['user_id'] ?? 1;
+                $this->langModel->activateLang($lang_code, $user_id);
+                $_SESSION['flash_message'] = $txt['LANG_SUCCESS_ACTIVATE_LANG'] ?? 'LANG_SUCCESS_ACTIVATE_LANG';
+            } catch (\Exception $e) {
+                $_SESSION['flash_error'] = ($txt['LANG_ERR_ACTIVATE_LANG'] ?? 'LANG_ERR_ACTIVATE_LANG : ') . $e->getMessage();
+            }
+        }
+        return $this->redirect('lang/langs');
+    }
+
     public function forcedelete($lang_code) {
-        $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
+        $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
         if (!empty($lang_code)) {
             try {
                 $this->langModel->forceDeleteLang($lang_code);

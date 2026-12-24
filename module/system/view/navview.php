@@ -12,22 +12,25 @@
         </a>
     </div>
 
-    <!-- Sélecteur de langue sous forme de liste déroulante -->
+    <?php
+    $systemLangs = \Core\Language::getSystemLanguages();
+    $currentLang = $_SESSION['lang'] ?? DEFAULT_LANG;
+    $activeLang = null;
+    foreach ($systemLangs as $lang) {
+        if ($lang['lang_code'] === $currentLang) {
+            $activeLang = $lang;
+            break;
+        }
+    }
+    if (!$activeLang && !empty($systemLangs)) {
+        $activeLang = $systemLangs[0];
+    }
+    ?>
+
+    <!-- Sélecteur de langue sous forme de liste déroulante
+         (masqué s'il n'y a pas au moins 2 langues actives : rien à choisir) -->
+    <?php if ($activeLang && count($systemLangs) > 1): ?>
     <div class="lang-selector-box border-bottom bd-light">
-        <?php
-        $systemLangs = \Core\Language::getSystemLanguages();
-        $currentLang = $_SESSION['lang'] ?? DEFAULT_LANG;
-        $activeLang = null;
-        foreach ($systemLangs as $lang) {
-            if ($lang['lang_code'] === $currentLang) {
-                $activeLang = $lang;
-                break;
-            }
-        }
-        if (!$activeLang && !empty($systemLangs)) {
-            $activeLang = $systemLangs[0];
-        }
-        ?>
         <div class="dropdown-button">
             <button class="button dropdown-toggle lang-btn" type="button"
                 title="<?php echo htmlspecialchars($activeLang['lang_name'] ?? 'Langue'); ?>">
@@ -59,6 +62,7 @@
             </ul>
         </div>
     </div>
+    <?php endif; ?>
 
     <?php
     $currentRoute = isset($_GET['url']) ? rtrim($_GET['url'], '/') : '';
