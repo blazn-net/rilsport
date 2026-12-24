@@ -64,4 +64,18 @@ class Language {
 
         return [];
     }
+
+    /**
+     * Indique si un code langue correspond à une langue active du système.
+     * @param string $code Code langue (ex: 'fr')
+     * @return bool
+     */
+    public static function isSystemLanguage(string $code): bool {
+        foreach (self::getSystemLanguages() as $lang) {
+            if ($lang['lang_code'] === $code) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
