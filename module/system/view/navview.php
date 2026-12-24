@@ -44,11 +44,17 @@
                 <span class="mif-chevron-down ml-auto lang-chevron"></span>
             </button>
             <ul class="d-menu" data-role="dropdown">
-                <?php foreach ($systemLangs as $lang):
+                <?php
+                // Paramètres de la page courante (filtres, recherche...) conservés au changement de langue.
+                // 'url' est ajouté par .htaccess (réécriture du chemin) : il ne doit pas réapparaître dans le lien.
+                $langQuery = $_GET;
+                unset($langQuery['url']);
+                foreach ($systemLangs as $lang):
                     $isSelected = ($currentLang === $lang['lang_code']);
+                    $langQuery['lang'] = $lang['lang_code'];
                     ?>
                     <li class="<?php echo $isSelected ? 'active' : ''; ?>">
-                        <a href="?lang=<?php echo htmlspecialchars($lang['lang_code']); ?>"
+                        <a href="?<?php echo htmlspecialchars(http_build_query($langQuery)); ?>"
                             class="d-flex flex-align-center">
                             <span
                                 class="<?php echo !empty($lang['lang_flag']) ? 'fi ' . htmlspecialchars($lang['lang_flag']) : 'mif-earth'; ?> mr-2"></span>
