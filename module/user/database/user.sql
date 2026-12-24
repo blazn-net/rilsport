@@ -294,7 +294,6 @@ INSERT INTO t_user_text_key (text_code) VALUES
 ('USER_MANAGEMENT'),
 ('USER_SUCCESS_UPDATE_USER'),
 ('ERR_ACCOUNT_NOT_VALIDATED'),
-('LANG_LANGS_MGT'),
 ('MAIN'),
 ('STATUS'),
 ('INFO'),
@@ -463,10 +462,6 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 ('ERR_ACCOUNT_NOT_VALIDATED',  'en', 'The account has not been validated yet.'),
 ('ERR_ACCOUNT_NOT_VALIDATED',  'es', 'La cuenta aún no ha sido validada.'),
 
-('LANG_LANGS_MGT',             'fr', 'Langues'),
-('LANG_LANGS_MGT',             'en', 'Language Management'),
-('LANG_LANGS_MGT',             'es', 'Gestión de Idiomas'),
-
 ('USER_MANAGEMENT',            'fr', 'System'),
 ('USER_MANAGEMENT',            'en', 'System'),
 ('USER_MANAGEMENT',            'es', 'System'),
@@ -501,3 +496,7 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
+
+-- Nettoyage : LANG_LANGS_MGT appartient au module lang (t_lang_text), plus au module user.
+-- La suppression de la clé supprime ses traductions (ON DELETE CASCADE).
+DELETE FROM t_user_text_key WHERE text_code = 'LANG_LANGS_MGT';

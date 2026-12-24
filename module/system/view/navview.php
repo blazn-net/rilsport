@@ -161,6 +161,7 @@
             <?php if (isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles'])): ?>
                 <?php
                 $userTxt = \Core\Language::load('user');
+                $langTxt = \Core\Language::load('lang');
                 $sportTxt = \Core\Language::load('sport');
                 $zoneTxt = \Core\Language::load('zone');
                 ?>
@@ -184,7 +185,7 @@
                         <li class="<?php echo $isLangsActive ? 'active' : ''; ?>">
                             <a href="<?php echo URLROOT; ?>/lang/langs">
                                 <span class="icon"><span class="mif-language"></span></span>
-                                <span class="caption"><?php echo $userTxt['LANG_LANGS_MGT'] ?? 'Langues'; ?></span>
+                                <span class="caption"><?php echo $langTxt['LANG_LANGS_MGT'] ?? 'Langues'; ?></span>
                             </a>
                         </li>
                         <li class="<?php echo $isZonesActive ? 'active' : ''; ?>">
