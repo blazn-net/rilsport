@@ -25,7 +25,7 @@ class CompetitionEntry extends Controller {
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
         if (!$isAdmin) {
-            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
+            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';
             return $this->redirect('');
         }
 
@@ -48,10 +48,10 @@ class CompetitionEntry extends Controller {
                 $userId  = $_SESSION['user_id'] ?? null;
 
                 if (empty($teamIds)) {
-                    $_SESSION['flash_error'] = $txt['COMPETITION_ENTRY_ERR_NO_TEAM'] ?? 'Aucune equipe selectionnee.';
+                    $_SESSION['flash_error'] = $txt['COMPETITION_ENTRY_ERR_NO_TEAM'] ?? 'COMPETITION_ENTRY_ERR_NO_TEAM';
                 } else {
                     $added = $this->entryModel->addEntriesBatch($teamIds, (int)$editionId, $groupId, $userId);
-                    $_SESSION['flash_message'] = sprintf($txt['COMPETITION_ENTRY_MSG_ADDED'] ?? '%d equipe(s) inscrite(s).', $added);
+                    $_SESSION['flash_message'] = sprintf($txt['COMPETITION_ENTRY_MSG_ADDED'] ?? 'COMPETITION_ENTRY_MSG_ADDED', $added);
                 }
             } elseif ($subAction === 'update_group') {
                 $entryId = !empty($_POST['entry_id']) ? (int)$_POST['entry_id'] : 0;
@@ -59,13 +59,13 @@ class CompetitionEntry extends Controller {
                 $entryOrder = !empty($_POST['entry_order']) ? (int)$_POST['entry_order'] : 1;
                 if ($entryId) {
                     $this->entryModel->updateEntry($entryId, $groupId, $entryOrder, $_SESSION['user_id'] ?? null);
-                    $_SESSION['flash_message'] = $txt['COMPETITION_ENTRY_MSG_UPDATED'] ?? 'Inscription mise a jour.';
+                    $_SESSION['flash_message'] = $txt['COMPETITION_ENTRY_MSG_UPDATED'] ?? 'COMPETITION_ENTRY_MSG_UPDATED';
                 }
             } elseif ($subAction === 'remove') {
                 $entryId = !empty($_POST['entry_id']) ? (int)$_POST['entry_id'] : 0;
                 if ($entryId) {
                     $this->entryModel->deleteEntry($entryId);
-                    $_SESSION['flash_message'] = $txt['COMPETITION_ENTRY_MSG_REMOVED'] ?? 'Equipe desinscrite.';
+                    $_SESSION['flash_message'] = $txt['COMPETITION_ENTRY_MSG_REMOVED'] ?? 'COMPETITION_ENTRY_MSG_REMOVED';
                 }
             }
             return $this->redirect('sport/competition-entry/' . $editionId);
@@ -77,7 +77,7 @@ class CompetitionEntry extends Controller {
 
         $data = [
             'txt'            => $txt,
-            'title'          => ($txt['COMPETITION_ENTRY_MANAGE_TITLE'] ?? 'Inscriptions') . ' - ' . SITENAME,
+            'title'          => ($txt['COMPETITION_ENTRY_MANAGE_TITLE'] ?? 'COMPETITION_ENTRY_MANAGE_TITLE') . ' - ' . SITENAME,
             'editionData'    => (object)$editionData,
             'entries'        => $entries,
             'availableTeams' => $availableTeams,

@@ -9,12 +9,12 @@
 ob_start(); ?>
 <form method="GET" action="<?php echo URLROOT; ?>/sport/clubs" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
     <div style="flex: 2; min-width: 180px;">
-        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'Recherche'; ?></label>
+        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'SYS_SEARCH'; ?></label>
         <input type="text" name="search" data-role="input" placeholder="Nom, ville, sigle..." value="<?php echo htmlspecialchars($data['search'] ?? ''); ?>">
     </div>
 
     <div style="flex: 1.2; min-width: 160px;">
-        <label class="text-bold d-block"><span class="mif-earth mr-1"></span><?php echo $data['txt']['CLUB_COUNTRY'] ?? 'Pays'; ?></label>
+        <label class="text-bold d-block"><span class="mif-earth mr-1"></span><?php echo $data['txt']['CLUB_COUNTRY'] ?? 'CLUB_COUNTRY'; ?></label>
         <select name="country" data-role="select">
             <option value="">-- Tous les pays --</option>
             <?php foreach ($data['countries'] as $c): ?>
@@ -26,7 +26,7 @@ ob_start(); ?>
     </div>
 
     <div style="flex: 1.2; min-width: 160px;">
-        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['CLUB_FILTER_SPORT'] ?? 'Sport'; ?></label>
+        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['CLUB_FILTER_SPORT'] ?? 'CLUB_FILTER_SPORT'; ?></label>
         <select name="sport" data-role="select">
             <option value="">-- Tous les sports --</option>
             <?php foreach ($data['sports'] as $s): ?>
@@ -61,7 +61,7 @@ $renderLogo = function ($val, $row) {
 $renderClubName = function ($val, $row, $data) {
     $codeOrId = !empty($row['code']) ? $row['code'] : $row['id'];
     $html  = '<a href="' . URLROOT . '/sport/club/' . htmlspecialchars((string)$codeOrId) . '" ';
-    $html .= 'class="text-bold fg-primary" title="' . htmlspecialchars($data['txt']['SPORT_VIEW_CLUB_TITLE'] ?? 'Fiche du club') . '">';
+    $html .= 'class="text-bold fg-primary" title="' . htmlspecialchars($data['txt']['SPORT_VIEW_CLUB_TITLE'] ?? 'SPORT_VIEW_CLUB_TITLE') . '">';
     $html .= htmlspecialchars($row['name']) . '</a>';
     if (!empty($row['acronym'])) {
         $html .= ' <span class="badge info ml-1">' . htmlspecialchars($row['acronym']) . '</span>';
@@ -90,10 +90,10 @@ $renderSports = function ($val, $row) {
 
 // ── Config template ───────────────────────────────────────────────────────────
 $listConfig = [
-    'title'             => $data['txt']['SPORT_CLUBS_MGT'] ?? 'Clubs',
+    'title'             => $data['txt']['SPORT_CLUBS_MGT'] ?? 'SPORT_CLUBS_MGT',
     'icon'              => 'mif-security',
     'addUrl'            => URLROOT . '/sport/club',
-    'addBtnText'        => $data['txt']['SPORT_ADD_CLUB_BTN'] ?? 'Nouveau club',
+    'addBtnText'        => $data['txt']['SPORT_ADD_CLUB_BTN'] ?? 'SPORT_ADD_CLUB_BTN',
     'showSearch'        => false,          // recherche intégrée dans customFiltersHtml
     'customFiltersHtml' => $clubsFiltersHtml,
     'items'             => $data['clubs'] ?? [],
@@ -109,29 +109,29 @@ $listConfig = [
         ],
         [
             'field'       => 'logo',
-            'label'       => $data['txt']['CLUB_TABLE_LOGO'] ?? 'Logo',
+            'label'       => $data['txt']['CLUB_TABLE_LOGO'] ?? 'CLUB_TABLE_LOGO',
             'render'      => $renderLogo,
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
         ],
         [
             'field' => 'code',
-            'label' => $data['txt']['SYS_COL_CODE'] ?? 'Code',
+            'label' => $data['txt']['SYS_COL_CODE'] ?? 'SYS_COL_CODE',
             'type'  => 'code',
         ],
         [
             'field'  => 'name',
-            'label'  => $data['txt']['CLUB_TABLE_NAME'] ?? 'Nom',
+            'label'  => $data['txt']['CLUB_TABLE_NAME'] ?? 'CLUB_TABLE_NAME',
             'render' => $renderClubName,
         ],
         [
             'field'  => 'city_name',
-            'label'  => $data['txt']['CLUB_TABLE_LOCATION'] ?? 'Localisation',
+            'label'  => $data['txt']['CLUB_TABLE_LOCATION'] ?? 'CLUB_TABLE_LOCATION',
             'render' => $renderLocation,
         ],
         [
             'field'  => 'sports_names',
-            'label'  => $data['txt']['CLUB_SECTIONS'] ?? 'Sport',
+            'label'  => $data['txt']['CLUB_SECTIONS'] ?? 'CLUB_SECTIONS',
             'render' => $renderSports,
         ],
     ],
@@ -139,7 +139,7 @@ $listConfig = [
         'editUrl'        => URLROOT . '/sport/club/edit/{code}',
         'disableUrl'     => URLROOT . '/sport/club/delete/{id}',
         'deleteUrl'      => URLROOT . '/sport/club/delete/{id}?force=1',
-        'disableConfirm' => $data['txt']['CLUB_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment désactiver ce club ?',
+        'disableConfirm' => $data['txt']['CLUB_DELETE_CONFIRM'] ?? 'CLUB_DELETE_CONFIRM',
         'deleteConfirm'  => 'Voulez-vous supprimer définitivement ce club ?',
     ],
 ];

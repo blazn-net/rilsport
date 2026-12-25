@@ -804,8 +804,7 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('SPORT_DELETE_SPORT_CONFIRM'),
 ('SPORT_DELETE_SEASON_CONFIRM'),
 ('SPORT_DELETE_PERSON_CONFIRM'),
-('SPORT_FORCE_DELETE_CONFIRM'),
-('SPORT_INFO_PANEL')
+('SPORT_FORCE_DELETE_CONFIRM')
 ON CONFLICT (text_code) DO NOTHING;
 
 
@@ -889,10 +888,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_INACTIVE',            'fr', 'Inactif'),
 ('SPORT_INACTIVE',            'en', 'Inactive'),
 ('SPORT_INACTIVE',            'es', 'Inactivo'),
-
-('SPORT_INFO_PANEL',          'fr', 'Audit'),
-('SPORT_INFO_PANEL',          'en', 'Audit'),
-('SPORT_INFO_PANEL',          'es', 'Auditoría'),
 
 ('SPORT_SEASON_DATE_START',    'fr', 'Début'),
 ('SPORT_SEASON_DATE_START',    'en', 'Start'),
@@ -2634,5 +2629,101 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 DELETE FROM t_sport_text_key WHERE text_code IN (
     'MATCH_BTN_DELETE', 'MATCH_BTN_EDIT',
     'SPORT_SEASON_ALL_SPORTS', 'SPORT_SEASON_CODE', 'SPORT_SEASON_NAME',
-    'SPORT_SEASON_SPORT', 'SPORT_SEASON_SPORT_LABEL'
+    'SPORT_SEASON_SPORT', 'SPORT_SEASON_SPORT_LABEL',
+    'SPORT_INFO_PANEL'
 );
+
+-- ============================================================
+-- Clés utilisées par le code mais jamais déclarées (point 6 quinquies).
+-- Sans elles, la page afficherait le code de la clé.
+-- ============================================================
+INSERT INTO t_sport_text_key (text_code) VALUES
+('COMPETITION_FORCE_DELETE_CONFIRM'),
+('COMPETITION_EDITION_FORCE_DELETE_CONFIRM'),
+('COMPETITION_ENTRY_MANAGE_TITLE'),
+('COMPETITION_ENTRY_ERR_NO_TEAM'),
+('COMPETITION_ENTRY_MSG_ADDED'),
+('COMPETITION_ENTRY_MSG_REMOVED'),
+('COMPETITION_ENTRY_MSG_UPDATED'),
+('COMPETITION_GROUP_VIEW_TITLE'),
+('COMPETITION_GROUP_ADD_TITLE'),
+('COMPETITION_GROUP_ERR_MISSING'),
+('COMPETITION_GROUP_MSG_ADDED'),
+('COMPETITION_GROUP_MSG_UPDATED'),
+('COMPETITION_GROUP_MSG_DEACTIVATED'),
+('COMPETITION_GROUP_MSG_DELETED'),
+('COMPETITION_PHASE_VIEW_TITLE'),
+('COMPETITION_PHASE_ADD_TITLE'),
+('COMPETITION_PHASE_ERR_MISSING'),
+('COMPETITION_PHASE_MSG_ADDED'),
+('COMPETITION_PHASE_MSG_UPDATED'),
+('COMPETITION_PHASE_MSG_DEACTIVATED'),
+('COMPETITION_PHASE_MSG_DELETED')
+ON CONFLICT (text_code) DO NOTHING;
+
+INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
+('COMPETITION_FORCE_DELETE_CONFIRM',           'fr', 'Voulez-vous vraiment supprimer définitivement cette compétition ?'),
+('COMPETITION_FORCE_DELETE_CONFIRM',           'en', 'Do you really want to permanently delete this competition?'),
+('COMPETITION_FORCE_DELETE_CONFIRM',           'es', '¿Realmente desea eliminar permanentemente esta competición?'),
+('COMPETITION_EDITION_FORCE_DELETE_CONFIRM',   'fr', 'Voulez-vous vraiment supprimer définitivement cette édition ?'),
+('COMPETITION_EDITION_FORCE_DELETE_CONFIRM',   'en', 'Do you really want to permanently delete this edition?'),
+('COMPETITION_EDITION_FORCE_DELETE_CONFIRM',   'es', '¿Realmente desea eliminar permanentemente esta edición?'),
+('COMPETITION_ENTRY_MANAGE_TITLE',             'fr', 'Inscriptions'),
+('COMPETITION_ENTRY_MANAGE_TITLE',             'en', 'Entries'),
+('COMPETITION_ENTRY_MANAGE_TITLE',             'es', 'Inscripciones'),
+('COMPETITION_ENTRY_ERR_NO_TEAM',              'fr', 'Aucune équipe sélectionnée.'),
+('COMPETITION_ENTRY_ERR_NO_TEAM',              'en', 'No team selected.'),
+('COMPETITION_ENTRY_ERR_NO_TEAM',              'es', 'Ningún equipo seleccionado.'),
+('COMPETITION_ENTRY_MSG_ADDED',                'fr', '%d équipe(s) inscrite(s).'),
+('COMPETITION_ENTRY_MSG_ADDED',                'en', '%d team(s) entered.'),
+('COMPETITION_ENTRY_MSG_ADDED',                'es', '%d equipo(s) inscrito(s).'),
+('COMPETITION_ENTRY_MSG_REMOVED',              'fr', 'Équipe désinscrite.'),
+('COMPETITION_ENTRY_MSG_REMOVED',              'en', 'Team withdrawn.'),
+('COMPETITION_ENTRY_MSG_REMOVED',              'es', 'Equipo dado de baja.'),
+('COMPETITION_ENTRY_MSG_UPDATED',              'fr', 'Inscription mise à jour.'),
+('COMPETITION_ENTRY_MSG_UPDATED',              'en', 'Entry updated.'),
+('COMPETITION_ENTRY_MSG_UPDATED',              'es', 'Inscripción actualizada.'),
+('COMPETITION_GROUP_VIEW_TITLE',               'fr', 'Groupe'),
+('COMPETITION_GROUP_VIEW_TITLE',               'en', 'Group'),
+('COMPETITION_GROUP_VIEW_TITLE',               'es', 'Grupo'),
+('COMPETITION_GROUP_ADD_TITLE',                'fr', 'Nouveau groupe'),
+('COMPETITION_GROUP_ADD_TITLE',                'en', 'New group'),
+('COMPETITION_GROUP_ADD_TITLE',                'es', 'Nuevo grupo'),
+('COMPETITION_GROUP_ERR_MISSING',              'fr', 'Champs obligatoires manquants.'),
+('COMPETITION_GROUP_ERR_MISSING',              'en', 'Required fields are missing.'),
+('COMPETITION_GROUP_ERR_MISSING',              'es', 'Faltan campos obligatorios.'),
+('COMPETITION_GROUP_MSG_ADDED',                'fr', 'Groupe créé.'),
+('COMPETITION_GROUP_MSG_ADDED',                'en', 'Group created.'),
+('COMPETITION_GROUP_MSG_ADDED',                'es', 'Grupo creado.'),
+('COMPETITION_GROUP_MSG_UPDATED',              'fr', 'Groupe mis à jour.'),
+('COMPETITION_GROUP_MSG_UPDATED',              'en', 'Group updated.'),
+('COMPETITION_GROUP_MSG_UPDATED',              'es', 'Grupo actualizado.'),
+('COMPETITION_GROUP_MSG_DEACTIVATED',          'fr', 'Groupe désactivé.'),
+('COMPETITION_GROUP_MSG_DEACTIVATED',          'en', 'Group disabled.'),
+('COMPETITION_GROUP_MSG_DEACTIVATED',          'es', 'Grupo desactivado.'),
+('COMPETITION_GROUP_MSG_DELETED',              'fr', 'Groupe supprimé.'),
+('COMPETITION_GROUP_MSG_DELETED',              'en', 'Group deleted.'),
+('COMPETITION_GROUP_MSG_DELETED',              'es', 'Grupo eliminado.'),
+('COMPETITION_PHASE_VIEW_TITLE',               'fr', 'Phase'),
+('COMPETITION_PHASE_VIEW_TITLE',               'en', 'Phase'),
+('COMPETITION_PHASE_VIEW_TITLE',               'es', 'Fase'),
+('COMPETITION_PHASE_ADD_TITLE',                'fr', 'Nouvelle phase'),
+('COMPETITION_PHASE_ADD_TITLE',                'en', 'New phase'),
+('COMPETITION_PHASE_ADD_TITLE',                'es', 'Nueva fase'),
+('COMPETITION_PHASE_ERR_MISSING',              'fr', 'Champs obligatoires manquants.'),
+('COMPETITION_PHASE_ERR_MISSING',              'en', 'Required fields are missing.'),
+('COMPETITION_PHASE_ERR_MISSING',              'es', 'Faltan campos obligatorios.'),
+('COMPETITION_PHASE_MSG_ADDED',                'fr', 'Phase créée.'),
+('COMPETITION_PHASE_MSG_ADDED',                'en', 'Phase created.'),
+('COMPETITION_PHASE_MSG_ADDED',                'es', 'Fase creada.'),
+('COMPETITION_PHASE_MSG_UPDATED',              'fr', 'Phase mise à jour.'),
+('COMPETITION_PHASE_MSG_UPDATED',              'en', 'Phase updated.'),
+('COMPETITION_PHASE_MSG_UPDATED',              'es', 'Fase actualizada.'),
+('COMPETITION_PHASE_MSG_DEACTIVATED',          'fr', 'Phase désactivée.'),
+('COMPETITION_PHASE_MSG_DEACTIVATED',          'en', 'Phase disabled.'),
+('COMPETITION_PHASE_MSG_DEACTIVATED',          'es', 'Fase desactivada.'),
+('COMPETITION_PHASE_MSG_DELETED',              'fr', 'Phase supprimée.'),
+('COMPETITION_PHASE_MSG_DELETED',              'en', 'Phase deleted.'),
+('COMPETITION_PHASE_MSG_DELETED',              'es', 'Fase eliminada.')
+ON CONFLICT (text_code, lang_code) DO UPDATE
+    SET text_label = EXCLUDED.text_label;

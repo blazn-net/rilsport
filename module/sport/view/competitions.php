@@ -8,11 +8,11 @@
 ob_start(); ?>
 <form method="GET" action="<?php echo URLROOT; ?>/sport/competitions" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
     <div style="flex: 2; min-width: 180px;">
-        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'Recherche'; ?></label>
+        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'SYS_SEARCH'; ?></label>
         <input type="text" name="search" data-role="input" placeholder="Nom, code, sigle..." value="<?php echo htmlspecialchars($data['search'] ?? ''); ?>">
     </div>
     <div style="flex: 1.2; min-width: 160px;">
-        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'Sport'; ?></label>
+        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT'; ?></label>
         <select name="sport" data-role="select">
             <option value="">-- Tous --</option>
             <?php foreach ($data['sports'] as $s): ?>
@@ -23,7 +23,7 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 1.2; min-width: 160px;">
-        <label class="text-bold d-block"><span class="mif-filter-list mr-1"></span><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'Type'; ?></label>
+        <label class="text-bold d-block"><span class="mif-filter-list mr-1"></span><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE'; ?></label>
         <select name="type" data-role="select">
             <option value="">-- Tous les types --</option>
             <?php foreach ($data['types'] as $t): ?>
@@ -69,10 +69,10 @@ $renderType = function ($val, $row, $data) {
 
 // ── Config template ───────────────────────────────────────────────────────────
 $listConfig = [
-    'title'             => $data['txt']['COMPETITION_COMPETITIONS_MGT'] ?? 'Compétitions',
+    'title'             => $data['txt']['COMPETITION_COMPETITIONS_MGT'] ?? 'COMPETITION_COMPETITIONS_MGT',
     'icon'              => 'mif-trophy',
     'addUrl'            => URLROOT . '/sport/competition',
-    'addBtnText'        => $data['txt']['COMPETITION_ADD_BTN'] ?? 'Nouvelle compétition',
+    'addBtnText'        => $data['txt']['COMPETITION_ADD_BTN'] ?? 'COMPETITION_ADD_BTN',
     'showSearch'        => false,
     'customFiltersHtml' => $compFiltersHtml,
     'items'             => $data['competitions'] ?? [],
@@ -88,34 +88,34 @@ $listConfig = [
         ],
         [
             'field'       => 'logo',
-            'label'       => $data['txt']['SYS_COL_LOGO'] ?? 'Logo',
+            'label'       => $data['txt']['SYS_COL_LOGO'] ?? 'SYS_COL_LOGO',
             'render'      => $renderCompLogo,
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
         ],
         [
             'field' => 'code',
-            'label' => $data['txt']['SYS_COL_CODE'] ?? 'Code',
+            'label' => $data['txt']['SYS_COL_CODE'] ?? 'SYS_COL_CODE',
             'type'  => 'code',
         ],
         [
             'field'  => 'name',
-            'label'  => $data['txt']['COMPETITION_TABLE_NAME'] ?? 'Nom',
+            'label'  => $data['txt']['COMPETITION_TABLE_NAME'] ?? 'COMPETITION_TABLE_NAME',
             'render' => $renderCompName,
         ],
         [
             'field' => 'sport_name',
-            'label' => $data['txt']['COMPETITION_SPORT'] ?? 'Sport',
+            'label' => $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT',
             'type'  => 'text',
         ],
         [
             'field'  => 'type_text_code',
-            'label'  => $data['txt']['COMPETITION_TYPE'] ?? 'Type',
+            'label'  => $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE',
             'render' => $renderType,
         ],
         [
             'field' => 'country_name',
-            'label' => $data['txt']['COMPETITION_COUNTRY'] ?? 'Pays',
+            'label' => $data['txt']['COMPETITION_COUNTRY'] ?? 'COMPETITION_COUNTRY',
             'type'  => 'text',
         ],
         [
@@ -130,8 +130,8 @@ $listConfig = [
         'editUrl'        => URLROOT . '/sport/competition/edit/{code}',
         'disableUrl'     => URLROOT . '/sport/competition/delete/{id}',
         'deleteUrl'      => URLROOT . '/sport/competition/delete/{id}?force=1',
-        'disableConfirm' => $data['txt']['COMPETITION_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cette compétition ?',
-        'deleteConfirm'  => $data['txt']['COMPETITION_FORCE_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement cette compétition ?',
+        'disableConfirm' => $data['txt']['COMPETITION_DELETE_CONFIRM'] ?? 'COMPETITION_DELETE_CONFIRM',
+        'deleteConfirm'  => $data['txt']['COMPETITION_FORCE_DELETE_CONFIRM'] ?? 'COMPETITION_FORCE_DELETE_CONFIRM',
     ],
 ];
 

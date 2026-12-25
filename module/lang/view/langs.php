@@ -15,10 +15,10 @@ $renderFlag = function ($val, $row) {
 };
 
 $listConfig = [
-    'title'          => $data['txt']['LANG_LANGS_MGT'] ?? 'Langues',
+    'title'          => $data['txt']['LANG_LANGS_MGT'] ?? 'LANG_LANGS_MGT',
     'icon'           => 'mif-language',
     'addUrl'         => URLROOT . '/lang',
-    'addBtnText'     => $data['txt']['LANG_ADD_LANG_BTN'] ?? 'Ajouter une langue',
+    'addBtnText'     => $data['txt']['LANG_ADD_LANG_BTN'] ?? 'LANG_ADD_LANG_BTN',
     'listUrl'        => URLROOT . '/lang/langs',
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Code, nom de la langue...',
@@ -36,19 +36,19 @@ $listConfig = [
         ],
         [
             'field'       => 'lang_flag',
-            'label'       => $data['txt']['LANG_FLAG'] ?? 'Drapeau',
+            'label'       => $data['txt']['LANG_FLAG'] ?? 'LANG_FLAG',
             'render'      => $renderFlag,
             'headerStyle' => 'width:80px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
         ],
         [
             'field' => 'lang_code',
-            'label' => $data['txt']['LANG_CODE'] ?? 'Code',
+            'label' => $data['txt']['LANG_CODE'] ?? 'LANG_CODE',
             'type'  => 'code',
         ],
         [
             'field'     => 'lang_name',
-            'label'     => $data['txt']['LANG_NAME'] ?? 'Nom',
+            'label'     => $data['txt']['LANG_NAME'] ?? 'LANG_NAME',
             'type'      => 'link',
             'linkUrl'   => URLROOT . '/lang/{id}',
             'linkTitle' => 'Consulter la langue',
@@ -59,9 +59,9 @@ $listConfig = [
         'disableUrl'      => URLROOT . '/lang/delete/{id}',
         'activateUrl'     => URLROOT . '/lang/activate/{id}',
         'deleteUrl'       => URLROOT . '/lang/forcedelete/{id}',
-        'disableConfirm'  => $data['txt']['LANG_DELETE_LANG_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cette langue ?',
-        'activateConfirm' => $data['txt']['LANG_ACTIVATE_LANG_CONFIRM'] ?? 'Voulez-vous vraiment réactiver cette langue ?',
-        'deleteConfirm'   => $data['txt']['LANG_FORCE_DELETE_LANG_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement cette langue ?',
+        'disableConfirm'  => $data['txt']['LANG_DELETE_LANG_CONFIRM'] ?? 'LANG_DELETE_LANG_CONFIRM',
+        'activateConfirm' => $data['txt']['LANG_ACTIVATE_LANG_CONFIRM'] ?? 'LANG_ACTIVATE_LANG_CONFIRM',
+        'deleteConfirm'   => $data['txt']['LANG_FORCE_DELETE_LANG_CONFIRM'] ?? 'LANG_FORCE_DELETE_LANG_CONFIRM',
     ],
 ];
 

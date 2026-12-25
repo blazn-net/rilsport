@@ -24,7 +24,7 @@ class CompetitionEditions extends ListController {
 
         $data = $this->prepareListData(
             $txt,
-            $txt['COMPETITION_EDITIONS_MGT'] ?? 'Editions',
+            $txt['COMPETITION_EDITIONS_MGT'] ?? 'COMPETITION_EDITIONS_MGT',
             [
                 'editions'            => $editions,
                 'competitions'        => $competitions,

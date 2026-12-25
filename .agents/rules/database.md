@@ -16,7 +16,7 @@ Ces règles sont strictement obligatoires pour toute création, modification ou 
   - `t_[module]_text_key (text_code VARCHAR(100) PRIMARY KEY)`
   - `t_[module]_text (text_code VARCHAR(100), lang_code VARCHAR(5), text_label TEXT, PRIMARY KEY(text_code, lang_code))`
 - Tout libellé de l'interface (boutons, colonnes, messages d'erreur, statuts, infobulles) DOIT être inséré dans `t_[module]_text` pour chaque langue active (`fr`, `en`, `es`).
-- Aucun texte utilisateur ne doit être codé en dur dans les fichiers PHP/HTML.
+- Aucun texte utilisateur ne doit être codé en dur dans les fichiers PHP/HTML. Si une clé manque dans le dictionnaire, afficher son code (`$data['txt']['CLE'] ?? 'CLE'`), jamais un texte de secours en dur.
 - Le format des codes de traduction est impérativement : `{OBJET}_{TYPE}_{NOM}` en majuscules (ex: `USER_LBL_NAME`, `USER_STATUS_ACTIVE`).
 
 ## 3. Données Traduisibles Métier (`_i18n`)

@@ -48,10 +48,10 @@ $renderNom = function ($val, $row, $data) {
 // <?php $filtersHtml = ob_get_clean();
 
 $listConfig = [
-    'title'          => $data['txt']['MODULE_OBJS_MGT'] ?? 'Objets',
+    'title'          => $data['txt']['MODULE_OBJS_MGT'] ?? 'MODULE_OBJS_MGT',
     'icon'           => 'mif-icon',
     'addUrl'         => URLROOT . '/module/objet',
-    'addBtnText'     => $data['txt']['MODULE_ADD_OBJ_BTN'] ?? 'Ajouter un objet', // tooltip title seulement
+    'addBtnText'     => $data['txt']['MODULE_ADD_OBJ_BTN'] ?? 'MODULE_ADD_OBJ_BTN', // tooltip title seulement
     'listUrl'        => URLROOT . '/module/objets',   // active la recherche GET simple
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Code, nom...',
@@ -194,7 +194,7 @@ public function index() {
 
     $data = [
         'txt'     => $txt,
-        'title'   => ($txt['MODULE_OBJS_MGT'] ?? 'Objets') . ' - ' . SITENAME,
+        'title'   => ($txt['MODULE_OBJS_MGT'] ?? 'MODULE_OBJS_MGT') . ' - ' . SITENAME,
         'objets'  => $items,
         'search'  => $search,          // TOUJOURS inclure pour le template
         'isAdmin' => $isAdmin,

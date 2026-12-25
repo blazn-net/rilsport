@@ -15,7 +15,7 @@ class Zones extends Controller {
     public function __construct() {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['roles']) || !in_array('admin', $_SESSION['roles'])) {
             $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
-            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
+            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';
             $this->redirect('');
         }
 
@@ -30,7 +30,7 @@ class Zones extends Controller {
 
         $data = [
             'txt'        => $txt,
-            'title'      => ($txt['ZONE_TITLE_ZONES'] ?? 'Zones géographiques') . ' - ' . SITENAME,
+            'title'      => ($txt['ZONE_TITLE_ZONES'] ?? 'ZONE_TITLE_ZONES') . ' - ' . SITENAME,
             'root'       => $root,
             'continents' => $continents,
             'message'    => $_SESSION['flash_message'] ?? '',

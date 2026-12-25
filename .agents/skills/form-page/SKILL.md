@@ -61,8 +61,8 @@ $formConfig = [
     'item'       => $item,
     'icon'       => 'mif-calendar',
     'viewTitle'  => 'Fiche : ' . htmlspecialchars($item->name ?? ''),
-    'editTitle'  => $data['txt']['MODULE_EDIT_OBJ_TITLE'] ?? 'Modifier',
-    'addTitle'   => $data['txt']['MODULE_ADD_OBJ_TITLE'] ?? 'Ajouter',
+    'editTitle'  => $data['txt']['MODULE_EDIT_OBJ_TITLE'] ?? 'MODULE_EDIT_OBJ_TITLE',
+    'addTitle'   => $data['txt']['MODULE_ADD_OBJ_TITLE'] ?? 'MODULE_ADD_OBJ_TITLE',
     'backUrl'    => URLROOT . '/module/objets',
     'editUrl'    => isset($item->id) ? URLROOT . '/module/objet/edit/' . (int)$item->id : null,
     'cancelUrl'  => isset($item->id) ? URLROOT . '/module/objet/' . (int)$item->id : URLROOT . '/module/objets',
@@ -90,7 +90,7 @@ $formConfig = [
     // ── Mode EDIT / ADD : Formulaire interactif (Admin) ──────────────────────
     'formContent' => function($item, $data, $mode) { ?>
         <div class="form-group">
-            <label class="text-bold"><?php echo $data['txt']['MODULE_CODE_LABEL'] ?? 'Code'; ?></label>
+            <label class="text-bold"><?php echo $data['txt']['MODULE_CODE_LABEL'] ?? 'MODULE_CODE_LABEL'; ?></label>
             <input type="text" name="code" data-role="input" placeholder="ex: CODE_OBJET" maxlength="50"
                    value="<?php echo htmlspecialchars($item->code ?? ''); ?>"
                    <?php echo ($mode === 'edit') ? 'readonly' : 'required'; ?>>
@@ -102,20 +102,20 @@ $formConfig = [
         </div>
 
         <div class="form-group mt-3">
-            <label class="text-bold"><?php echo $data['txt']['MODULE_NAME_LABEL'] ?? 'Nom'; ?></label>
+            <label class="text-bold"><?php echo $data['txt']['MODULE_NAME_LABEL'] ?? 'MODULE_NAME_LABEL'; ?></label>
             <input type="text" name="name" data-role="input" placeholder="ex: Nom complet" maxlength="100"
                    value="<?php echo htmlspecialchars($item->name ?? ''); ?>" required>
         </div>
 
         <?php if ($mode === 'edit'): ?>
         <div class="form-group mt-3">
-            <label class="text-bold"><?php echo $data['txt']['SYS_STATUS_LABEL'] ?? 'Statut'; ?></label>
+            <label class="text-bold"><?php echo $data['txt']['SYS_STATUS_LABEL'] ?? 'SYS_STATUS_LABEL'; ?></label>
             <select name="status_id" data-role="select">
                 <option value="1" <?php echo (isset($item->status_id) && (int)$item->status_id === 1) ? 'selected' : ''; ?>>
-                    <?php echo $data['txt']['SYS_STATUS_ACTIVE'] ?? 'Actif'; ?>
+                    <?php echo $data['txt']['SYS_STATUS_ACTIVE'] ?? 'SYS_STATUS_ACTIVE'; ?>
                 </option>
                 <option value="2" <?php echo (isset($item->status_id) && (int)$item->status_id === 2) ? 'selected' : ''; ?>>
-                    <?php echo $data['txt']['SYS_STATUS_INACTIVE'] ?? 'Inactif'; ?>
+                    <?php echo $data['txt']['SYS_STATUS_INACTIVE'] ?? 'SYS_STATUS_INACTIVE'; ?>
                 </option>
             </select>
         </div>
@@ -214,7 +214,7 @@ class MonObjet extends EntityController {
 
         // Seuls les admins peuvent créer
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         // Résolution canonique (priorité code métier, fallback ID avec redirection 302 automatique)
@@ -242,7 +242,7 @@ class MonObjet extends EntityController {
 
         if ($isPost) {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             // Validation...

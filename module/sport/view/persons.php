@@ -36,10 +36,10 @@ $renderPersonPhoto = function ($val, $row) {
 };
 
 $listConfig = [
-    'title'          => $data['txt']['SPORT_PERSONS_MGT'] ?? 'Effectif',
+    'title'          => $data['txt']['SPORT_PERSONS_MGT'] ?? 'SPORT_PERSONS_MGT',
     'icon'           => 'mif-contacts',
     'addUrl'         => URLROOT . '/sport/person',
-    'addBtnText'     => $data['txt']['SPORT_ADD_PERSON_BTN'] ?? 'Ajouter une personne',
+    'addBtnText'     => $data['txt']['SPORT_ADD_PERSON_BTN'] ?? 'SPORT_ADD_PERSON_BTN',
     'listUrl'        => URLROOT . '/sport/persons',
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Code, prénom, nom, rôle...',
@@ -57,29 +57,29 @@ $listConfig = [
         ],
         [
             'field'       => 'photo',
-            'label'       => $data['txt']['SYS_COL_ICON'] ?? 'Icône',
+            'label'       => $data['txt']['SYS_COL_ICON'] ?? 'SYS_COL_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => $renderPersonPhoto,
         ],
         [
             'field' => 'code',
-            'label' => $data['txt']['SPORT_PERSON_CODE'] ?? 'Code',
+            'label' => $data['txt']['SPORT_PERSON_CODE'] ?? 'SPORT_PERSON_CODE',
             'type'  => 'code',
         ],
         [
             'field'  => 'last_name',
-            'label'  => $data['txt']['SPORT_PERSON_FULLNAME'] ?? 'Nom complet',
+            'label'  => $data['txt']['SPORT_PERSON_FULLNAME'] ?? 'SPORT_PERSON_FULLNAME',
             'render' => $renderFullName,
         ],
         [
             'field'  => 'role_name',
-            'label'  => $data['txt']['SPORT_PERSON_ROLE'] ?? 'Rôle / Fonction',
+            'label'  => $data['txt']['SPORT_PERSON_ROLE'] ?? 'SPORT_PERSON_ROLE',
             'render' => $renderRole,
         ],
         [
             'field' => 'nationality',
-            'label' => $data['txt']['SPORT_PERSON_NATIONALITY'] ?? 'Nationalité',
+            'label' => $data['txt']['SPORT_PERSON_NATIONALITY'] ?? 'SPORT_PERSON_NATIONALITY',
             'type'  => 'text',
         ],
     ],
@@ -87,8 +87,8 @@ $listConfig = [
         'editUrl'         => URLROOT . '/sport/person/edit/{code}',
         'disableUrl'      => URLROOT . '/sport/person/delete/{id}',
         'deleteUrl'       => URLROOT . '/sport/person/forcedelete/{id}',
-        'disableConfirm'  => $data['txt']['SPORT_DELETE_PERSON_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cette personne ?',
-        'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement cet élément ?',
+        'disableConfirm'  => $data['txt']['SPORT_DELETE_PERSON_CONFIRM'] ?? 'SPORT_DELETE_PERSON_CONFIRM',
+        'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'SPORT_FORCE_DELETE_CONFIRM',
     ],
 ];
 

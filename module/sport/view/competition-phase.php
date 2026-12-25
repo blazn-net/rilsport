@@ -27,16 +27,16 @@
     <div class="d-flex flex-justify-between flex-align-center flex-wrap mb-4">
         <h2 class="mb-0">
             <span class="mif-layers mr-2"></span>
-            <?php echo htmlspecialchars($data['phase']->name ?? ($data['txt']['COMPETITION_PHASE_ADD_TITLE'] ?? 'Nouvelle phase')); ?>
+            <?php echo htmlspecialchars($data['phase']->name ?? ($data['txt']['COMPETITION_PHASE_ADD_TITLE'] ?? 'COMPETITION_PHASE_ADD_TITLE')); ?>
         </h2>
         <div class="d-flex" style="gap: 8px;">
             <?php if ($data['mode'] === 'view' && !empty($data['isAdmin']) && !empty($data['phase'])): ?>
                 <a href="<?php echo URLROOT; ?>/sport/competition-phase/edit/<?php echo (int)$data['phase']->id; ?>" class="button warning">
-                    <span class="mif-pencil mr-1"></span><?php echo $data['txt']['SYS_EDIT'] ?? 'Modifier'; ?>
+                    <span class="mif-pencil mr-1"></span><?php echo $data['txt']['SYS_BTN_EDIT'] ?? 'SYS_BTN_EDIT'; ?>
                 </a>
             <?php endif; ?>
             <a href="<?php echo URLROOT; ?>/sport/competition-edition/<?php echo (int)($data['phase']->edition_id ?? $data['editionData']['id'] ?? 0); ?>" class="button secondary">
-                <span class="mif-arrow-left mr-1"></span><?php echo $data['txt']['SYS_BACK'] ?? 'Retour'; ?>
+                <span class="mif-arrow-left mr-1"></span><?php echo $data['txt']['SYS_BTN_BACK'] ?? 'SYS_BTN_BACK'; ?>
             </a>
         </div>
     </div>
@@ -197,10 +197,10 @@
             <div class="row">
                 <div class="cell-12">
                     <button type="submit" class="button primary mr-2" id="phase-submit">
-                        <span class="mif-checkmark mr-1"></span><?php echo !empty($data['phase']) ? ($data['txt']['SYS_SAVE'] ?? 'Enregistrer') : 'Creer'; ?>
+                        <span class="mif-checkmark mr-1"></span><?php echo !empty($data['phase']) ? ($data['txt']['SYS_BTN_SAVE'] ?? 'SYS_BTN_SAVE') : 'Creer'; ?>
                     </button>
                     <a href="<?php echo URLROOT; ?>/sport/competition-edition/<?php echo (int)($data['phase']->edition_id ?? $data['editionData']['id'] ?? 0); ?>" class="button secondary">
-                        <span class="mif-cancel mr-1"></span><?php echo $data['txt']['SYS_CANCEL'] ?? 'Annuler'; ?>
+                        <span class="mif-cancel mr-1"></span><?php echo $data['txt']['SYS_BTN_CANCEL'] ?? 'SYS_BTN_CANCEL'; ?>
                     </a>
                 </div>
             </div>

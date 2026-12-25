@@ -58,6 +58,6 @@ class Csrf {
     public static function reject(): void {
         http_response_code(403);
         $txt = Language::load('system');
-        die(htmlspecialchars($txt['SYS_ERR_CSRF'] ?? 'Requête refusée : jeton de sécurité invalide ou expiré. Rechargez la page et réessayez.'));
+        die(htmlspecialchars($txt['SYS_ERR_CSRF'] ?? 'SYS_ERR_CSRF'));
     }
 }

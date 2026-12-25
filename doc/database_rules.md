@@ -34,7 +34,7 @@ Toute table représentant une entité de données ou un objet métier (ex: utili
 
 ## 2. Règle des Traductions
 
-Le projet distingue strictement **2 catégories de traductions**. Aucune chaîne de caractères visible par l'utilisateur ne doit être codée en dur dans les fichiers PHP ou HTML.
+Le projet distingue strictement **2 catégories de traductions**. Aucune chaîne de caractères visible par l'utilisateur ne doit être codée en dur dans les fichiers PHP ou HTML. Si une clé manque dans le dictionnaire, afficher son code (`$data['txt']['CLE'] ?? 'CLE'`), jamais un texte de secours en dur.
 
 ### A. Traductions d'Interface Fixes (Boutons, Libellés, Messages, En-têtes)
 Chaque module dispose d'**une seule et unique paire de tables** pour l'intégralité de ses traductions d'interface :

@@ -28,8 +28,8 @@ $formConfig = [
     'maxWidth' => '1000px',
     'enctype' => 'multipart/form-data',
     'viewTitle' => 'Fiche de la compétition : ' . htmlspecialchars($comp->name ?? ''),
-    'editTitle' => $data['txt']['COMPETITION_EDIT_TITLE'] ?? 'Modifier la compétition',
-    'addTitle' => $data['txt']['COMPETITION_ADD_TITLE'] ?? 'Nouvelle compétition',
+    'editTitle' => $data['txt']['COMPETITION_EDIT_TITLE'] ?? 'COMPETITION_EDIT_TITLE',
+    'addTitle' => $data['txt']['COMPETITION_ADD_TITLE'] ?? 'COMPETITION_ADD_TITLE',
     'backUrl' => URLROOT . '/sport/competitions',
     'editUrl' => !empty($comp->code) ? URLROOT . '/sport/competition/edit/' . htmlspecialchars($comp->code) : (isset($comp->id) ? URLROOT . '/sport/competition/edit/' . (int) $comp->id : null),
     'cancelUrl' => !empty($comp->code) ? URLROOT . '/sport/competition/' . htmlspecialchars($comp->code) : (isset($comp->id) ? URLROOT . '/sport/competition/' . (int) $comp->id : URLROOT . '/sport/competitions'),
@@ -45,20 +45,20 @@ $formConfig = [
                     <span class="mif-info mr-1"></span> Caractéristiques
                 </h5>
 
-                <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'Sport'; ?> :</strong>
+                <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT'; ?> :</strong>
                     <?php echo htmlspecialchars($item->sport_name ?? ''); ?></p>
                 <p class="mb-2">
-                    <strong><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'Type'; ?> :</strong>
+                    <strong><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE'; ?> :</strong>
                     <span class="badge inline bg-dark fg-white ml-1">
                         <?php echo htmlspecialchars($data['txt'][$item->type_text_code ?? ''] ?? ($item->type_text_code ?? '')); ?>
                     </span>
                 </p>
                 <?php if (!empty($item->country_name)): ?>
-                    <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_COUNTRY'] ?? 'Pays'; ?> :</strong>
+                    <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_COUNTRY'] ?? 'COMPETITION_COUNTRY'; ?> :</strong>
                         <?php echo htmlspecialchars($item->country_name); ?></p>
                 <?php endif; ?>
                 <?php if (!empty($item->acronym)): ?>
-                    <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_ACRONYM'] ?? 'Sigle'; ?> :</strong>
+                    <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_ACRONYM'] ?? 'COMPETITION_ACRONYM'; ?> :</strong>
                         <?php echo htmlspecialchars($item->acronym); ?></p>
                 <?php endif; ?>
             </div>
@@ -81,13 +81,13 @@ $formConfig = [
         <div class="d-flex flex-justify-between flex-align-center mb-2">
             <h5 class="text-bold mb-0" style="font-size: 15px; color: #1e293b;">
                 <span class="mif-calendar mr-1"></span>
-                <?php echo $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'Éditions associées'; ?>
+                <?php echo $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'COMPETITION_EDITION_PHASES'; ?>
             </h5>
             <?php if (!empty($data['isAdmin'])): ?>
                 <a href="<?php echo URLROOT; ?>/sport/competition-edition?competition_id=<?php echo (int) $item->id; ?>"
                     class="button small success">
                     <span class="mif-plus mr-1"></span>
-                    <?php echo $data['txt']['COMPETITION_ADD_EDITION_BTN'] ?? 'Nouvelle édition'; ?>
+                    <?php echo $data['txt']['COMPETITION_ADD_EDITION_BTN'] ?? 'COMPETITION_ADD_EDITION_BTN'; ?>
                 </a>
             <?php endif; ?>
         </div>
@@ -96,12 +96,12 @@ $formConfig = [
             <table class="table striped compact w-100" style="border: 1px solid #e2e8f0;">
                 <thead>
                     <tr>
-                        <th><?php echo $data['txt']['COMPETITION_EDITION_TABLE_NAME'] ?? 'Édition'; ?></th>
-                        <th><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'Saison'; ?></th>
-                        <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'Début'; ?></th>
-                        <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'Fin'; ?></th>
+                        <th><?php echo $data['txt']['COMPETITION_EDITION_TABLE_NAME'] ?? 'COMPETITION_EDITION_TABLE_NAME'; ?></th>
+                        <th><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?></th>
+                        <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'; ?></th>
+                        <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'; ?></th>
                         <?php if (!empty($data['isAdmin'])): ?>
-                            <th class="text-center" style="width: 80px;"><?php echo $data['txt']['SYS_ACTIONS'] ?? 'Actions'; ?>
+                            <th class="text-center" style="width: 80px;"><?php echo $data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'; ?>
                             </th>
                         <?php endif; ?>
                     </tr>
@@ -151,7 +151,7 @@ $formConfig = [
     <div class="row">
         <div class="cell-md-8">
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['COMPETITION_CODE'] ?? 'Code'; ?> <span
+                <label class="text-bold"><?php echo $data['txt']['COMPETITION_CODE'] ?? 'COMPETITION_CODE'; ?> <span
                         class="fg-red">*</span></label>
                 <input type="text" name="code" data-role="input" required pattern="[a-z0-9_-]+"
                     placeholder="ex: ligue1, ucl, ehf-euro" value="<?php echo htmlspecialchars($item->code ?? ''); ?>">
@@ -159,7 +159,7 @@ $formConfig = [
             </div>
 
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['COMPETITION_NAME'] ?? 'Nom officiel'; ?> <span
+                <label class="text-bold"><?php echo $data['txt']['COMPETITION_NAME'] ?? 'COMPETITION_NAME'; ?> <span
                         class="fg-red">*</span></label>
                 <input type="text" name="name" data-role="input" required placeholder="ex: Ligue 1, UEFA Champions League"
                     value="<?php echo htmlspecialchars($item->name ?? ''); ?>">
@@ -167,12 +167,12 @@ $formConfig = [
 
             <div class="row mb-3">
                 <div class="cell-md-6">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_SHORT_NAME'] ?? 'Nom abrégé'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_SHORT_NAME'] ?? 'COMPETITION_SHORT_NAME'; ?></label>
                     <input type="text" name="short_name" data-role="input" placeholder="ex: L1, UCL"
                         value="<?php echo htmlspecialchars($item->short_name ?? ''); ?>">
                 </div>
                 <div class="cell-md-6">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_ACRONYM'] ?? 'Sigle'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_ACRONYM'] ?? 'COMPETITION_ACRONYM'; ?></label>
                     <input type="text" name="acronym" data-role="input" placeholder="ex: UCL, EHF"
                         value="<?php echo htmlspecialchars($item->acronym ?? ''); ?>">
                 </div>
@@ -180,7 +180,7 @@ $formConfig = [
 
             <div class="row mb-3">
                 <div class="cell-md-6">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'Sport'; ?> <span
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT'; ?> <span
                             class="fg-red">*</span></label>
                     <select name="sport_id" data-role="select" required>
                         <option value="">-- Choisir un sport --</option>
@@ -192,7 +192,7 @@ $formConfig = [
                     </select>
                 </div>
                 <div class="cell-md-6">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'Type'; ?> <span
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE'; ?> <span
                             class="fg-red">*</span></label>
                     <select name="type_code" data-role="select" required>
                         <option value="">-- Choisir un type --</option>
@@ -206,7 +206,7 @@ $formConfig = [
             </div>
 
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['COMPETITION_COUNTRY'] ?? 'Pays'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['COMPETITION_COUNTRY'] ?? 'COMPETITION_COUNTRY'; ?></label>
                 <select name="country_code" data-role="select">
                     <option value="">-- International / Aucun --</option>
                     <?php foreach ($countries as $c): ?>
@@ -218,7 +218,7 @@ $formConfig = [
             </div>
 
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['COMPETITION_DESCRIPTION'] ?? 'Description'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['COMPETITION_DESCRIPTION'] ?? 'COMPETITION_DESCRIPTION'; ?></label>
                 <textarea name="description" data-role="textarea" data-auto-size="true" rows="3"
                     placeholder="Description de la compétition..."><?php echo htmlspecialchars($item->description ?? ''); ?></textarea>
             </div>
@@ -228,7 +228,7 @@ $formConfig = [
         <div class="cell-md-4">
             <div class="p-3 mb-3 border bd-default border-radius-4 text-center bg-white">
                 <h5 class="text-bold mb-3" style="font-size: 14px;">
-                    <?php echo $data['txt']['COMPETITION_LOGO'] ?? 'Logo'; ?></h5>
+                    <?php echo $data['txt']['COMPETITION_LOGO'] ?? 'COMPETITION_LOGO'; ?></h5>
                 <?php if ($logoUrl): ?>
                     <img src="<?php echo htmlspecialchars($logoUrl); ?>" alt="Logo"
                         style="max-height: 80px; max-width: 100%; object-fit: contain;" class="mb-2">
@@ -243,7 +243,7 @@ $formConfig = [
 
             <?php if ($mode === 'edit'): ?>
                 <div class="p-3 mb-3 border bd-default border-radius-4 bg-white">
-                    <label class="text-bold mb-2 d-block"><?php echo $data['txt']['COMPETITION_STATUS'] ?? 'Statut'; ?></label>
+                    <label class="text-bold mb-2 d-block"><?php echo $data['txt']['COMPETITION_STATUS'] ?? 'COMPETITION_STATUS'; ?></label>
                     <select name="status_id" data-role="select">
                         <?php foreach ($statuses as $st): ?>
                             <option value="<?php echo (int) $st['id']; ?>" <?php echo (isset($item->status_id) && (int) $item->status_id === (int) $st['id']) ? 'selected' : ''; ?>>

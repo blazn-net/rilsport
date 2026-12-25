@@ -19,7 +19,7 @@ class Seasons extends ListController {
 
         $data = $this->prepareListData(
             $txt,
-            $txt['SPORT_SEASONS_MGT'] ?? 'Saisons',
+            $txt['SPORT_SEASONS_MGT'] ?? 'SPORT_SEASONS_MGT',
             ['seasons' => $seasons]
         );
 

@@ -33,7 +33,7 @@ class Standing extends Controller {
 
         $data = [
             'txt'      => $txt,
-            'title'    => ($mode === 'edit' ? ($txt['STANDING_BTN_EDIT'] ?? 'Modifier le classement') : 'Classement : ' . ($standingData['team_name'] ?? '')) . ' - ' . SITENAME,
+            'title'    => ($mode === 'edit' ? ($txt['STANDING_BTN_EDIT'] ?? 'STANDING_BTN_EDIT') : 'Classement : ' . ($standingData['team_name'] ?? '')) . ' - ' . SITENAME,
             'standing' => (object)$standingData,
             'mode'     => $mode,
             'isAdmin'  => $isAdmin,
@@ -43,7 +43,7 @@ class Standing extends Controller {
 
         if ($isPost) {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $currentUserId = $_SESSION['user_id'] ?? null;
@@ -62,7 +62,7 @@ class Standing extends Controller {
             ];
 
             $this->standingModel->updateStandingManual($payload, $currentUserId);
-            $_SESSION['flash_message'] = $txt['STANDING_MSG_UPDATED'] ?? 'Classement mis à jour avec succès.';
+            $_SESSION['flash_message'] = $txt['STANDING_MSG_UPDATED'] ?? 'STANDING_MSG_UPDATED';
             return $this->redirect('sport/standing/' . $id);
         }
 
@@ -86,7 +86,7 @@ class Standing extends Controller {
 
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $id = (int)$id;
@@ -96,7 +96,7 @@ class Standing extends Controller {
             if (!empty($row['group_id'])) {
                 $this->standingModel->recalculateGroupStandings((int)$row['group_id'], $_SESSION['user_id'] ?? null);
             }
-            $_SESSION['flash_message'] = $txt['STANDING_MSG_RECALCULATED'] ?? 'Ligne réinitialisée en calcul automatique.';
+            $_SESSION['flash_message'] = $txt['STANDING_MSG_RECALCULATED'] ?? 'STANDING_MSG_RECALCULATED';
             return $this->redirect('sport/standings?group=' . $row['group_id']);
         }
 

@@ -49,9 +49,9 @@ class User extends EntityController
 
         $title = $id
             ? ($mode === 'edit'
-                ? ($txt['USER_EDIT_USER_TITLE'] ?? 'Modifier l\'utilisateur')
+                ? ($txt['USER_EDIT_USER_TITLE'] ?? 'USER_EDIT_USER_TITLE')
                 : ('Fiche de l\'utilisateur : ' . ($userObj->displayName ?? '')))
-            : ($txt['USER_ADD_USER_BTN'] ?? 'Ajouter un utilisateur');
+            : ($txt['USER_ADD_USER_BTN'] ?? 'USER_ADD_USER_BTN');
 
         $data = [
             'txt'                => $txt,
@@ -69,7 +69,7 @@ class User extends EntityController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$canEdit) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $postData = [

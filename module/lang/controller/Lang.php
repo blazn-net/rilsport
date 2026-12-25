@@ -9,7 +9,7 @@ class Lang extends Controller {
     public function __construct() {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['roles']) || !in_array('admin', $_SESSION['roles'])) {
             $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
-            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
+            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';
             $this->redirect('');
         }
 
@@ -68,7 +68,7 @@ class Lang extends Controller {
                         return $this->redirect('lang/langs');
                     }
                 } catch (\Exception $e) {
-                    $data['error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'ERR_UPDATE_FAIL : ') . $e->getMessage();
+                    $data['error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
                     $data['lang']  = (object) $_POST;
                 }
             }
@@ -88,7 +88,7 @@ class Lang extends Controller {
                 $this->langModel->softDeleteLang($lang_code, $user_id);
                 $_SESSION['flash_message'] = $txt['LANG_SUCCESS_DEACTIVATE_LANG'] ?? 'LANG_SUCCESS_DEACTIVATE_LANG';
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['LANG_ERR_DEACTIVATE_LANG'] ?? 'ERR_DEACTIVATE_LANG : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['LANG_ERR_DEACTIVATE_LANG'] ?? 'LANG_ERR_DEACTIVATE_LANG') . $e->getMessage();
             }
         }
         return $this->redirect('lang/langs');
@@ -102,7 +102,7 @@ class Lang extends Controller {
                 $this->langModel->activateLang($lang_code, $user_id);
                 $_SESSION['flash_message'] = $txt['LANG_SUCCESS_ACTIVATE_LANG'] ?? 'LANG_SUCCESS_ACTIVATE_LANG';
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['LANG_ERR_ACTIVATE_LANG'] ?? 'LANG_ERR_ACTIVATE_LANG : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['LANG_ERR_ACTIVATE_LANG'] ?? 'LANG_ERR_ACTIVATE_LANG') . $e->getMessage();
             }
         }
         return $this->redirect('lang/langs');
@@ -115,7 +115,7 @@ class Lang extends Controller {
                 $this->langModel->forceDeleteLang($lang_code);
                 $_SESSION['flash_message'] = $txt['LANG_SUCCESS_DELETE_LANG'] ?? 'LANG_SUCCESS_DELETE_LANG';
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['LANG_ERR_DELETE_LANG'] ?? 'ERR_DELETE_LANG : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['LANG_ERR_DELETE_LANG'] ?? 'LANG_ERR_DELETE_LANG') . $e->getMessage();
             }
         }
         return $this->redirect('lang/langs');

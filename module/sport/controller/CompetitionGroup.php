@@ -20,7 +20,7 @@ class CompetitionGroup extends Controller {
         );
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
-        if (!$id && !$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.'); }
+        if (!$id && !$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $groupData  = null;
         $entries    = [];
@@ -35,13 +35,13 @@ class CompetitionGroup extends Controller {
         $mode = $id ? (($action === 'edit' && $isAdmin) ? 'edit' : 'view') : 'add';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.'); }
+            if (!$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
             $name    = trim($_POST['name'] ?? '');
             $phaseId = !empty($_POST['phase_id']) ? (int)$_POST['phase_id'] : 0;
 
             if (empty($name) || empty($phaseId)) {
-                $_SESSION['flash_error'] = $txt['COMPETITION_GROUP_ERR_MISSING'] ?? 'Champs obligatoires manquants.';
+                $_SESSION['flash_error'] = $txt['COMPETITION_GROUP_ERR_MISSING'] ?? 'COMPETITION_GROUP_ERR_MISSING';
                 return $this->redirect($groupData ? 'sport/competition-group/edit/' . $groupData['id'] : 'sport/competition-group');
             }
 
@@ -59,12 +59,12 @@ class CompetitionGroup extends Controller {
 
             if ($groupData) {
                 $this->groupModel->updateGroup($postData);
-                $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_UPDATED'] ?? 'Groupe mis a jour.';
+                $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_UPDATED'] ?? 'COMPETITION_GROUP_MSG_UPDATED';
                 return $this->redirect('sport/competition-group/' . $groupData['id']);
             } else {
                 $newId = $this->groupModel->addGroup($postData);
                 if ($newId) {
-                    $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_ADDED'] ?? 'Groupe cree.';
+                    $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_ADDED'] ?? 'COMPETITION_GROUP_MSG_ADDED';
                     return $this->redirect('sport/competition-phase/' . $phaseId);
                 }
                 $_SESSION['flash_error'] = 'Erreur lors de la creation.';
@@ -80,7 +80,7 @@ class CompetitionGroup extends Controller {
 
         $data = [
             'txt'              => $txt,
-            'title'            => ($groupData ? ($txt['COMPETITION_GROUP_VIEW_TITLE'] ?? 'Groupe / Poule') : ($txt['COMPETITION_GROUP_ADD_TITLE'] ?? 'Nouveau groupe')) . ' - ' . SITENAME,
+            'title'            => ($groupData ? ($txt['COMPETITION_GROUP_VIEW_TITLE'] ?? 'COMPETITION_GROUP_VIEW_TITLE') : ($txt['COMPETITION_GROUP_ADD_TITLE'] ?? 'COMPETITION_GROUP_ADD_TITLE')) . ' - ' . SITENAME,
             'group'            => $groupData ? (object)$groupData : null,
             'entries'          => $entries,
             'phaseData'        => $phaseData,
@@ -105,7 +105,7 @@ class CompetitionGroup extends Controller {
     public function delete($id = null) {
         $txt     = array_merge($this->loadLanguage('system'), $this->loadLanguage('sport'));
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
-        if (!$isAdmin || !$id) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.'); }
+        if (!$isAdmin || !$id) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $group     = $this->groupModel->getGroupById((int)$id);
         $returnUrl = $group ? 'sport/competition-phase/' . $group['phase_id'] : 'sport/competition-editions';
@@ -115,10 +115,10 @@ class CompetitionGroup extends Controller {
 
         if ($force) {
             $this->groupModel->forceDeleteGroup((int)$id);
-            $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_DELETED'] ?? 'Groupe supprime.';
+            $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_DELETED'] ?? 'COMPETITION_GROUP_MSG_DELETED';
         } else {
             $this->groupModel->softDeleteGroup((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_DEACTIVATED'] ?? 'Groupe desactive.';
+            $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_DEACTIVATED'] ?? 'COMPETITION_GROUP_MSG_DEACTIVATED';
         }
         $this->redirect($returnUrl);
     }

@@ -27,25 +27,25 @@ class Users extends ListController
             $action = $_GET['action'];
             $id = (int) $_GET['id'];
             if ($id === (int)$_SESSION['user_id'] && in_array($action, ['disable', 'delete'])) {
-                $_SESSION['flash_error'] = $txt['USER_ERR_ACTION_SELF'] ?? 'Vous ne pouvez pas effectuer cette action sur votre propre compte.';
+                $_SESSION['flash_error'] = $txt['USER_ERR_ACTION_SELF'] ?? 'USER_ERR_ACTION_SELF';
             } else {
                 if ($action === 'disable') {
                     if ($this->userModel->disableUser($id, $_SESSION['user_id'])) {
-                        $_SESSION['flash_message'] = $txt['USER_MSG_USER_DISABLED'] ?? 'Utilisateur désactivé avec succès.';
+                        $_SESSION['flash_message'] = $txt['USER_MSG_USER_DISABLED'] ?? 'USER_MSG_USER_DISABLED';
                     } else {
-                        $_SESSION['flash_error'] = $txt['USER_ERR_DISABLE_FAIL'] ?? 'Erreur lors de la désactivation.';
+                        $_SESSION['flash_error'] = $txt['USER_ERR_DISABLE_FAIL'] ?? 'USER_ERR_DISABLE_FAIL';
                     }
                 } elseif ($action === 'activate') {
                     if ($this->userModel->activateUser($id, $_SESSION['user_id'])) {
-                        $_SESSION['flash_message'] = $txt['USER_MSG_USER_ACTIVATED'] ?? 'Utilisateur réactivé avec succès.';
+                        $_SESSION['flash_message'] = $txt['USER_MSG_USER_ACTIVATED'] ?? 'USER_MSG_USER_ACTIVATED';
                     } else {
-                        $_SESSION['flash_error'] = $txt['USER_ERR_ACTIVATE_FAIL'] ?? 'Erreur lors de la réactivation.';
+                        $_SESSION['flash_error'] = $txt['USER_ERR_ACTIVATE_FAIL'] ?? 'USER_ERR_ACTIVATE_FAIL';
                     }
                 } elseif ($action === 'delete') {
                     if ($this->userModel->deleteUser($id)) {
-                        $_SESSION['flash_message'] = $txt['USER_MSG_USER_DELETED'] ?? 'Utilisateur supprimé avec succès.';
+                        $_SESSION['flash_message'] = $txt['USER_MSG_USER_DELETED'] ?? 'USER_MSG_USER_DELETED';
                     } else {
-                        $_SESSION['flash_error'] = $txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur lors de la suppression.';
+                        $_SESSION['flash_error'] = $txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL';
                     }
                 }
             }
@@ -56,7 +56,7 @@ class Users extends ListController
 
         $data = $this->prepareListData(
             $txt,
-            $txt['USER_USERS_LIST'] ?? 'Utilisateurs',
+            $txt['USER_USERS_LIST'] ?? 'USER_USERS_LIST',
             [
                 'users'              => $users,
                 'available_roles'    => $this->userModel->getAllRoles(),

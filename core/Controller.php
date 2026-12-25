@@ -20,7 +20,7 @@ class Controller {
         }
         
         $txt = Language::load('system');
-        die($txt['ERR_INVALID_MODEL_FORMAT'] ?? 'ERR_INVALID_MODEL_FORMAT');
+        die($txt['SYS_ERR_INVALID_MODEL_FORMAT'] ?? 'SYS_ERR_INVALID_MODEL_FORMAT');
     }
 
     // Charge le dictionnaire multilingue complet (global + contextuel)
@@ -43,7 +43,7 @@ class Controller {
             }
         }
         $txt = Language::load('system');
-        die(($txt['ERR_VIEW_NOT_FOUND'] ?? 'ERR_VIEW_NOT_FOUND') . $view);
+        die(($txt['SYS_ERR_VIEW_NOT_FOUND'] ?? 'SYS_ERR_VIEW_NOT_FOUND') . $view);
     }
 
     // Méthode utilitaire de redirection

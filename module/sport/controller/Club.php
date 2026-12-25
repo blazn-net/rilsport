@@ -19,7 +19,7 @@ class Club extends EntityController {
 
         // Seuls les admins peuvent créer un nouveau club
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $clubData = $this->resolveEntity(
@@ -39,7 +39,7 @@ class Club extends EntityController {
         // Traitement du formulaire POST (création / modification)
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $code         = strtolower(trim($_POST['code'] ?? ''));
@@ -50,7 +50,7 @@ class Club extends EntityController {
 
             // Validation des champs obligatoires
             if (empty($code) || empty($name) || empty($countryCode) || empty($cityName)) {
-                $_SESSION['flash_error'] = $txt['CLUB_ERR_MISSING_FIELDS'] ?? 'Veuillez remplir les champs obligatoires (Code, Nom, Pays, Ville).';
+                $_SESSION['flash_error'] = $txt['CLUB_ERR_MISSING_FIELDS'] ?? 'CLUB_ERR_MISSING_FIELDS';
                 return $this->redirect($clubData ? 'sport/club/edit/' . $clubData['code'] : 'sport/club');
             }
 
@@ -58,7 +58,7 @@ class Club extends EntityController {
             if (!$clubData) {
                 $existing = $this->clubModel->getClubByCode($code);
                 if ($existing) {
-                    $_SESSION['flash_error'] = $txt['CLUB_ERR_CODE_EXISTS'] ?? 'Un club avec cet identifiant/code existe déjà.';
+                    $_SESSION['flash_error'] = $txt['CLUB_ERR_CODE_EXISTS'] ?? 'CLUB_ERR_CODE_EXISTS';
                     return $this->redirect('sport/club');
                 }
             }
@@ -70,13 +70,13 @@ class Club extends EntityController {
 
                 // 1. Vérification du code d'erreur PHP
                 if ($file['error'] !== UPLOAD_ERR_OK) {
-                    $_SESSION['flash_error'] = $txt['CLUB_ERR_INVALID_IMAGE'] ?? 'Erreur lors du téléversement du fichier.';
+                    $_SESSION['flash_error'] = $txt['CLUB_ERR_INVALID_IMAGE'] ?? 'CLUB_ERR_INVALID_IMAGE';
                     return $this->redirect($clubData ? 'sport/club/edit/' . $clubData['code'] : 'sport/club');
                 }
 
                 // 2. Limitation stricte du poids à 2 Mo
                 if ($file['size'] > self::MAX_FILE_SIZE) {
-                    $_SESSION['flash_error'] = $txt['CLUB_ERR_FILE_TOO_LARGE'] ?? 'Le fichier est trop volumineux (2 Mo maximum).';
+                    $_SESSION['flash_error'] = $txt['CLUB_ERR_FILE_TOO_LARGE'] ?? 'CLUB_ERR_FILE_TOO_LARGE';
                     return $this->redirect($clubData ? 'sport/club/edit/' . $clubData['code'] : 'sport/club');
                 }
 
@@ -94,7 +94,7 @@ class Club extends EntityController {
                 ];
 
                 if (!array_key_exists($mimeType, $allowedMimes)) {
-                    $_SESSION['flash_error'] = $txt['CLUB_ERR_INVALID_IMAGE'] ?? 'Format de fichier non autorisé (PNG, JPG, WEBP, SVG uniquement).';
+                    $_SESSION['flash_error'] = $txt['CLUB_ERR_INVALID_IMAGE'] ?? 'CLUB_ERR_INVALID_IMAGE';
                     return $this->redirect($clubData ? 'sport/club/edit/' . $clubData['code'] : 'sport/club');
                 }
 
@@ -141,14 +141,14 @@ class Club extends EntityController {
                 $updated = $this->clubModel->updateClub($postData);
                 if ($updated) {
                     $this->clubModel->syncSections($clubData['id'], $sportsChosen, $_SESSION['user_id'] ?? null);
-                    $_SESSION['flash_message'] = $txt['CLUB_MSG_UPDATED'] ?? 'Club mis à jour avec succès.';
+                    $_SESSION['flash_message'] = $txt['CLUB_MSG_UPDATED'] ?? 'CLUB_MSG_UPDATED';
                 }
                 return $this->redirect('sport/club/' . $clubData['code']);
             } else {
                 $newId = $this->clubModel->addClub($postData);
                 if ($newId) {
                     $this->clubModel->syncSections($newId, $sportsChosen, $_SESSION['user_id'] ?? null);
-                    $_SESSION['flash_message'] = $txt['CLUB_MSG_ADDED'] ?? 'Club créé avec succès.';
+                    $_SESSION['flash_message'] = $txt['CLUB_MSG_ADDED'] ?? 'CLUB_MSG_ADDED';
                     return $this->redirect('sport/club/' . $postData['code']);
                 } else {
                     $_SESSION['flash_error'] = 'Erreur lors de la création du club.';
@@ -166,9 +166,9 @@ class Club extends EntityController {
 
         $title = $id
             ? ($mode === 'edit'
-                ? ($txt['SPORT_EDIT_CLUB_TITLE'] ?? 'Modifier le club')
-                : ($txt['SPORT_VIEW_CLUB_TITLE'] ?? 'Fiche du club'))
-            : ($txt['SPORT_ADD_CLUB_TITLE'] ?? 'Créer un club');
+                ? ($txt['SPORT_EDIT_CLUB_TITLE'] ?? 'SPORT_EDIT_CLUB_TITLE')
+                : ($txt['SPORT_VIEW_CLUB_TITLE'] ?? 'SPORT_VIEW_CLUB_TITLE'))
+            : ($txt['SPORT_ADD_CLUB_TITLE'] ?? 'SPORT_ADD_CLUB_TITLE');
 
         $data = [
             'txt'             => $txt,
@@ -196,7 +196,7 @@ class Club extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin || !$id) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $force = isset($_GET['force']) && $_GET['force'] == 1;
@@ -204,10 +204,10 @@ class Club extends EntityController {
 
         if ($force) {
             $this->clubModel->forceDeleteClub((int)$id);
-            $_SESSION['flash_message'] = $txt['CLUB_MSG_DELETED'] ?? 'Club supprimé.';
+            $_SESSION['flash_message'] = $txt['CLUB_MSG_DELETED'] ?? 'CLUB_MSG_DELETED';
         } else {
             $this->clubModel->softDeleteClub((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['CLUB_MSG_DEACTIVATED'] ?? 'Club désactivé.';
+            $_SESSION['flash_message'] = $txt['CLUB_MSG_DEACTIVATED'] ?? 'CLUB_MSG_DEACTIVATED';
         }
 
         $this->redirect('sport/clubs');

@@ -17,7 +17,7 @@ class CompetitionEdition extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         // Preselection competition via GET (creation depuis la fiche competition)
@@ -43,7 +43,7 @@ class CompetitionEdition extends EntityController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $code          = strtolower(trim($_POST['code'] ?? ''));
@@ -51,14 +51,14 @@ class CompetitionEdition extends EntityController {
             $competitionId = !empty($_POST['competition_id']) ? (int)$_POST['competition_id'] : 0;
 
             if (empty($code) || empty($name) || empty($competitionId)) {
-                $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_MISSING_FIELDS'] ?? 'Champs obligatoires manquants.';
+                $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_MISSING_FIELDS'] ?? 'COMPETITION_EDITION_ERR_MISSING_FIELDS';
                 return $this->redirect($editionData ? 'sport/competition-edition/edit/' . ($editionData['code'] ?? $editionData['id']) : 'sport/competition-edition');
             }
 
             if (!$editionData) {
                 $existing = $this->editionModel->getEditionByCode($code);
                 if ($existing) {
-                    $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_CODE_EXISTS'] ?? 'Ce code existe deja.';
+                    $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_CODE_EXISTS'] ?? 'COMPETITION_EDITION_ERR_CODE_EXISTS';
                     return $this->redirect('sport/competition-edition');
                 }
             }
@@ -81,12 +81,12 @@ class CompetitionEdition extends EntityController {
 
             if ($editionData) {
                 $this->editionModel->updateEdition($postData);
-                $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_UPDATED'] ?? 'Edition mise a jour.';
+                $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_UPDATED'] ?? 'COMPETITION_EDITION_MSG_UPDATED';
                 return $this->redirect('sport/competition-edition/' . ($editionData['code'] ?? $editionData['id']));
             } else {
                 $newId = $this->editionModel->addEdition($postData);
                 if ($newId) {
-                    $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_ADDED'] ?? 'Edition creee.';
+                    $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_ADDED'] ?? 'COMPETITION_EDITION_MSG_ADDED';
                     // Redirige vers la fiche competition parente
                     $comp = $this->competitionModel->getCompetitionById($competitionId);
                     return $this->redirect('sport/competition/' . (!empty($comp['code']) ? $comp['code'] : $competitionId));
@@ -116,9 +116,9 @@ class CompetitionEdition extends EntityController {
 
         $title = $id
             ? ($mode === 'edit'
-                ? ($txt['COMPETITION_EDITION_EDIT_TITLE'] ?? 'Modifier l\'edition')
-                : ($txt['COMPETITION_EDITION_VIEW_TITLE'] ?? 'Fiche edition'))
-            : ($txt['COMPETITION_EDITION_ADD_TITLE'] ?? 'Creer une edition');
+                ? ($txt['COMPETITION_EDITION_EDIT_TITLE'] ?? 'COMPETITION_EDITION_EDIT_TITLE')
+                : ($txt['COMPETITION_EDITION_VIEW_TITLE'] ?? 'COMPETITION_EDITION_VIEW_TITLE'))
+            : ($txt['COMPETITION_EDITION_ADD_TITLE'] ?? 'COMPETITION_EDITION_ADD_TITLE');
 
         $data = [
             'txt'               => $txt,
@@ -145,7 +145,7 @@ class CompetitionEdition extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin || !$id) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $edition    = $this->editionModel->getEditionById((int)$id);
@@ -158,10 +158,10 @@ class CompetitionEdition extends EntityController {
 
         if ($force) {
             $this->editionModel->forceDeleteEdition((int)$id);
-            $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_DELETED'] ?? 'Edition supprimee.';
+            $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_DELETED'] ?? 'COMPETITION_EDITION_MSG_DELETED';
         } else {
             $this->editionModel->softDeleteEdition((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_DEACTIVATED'] ?? 'Edition desactivee.';
+            $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_DEACTIVATED'] ?? 'COMPETITION_EDITION_MSG_DEACTIVATED';
         }
 
         $this->redirect($returnUrl);

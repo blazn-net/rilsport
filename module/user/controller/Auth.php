@@ -43,7 +43,7 @@ class Auth extends Controller {
                     $_SESSION['roles']    = is_array($user) ? $user['roles'] : $user->roles;
                     $this->redirect('main');
                 } else {
-                    $data['error'] = $txt['ERR_ACCOUNT_NOT_VALIDATED'] ?? 'Le compte n\'est pas validé.';
+                    $data['error'] = $txt['ERR_ACCOUNT_NOT_VALIDATED'] ?? 'ERR_ACCOUNT_NOT_VALIDATED';
                 }
             } else {
                 $data['error'] = $txt['USER_ERR_INVALID_CREDS'] ?? 'USER_ERR_INVALID_CREDS';

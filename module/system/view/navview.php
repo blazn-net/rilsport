@@ -95,14 +95,14 @@
     <ul class="navview-menu pad-second-level" id="side-menu">
 
         <!-- Groupe : Sport -->
-        <li class="item-header"><?php echo htmlspecialchars($sportTxt['SPORT_NAV_SPORT'] ?? 'Sport'); ?></li>
+        <li class="item-header"><?php echo htmlspecialchars($sportTxt['SPORT_NAV_SPORT'] ?? 'SPORT_NAV_SPORT'); ?></li>
 
         <!-- Compétitions -->
         <li class="<?php echo $isCompetitionsActive ? 'active' : ''; ?>">
             <a href="<?php echo URLROOT; ?>/sport/competitions">
                 <span class="icon"><span class="mif-trophy"></span></span>
                 <span class="caption">
-                    <?php echo htmlspecialchars($sportTxt['COMPETITION_NAV_COMPETITIONS'] ?? 'Compétitions'); ?>
+                    <?php echo htmlspecialchars($sportTxt['COMPETITION_NAV_COMPETITIONS'] ?? 'COMPETITION_NAV_COMPETITIONS'); ?>
                 </span>
             </a>
         </li>
@@ -111,7 +111,7 @@
         <li class="<?php echo $isMatchesActive ? 'active' : ''; ?>">
             <a href="<?php echo URLROOT; ?>/sport/matches">
                 <span class="icon"><span class="mif-calendar"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['MATCH_LBL_MATCHES'] ?? 'Matchs'); ?></span>
+                <span class="caption"><?php echo htmlspecialchars($sportTxt['MATCH_LBL_MATCHES'] ?? 'MATCH_LBL_MATCHES'); ?></span>
             </a>
         </li>
 
@@ -119,7 +119,7 @@
         <li class="<?php echo $isStandingsActive ? 'active' : ''; ?>">
             <a href="<?php echo URLROOT; ?>/sport/standings">
                 <span class="icon"><span class="mif-table"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['STANDING_LBL_STANDINGS'] ?? 'Classement'); ?></span>
+                <span class="caption"><?php echo htmlspecialchars($sportTxt['STANDING_LBL_STANDINGS'] ?? 'STANDING_LBL_STANDINGS'); ?></span>
             </a>
         </li>
 
@@ -127,7 +127,7 @@
         <li class="<?php echo $isClubsActive ? 'active' : ''; ?>">
             <a href="<?php echo URLROOT; ?>/sport/clubs">
                 <span class="icon"><span class="mif-security"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_CLUBS_MGT'] ?? 'Clubs'); ?></span>
+                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_CLUBS_MGT'] ?? 'SPORT_CLUBS_MGT'); ?></span>
             </a>
         </li>
 
@@ -135,7 +135,7 @@
         <li class="<?php echo $isTeamsActive ? 'active' : ''; ?>">
             <a href="<?php echo URLROOT; ?>/sport/teams">
                 <span class="icon"><span class="mif-groups"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_TEAMS_MGT'] ?? 'Équipes'); ?></span>
+                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_TEAMS_MGT'] ?? 'SPORT_TEAMS_MGT'); ?></span>
             </a>
         </li>
 
@@ -143,13 +143,13 @@
         <li class="<?php echo $isPersonsActive ? 'active' : ''; ?>">
             <a href="<?php echo URLROOT; ?>/sport/persons">
                 <span class="icon"><span class="mif-contacts"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_PERSONS_MGT'] ?? 'Effectif'); ?></span>
+                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_PERSONS_MGT'] ?? 'SPORT_PERSONS_MGT'); ?></span>
             </a>
         </li>
 
         <?php if (isset($_SESSION['user_id'])): ?>
             <!-- Groupe : Mon Compte -->
-            <li class="item-header"><?php echo htmlspecialchars($data['txt']['SYS_ACCOUNT'] ?? 'Mon Compte'); ?></li>
+            <li class="item-header"><?php echo htmlspecialchars($data['txt']['SYS_ACCOUNT'] ?? 'SYS_ACCOUNT'); ?></li>
             <li class="<?php echo $isProfileActive ? 'active' : ''; ?>">
                 <a href="<?php echo URLROOT; ?>/user/<?php echo $_SESSION['user_id']; ?>">
                     <span class="icon"><span class="mif-profile"></span></span>
@@ -171,33 +171,33 @@
                 $zoneTxt = \Core\Language::load('zone');
                 ?>
                 <!-- Groupe : Administration -->
-                <li class="item-header"><?php echo htmlspecialchars($data['txt']['SYS_ADMINISTRATION'] ?? 'Administration'); ?></li>
+                <li class="item-header"><?php echo htmlspecialchars($data['txt']['SYS_ADMINISTRATION'] ?? 'SYS_ADMINISTRATION'); ?></li>
 
                 <!-- Sous-groupe : System -->
                 <li>
                     <a href="#" class="dropdown-toggle">
                         <span class="icon"><span class="mif-cogs"></span></span>
-                        <span class="caption"><?php echo htmlspecialchars($userTxt['USER_MANAGEMENT'] ?? 'System'); ?></span>
+                        <span class="caption"><?php echo htmlspecialchars($data['txt']['SYS_NAV_SYSTEM'] ?? 'SYS_NAV_SYSTEM'); ?></span>
                     </a>
                     <ul class="navview-menu" data-role="collapse"
                         data-collapsed="<?php echo $isAdminSystemGroupActive ? 'false' : 'true'; ?>">
                         <li class="<?php echo $isUsersListActive ? 'active' : ''; ?>">
                             <a href="<?php echo URLROOT; ?>/user/users">
                                 <span class="icon"><span class="mif-group"></span></span>
-                                <span class="caption"><?php echo htmlspecialchars($userTxt['USER_USERS_LIST'] ?? 'Utilisateurs'); ?></span>
+                                <span class="caption"><?php echo htmlspecialchars($userTxt['USER_USERS_LIST'] ?? 'USER_USERS_LIST'); ?></span>
                             </a>
                         </li>
                         <li class="<?php echo $isLangsActive ? 'active' : ''; ?>">
                             <a href="<?php echo URLROOT; ?>/lang/langs">
                                 <span class="icon"><span class="mif-language"></span></span>
-                                <span class="caption"><?php echo htmlspecialchars($langTxt['LANG_LANGS_MGT'] ?? 'Langues'); ?></span>
+                                <span class="caption"><?php echo htmlspecialchars($langTxt['LANG_LANGS_MGT'] ?? 'LANG_LANGS_MGT'); ?></span>
                             </a>
                         </li>
                         <li class="<?php echo $isZonesActive ? 'active' : ''; ?>">
                             <a href="<?php echo URLROOT; ?>/zone/zones">
                                 <span class="icon"><span class="mif-earth"></span></span>
                                 <span
-                                    class="caption"><?php echo htmlspecialchars($zoneTxt['ZONE_TITLE_ZONES'] ?? 'Zones géographiques'); ?></span>
+                                    class="caption"><?php echo htmlspecialchars($zoneTxt['ZONE_TITLE_ZONES'] ?? 'ZONE_TITLE_ZONES'); ?></span>
                             </a>
                         </li>
                     </ul>
@@ -207,20 +207,20 @@
                 <li>
                     <a href="#" class="dropdown-toggle">
                         <span class="icon"><span class="mif-trophy"></span></span>
-                        <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_SPORTS_MGT'] ?? 'Sports'); ?></span>
+                        <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_SPORTS_MGT'] ?? 'SPORT_SPORTS_MGT'); ?></span>
                     </a>
                     <ul class="navview-menu" data-role="collapse"
                         data-collapsed="<?php echo $isSportsGroupActive ? 'false' : 'true'; ?>">
                         <li class="<?php echo $isSportsActive ? 'active' : ''; ?>">
                             <a href="<?php echo URLROOT; ?>/sport/sports">
                                 <span class="icon"><span class="mif-trophy"></span></span>
-                                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_SPORTS_MGT'] ?? 'Sports'); ?></span>
+                                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_SPORTS_MGT'] ?? 'SPORT_SPORTS_MGT'); ?></span>
                             </a>
                         </li>
                         <li class="<?php echo $isSeasonsActive ? 'active' : ''; ?>">
                             <a href="<?php echo URLROOT; ?>/sport/seasons">
                                 <span class="icon"><span class="mif-calendar"></span></span>
-                                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_SEASONS_MGT'] ?? 'Saisons'); ?></span>
+                                <span class="caption"><?php echo htmlspecialchars($sportTxt['SPORT_SEASONS_MGT'] ?? 'SPORT_SEASONS_MGT'); ?></span>
                             </a>
                         </li>
                     </ul>
@@ -228,7 +228,7 @@
             <?php endif; ?>
         <?php else: ?>
             <!-- Groupe : Mon Compte (Non connecté) -->
-            <li class="item-header"><?php echo htmlspecialchars($data['txt']['SYS_ACCOUNT'] ?? 'Mon Compte'); ?></li>
+            <li class="item-header"><?php echo htmlspecialchars($data['txt']['SYS_ACCOUNT'] ?? 'SYS_ACCOUNT'); ?></li>
             <li class="<?php echo $isLoginActive ? 'active' : ''; ?>">
                 <a href="<?php echo URLROOT; ?>/user/login">
                     <span class="icon"><span class="mif-enter"></span></span>
@@ -251,7 +251,7 @@
         <a href="<?php echo URLROOT; ?>/"
             class="button square bg-transparent fg-white bd-white border-radius-4 p-2 ml-2 d-flex flex-align-center flex-justify-center"
             style="width: 38px; height: 38px; text-decoration: none;"
-            title="<?php echo htmlspecialchars($data['txt']['SYS_HOME'] ?? 'Accueil'); ?>">
+            title="<?php echo htmlspecialchars($data['txt']['SYS_HOME'] ?? 'SYS_HOME'); ?>">
             <span class="mif-security mif-2x"></span>
         </a>
         <h1 class="m-0 enlarge-1 pl-3 text-weight-normal">

@@ -33,7 +33,7 @@ class Matches extends Controller {
 
         $data = [
             'txt'                 => $txt,
-            'title'               => ($txt['MATCH_TITLE_LIST'] ?? 'Matchs') . ' - ' . SITENAME,
+            'title'               => ($txt['MATCH_TITLE_LIST'] ?? 'MATCH_TITLE_LIST') . ' - ' . SITENAME,
             'matches'             => $matches,
             'competitions'        => $competitions,
             'rounds'              => $rounds,

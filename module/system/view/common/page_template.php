@@ -28,7 +28,7 @@ if (!empty($pg['breadcrumbs']) && is_array($pg['breadcrumbs'])) {
 } else {
     $breadcrumbs = [
         [
-            'label' => $data['txt']['SYS_HOME'] ?? 'Accueil',
+            'label' => $data['txt']['SYS_HOME'] ?? 'SYS_HOME',
             'url'   => URLROOT . '/',
             'icon'  => 'mif-home',
         ]
@@ -45,11 +45,11 @@ if (!empty($pg['breadcrumbs']) && is_array($pg['breadcrumbs'])) {
         $rilIdx = array_search('rilsport', $pathParts);
         $modSlug = ($rilIdx !== false && isset($pathParts[$rilIdx + 1])) ? $pathParts[$rilIdx + 1] : ($pathParts[0] ?? '');
         if ($modSlug === 'sport') {
-            $moduleTitle = $data['txt']['SPORT_SPORTS_MGT'] ?? 'Sports';
+            $moduleTitle = $data['txt']['SPORT_SPORTS_MGT'] ?? 'SPORT_SPORTS_MGT';
             $moduleUrl   = URLROOT . '/sport/sports';
             $moduleIcon  = 'mif-trophy';
         } elseif (in_array($modSlug, ['user', 'lang', 'zone'])) {
-            $moduleTitle = $data['txt']['USER_MANAGEMENT'] ?? 'System';
+            $moduleTitle = $data['txt']['SYS_NAV_SYSTEM'] ?? 'SYS_NAV_SYSTEM';
             $moduleUrl   = URLROOT . '/user/users';
             $moduleIcon  = 'mif-cogs';
         }

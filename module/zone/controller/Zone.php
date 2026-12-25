@@ -22,10 +22,10 @@ class Zone extends Controller {
             $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
             if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
                 header('Content-Type: application/json');
-                echo json_encode(['error' => $txt['USER_ERR_UNAUTHORIZED'] ?? 'Unauthorized']);
+                echo json_encode(['error' => $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED']);
                 exit;
             }
-            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
+            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';
             $this->redirect('');
         }
 
@@ -65,7 +65,7 @@ class Zone extends Controller {
 
         $data = [
             'txt'         => $txt,
-            'title'       => ($txt['ZONE_TITLE_ZONE_ADD'] ?? 'Ajouter une zone') . ' - ' . SITENAME,
+            'title'       => ($txt['ZONE_TITLE_ZONE_ADD'] ?? 'ZONE_TITLE_ZONE_ADD') . ' - ' . SITENAME,
             'mode'        => 'add',
             'zone'        => null,
             'i18n'        => [],
@@ -95,7 +95,7 @@ class Zone extends Controller {
             }
 
             if (empty($nameDefault) || empty($typeCode)) {
-                $data['error'] = $txt['ZONE_ERR_MISSING_FIELDS'] ?? 'Veuillez renseigner le nom et le type de zone.';
+                $data['error'] = $txt['ZONE_ERR_MISSING_FIELDS'] ?? 'ZONE_ERR_MISSING_FIELDS';
                 $data['zone']  = (object) [
                     'name_default' => $nameDefault,
                     'type_code'    => $typeCode,
@@ -124,7 +124,7 @@ class Zone extends Controller {
                             $this->zoneModel->upsertZoneI18n($newId, $lang, $translated);
                         }
 
-                        $_SESSION['flash_message'] = $txt['ZONE_MSG_ZONE_ADDED'] ?? 'Zone ajoutée avec succès.';
+                        $_SESSION['flash_message'] = $txt['ZONE_MSG_ZONE_ADDED'] ?? 'ZONE_MSG_ZONE_ADDED';
                         return $this->redirect('zone/zones');
                     } else {
                         $data['error'] = 'Erreur lors de la création de la zone.';
@@ -162,7 +162,7 @@ class Zone extends Controller {
 
         $data = [
             'txt'         => $txt,
-            'title'       => ($txt['ZONE_TITLE_ZONE_EDIT'] ?? 'Modifier la zone') . ' : ' . ($zone['name'] ?? '') . ' - ' . SITENAME,
+            'title'       => ($txt['ZONE_TITLE_ZONE_EDIT'] ?? 'ZONE_TITLE_ZONE_EDIT') . ' : ' . ($zone['name'] ?? '') . ' - ' . SITENAME,
             'mode'        => 'edit',
             'zone'        => (object) $zone,
             'i18n'        => $i18n,
@@ -191,7 +191,7 @@ class Zone extends Controller {
             }
 
             if (empty($nameDefault) || empty($typeCode)) {
-                $data['error'] = $txt['ZONE_ERR_MISSING_FIELDS'] ?? 'Veuillez renseigner le nom et le type de zone.';
+                $data['error'] = $txt['ZONE_ERR_MISSING_FIELDS'] ?? 'ZONE_ERR_MISSING_FIELDS';
             } else {
                 try {
                     $this->zoneModel->updateZone([
@@ -211,7 +211,7 @@ class Zone extends Controller {
                         $this->zoneModel->upsertZoneI18n($id, $lang, $translated);
                     }
 
-                    $_SESSION['flash_message'] = $txt['ZONE_MSG_ZONE_UPDATED'] ?? 'Zone mise à jour avec succès.';
+                    $_SESSION['flash_message'] = $txt['ZONE_MSG_ZONE_UPDATED'] ?? 'ZONE_MSG_ZONE_UPDATED';
                     return $this->redirect('zone/zones');
                 } catch (\Exception $e) {
                     $data['error'] = 'Erreur : ' . $e->getMessage();
@@ -254,7 +254,7 @@ class Zone extends Controller {
 
         try {
             $this->zoneModel->deleteZone($id, true);
-            $_SESSION['flash_message'] = $txt['ZONE_MSG_ZONE_DELETED'] ?? 'Zone supprimée avec succès.';
+            $_SESSION['flash_message'] = $txt['ZONE_MSG_ZONE_DELETED'] ?? 'ZONE_MSG_ZONE_DELETED';
         } catch (\Exception $e) {
             $_SESSION['flash_error'] = 'Erreur lors de la suppression : ' . $e->getMessage();
         }
@@ -353,7 +353,7 @@ class Zone extends Controller {
         if ($geoChildren === null) {
             // Erreur réseau ou API GeoNames : NE PAS marquer comme chargé pour permettre de réessayer
             echo json_encode([
-                'error'   => $txt['ZONE_ERR_GEONAMES_UNAVAILABLE'] ?? 'Service GeoNames indisponible',
+                'error'   => $txt['ZONE_ERR_GEONAMES_UNAVAILABLE'] ?? 'ZONE_ERR_GEONAMES_UNAVAILABLE',
                 'zones'   => [],
                 'cached'  => false
             ]);

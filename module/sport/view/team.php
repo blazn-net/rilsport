@@ -18,8 +18,8 @@ $formConfig = [
     'item'           => $team,
     'icon'           => 'mif-groups',
     'viewTitle'      => 'Fiche de l\'équipe : ' . htmlspecialchars($team->name ?? ''),
-    'editTitle'      => $data['txt']['SPORT_EDIT_TEAM_TITLE'] ?? 'Modifier l\'équipe',
-    'addTitle'       => $data['txt']['SPORT_ADD_TEAM_TITLE'] ?? 'Créer une équipe',
+    'editTitle'      => $data['txt']['SPORT_EDIT_TEAM_TITLE'] ?? 'SPORT_EDIT_TEAM_TITLE',
+    'addTitle'       => $data['txt']['SPORT_ADD_TEAM_TITLE'] ?? 'SPORT_ADD_TEAM_TITLE',
     'backUrl'        => URLROOT . '/sport/teams',
     'editUrl'        => !empty($team->code) ? URLROOT . '/sport/team/edit/' . htmlspecialchars($team->code) : (isset($team->id) ? URLROOT . '/sport/team/edit/' . (int)$team->id : null),
     'cancelUrl'      => !empty($team->code) ? URLROOT . '/sport/team/' . htmlspecialchars($team->code) : (isset($team->id) ? URLROOT . '/sport/team/' . (int)$team->id : URLROOT . '/sport/teams'),
@@ -83,7 +83,7 @@ $formConfig = [
     'formContent' => function($item, $data, $mode) use ($allSections) { ?>
         <!-- Choix de la Section rattachée (Club + Sport) -->
         <div class="form-group mb-3">
-            <label class="text-bold"><?php echo $data['txt']['TEAM_SECTION'] ?? 'Section / Club rattaché'; ?> <span class="fg-red">*</span></label>
+            <label class="text-bold"><?php echo $data['txt']['TEAM_SECTION'] ?? 'TEAM_SECTION'; ?> <span class="fg-red">*</span></label>
             <select name="section_id" data-role="select" required>
                 <option value="">-- Choisir la section (Club & Sport) --</option>
                 <?php foreach ($allSections as $sec): ?>
@@ -98,7 +98,7 @@ $formConfig = [
         <div class="row mb-3">
             <!-- Code unique -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_CODE'] ?? 'Code unique'; ?> <span class="fg-red">*</span></label>
+                <label class="text-bold"><?php echo $data['txt']['TEAM_CODE'] ?? 'TEAM_CODE'; ?> <span class="fg-red">*</span></label>
                 <input type="text" name="code" data-role="input" required pattern="[a-z0-9_-]+" placeholder="ex: psg-foot-pro, asr-rugby-1"
                        value="<?php echo htmlspecialchars($item->code ?? ''); ?>" <?php echo ($mode === 'edit') ? 'readonly' : ''; ?>>
                 <?php if ($mode === 'edit'): ?>
@@ -110,7 +110,7 @@ $formConfig = [
 
             <!-- Nom de l'équipe -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_NAME'] ?? 'Nom de l\'équipe'; ?> <span class="fg-red">*</span></label>
+                <label class="text-bold"><?php echo $data['txt']['TEAM_NAME'] ?? 'TEAM_NAME'; ?> <span class="fg-red">*</span></label>
                 <input type="text" name="name" data-role="input" required placeholder="ex: Équipe Première Pro, U19 Masculin"
                        value="<?php echo htmlspecialchars($item->name ?? ''); ?>">
             </div>
@@ -119,14 +119,14 @@ $formConfig = [
         <div class="row mb-3">
             <!-- Nom court -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_SHORT_NAME'] ?? 'Nom court'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['TEAM_SHORT_NAME'] ?? 'TEAM_SHORT_NAME'; ?></label>
                 <input type="text" name="short_name" data-role="input" placeholder="ex: Équipe 1, PSG Pro"
                        value="<?php echo htmlspecialchars($item->short_name ?? ''); ?>">
             </div>
 
             <!-- Genre -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_GENDER'] ?? 'Genre'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['TEAM_GENDER'] ?? 'TEAM_GENDER'; ?></label>
                 <select name="gender" data-role="select">
                     <option value="M" <?php echo ($item && $item->gender === 'M') ? 'selected' : ''; ?>>Masculin</option>
                     <option value="F" <?php echo ($item && $item->gender === 'F') ? 'selected' : ''; ?>>Féminin</option>
@@ -138,14 +138,14 @@ $formConfig = [
         <div class="row mb-3">
             <!-- Catégorie d'âge -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_CATEGORY'] ?? 'Catégorie d\'âge'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY'; ?></label>
                 <input type="text" name="category" data-role="input" placeholder="Senior, U21, U19, U17, Vétéran..."
                        value="<?php echo htmlspecialchars($item->category ?? 'Senior'); ?>">
             </div>
 
             <!-- Niveau / Rang -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_LEVEL'] ?? 'Niveau / Division'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['TEAM_LEVEL'] ?? 'TEAM_LEVEL'; ?></label>
                 <input type="text" name="level" data-role="input" placeholder="Professionnel, National, Régional..."
                        value="<?php echo htmlspecialchars($item->level ?? 'National'); ?>">
             </div>
@@ -153,7 +153,7 @@ $formConfig = [
 
         <?php if ($mode === 'edit'): ?>
         <div class="form-group mb-3">
-            <label class="text-bold"><?php echo $data['txt']['TEAM_STATUS'] ?? 'Statut'; ?></label>
+            <label class="text-bold"><?php echo $data['txt']['TEAM_STATUS'] ?? 'TEAM_STATUS'; ?></label>
             <select name="status_id" data-role="select">
                 <?php foreach ($data['statuses'] as $st): ?>
                     <option value="<?php echo htmlspecialchars($st['id']); ?>" <?php echo ($item && (int)$item->status_id === (int)$st['id']) ? 'selected' : ''; ?>>

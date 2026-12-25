@@ -156,16 +156,16 @@ $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array
     <div class="d-flex flex-justify-between flex-align-center flex-wrap mb-4" style="flex-shrink: 0;">
         <h2>
             <span class="mif-earth mr-2"></span>
-            <?php echo htmlspecialchars($data['txt']['ZONE_TITLE_ZONES'] ?? 'Zones géographiques'); ?>
+            <?php echo htmlspecialchars($data['txt']['ZONE_TITLE_ZONES'] ?? 'ZONE_TITLE_ZONES'); ?>
         </h2>
 
         <?php if (!empty($isAdmin)): ?>
             <a href="<?php echo URLROOT; ?>/zone/add"
                class="button info mt-2 mt-md-0"
                id="btn-add-main"
-               title="<?php echo htmlspecialchars($data['txt']['ZONE_BTN_ADD'] ?? $data['txt']['SYS_BTN_ADD'] ?? 'Ajouter'); ?>">
+               title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_ADD'] ?? 'SYS_BTN_ADD'); ?>">
                 <span class="mif-plus"></span>
-                <span class="btn-text"><?php echo htmlspecialchars($data['txt']['ZONE_BTN_ADD'] ?? $data['txt']['SYS_BTN_ADD'] ?? 'Ajouter'); ?></span>
+                <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_ADD'] ?? 'SYS_BTN_ADD'); ?></span>
             </a>
         <?php endif; ?>
     </div>
@@ -184,26 +184,26 @@ $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array
         <div class="list-filter-summary"
              onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('zone-filter-section').classList.toggle('collapsed'); return false;">
             <span class="list-filter-arrow">▾</span>
-            <?php echo htmlspecialchars($data['txt']['SYS_FILTERS'] ?? 'Filtres'); ?>
+            <?php echo htmlspecialchars($data['txt']['SYS_FILTERS'] ?? 'SYS_FILTERS'); ?>
         </div>
         <div class="list-filter-body">
             <div class="d-flex flex-row flex-wrap flex-align-end" style="gap: 10px;">
                 <div style="flex: 2; min-width: 200px;">
                     <label class="text-bold d-block">
                         <span class="mif-search mr-1"></span>
-                        <?php echo htmlspecialchars($data['txt']['SYS_SEARCH'] ?? 'Recherche'); ?>
+                        <?php echo htmlspecialchars($data['txt']['SYS_SEARCH'] ?? 'SYS_SEARCH'); ?>
                     </label>
                     <input type="text" id="zone-search" data-role="input"
-                           placeholder="<?php echo htmlspecialchars($data['txt']['ZONE_PLACEHOLDER_SEARCH'] ?? 'Rechercher une zone...'); ?>">
+                           placeholder="<?php echo htmlspecialchars($data['txt']['ZONE_PLACEHOLDER_SEARCH'] ?? 'ZONE_PLACEHOLDER_SEARCH'); ?>">
                 </div>
                 <div style="flex: 0 0 auto; padding-bottom: 2px;">
                     <button type="button" class="button info mr-1" id="btn-zone-filter" onclick="applyZoneSearch()">
                         <span class="mif-filter-list"></span>
-                        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_FILTER'] ?? 'Filtrer'); ?></span>
+                        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_FILTER'] ?? 'SYS_BTN_FILTER'); ?></span>
                     </button>
                     <button type="button" class="button light" id="btn-zone-reset" onclick="resetZoneSearch()">
                         <span class="mif-refresh"></span>
-                        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_RESET'] ?? 'Réinitialiser'); ?></span>
+                        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_RESET'] ?? 'SYS_BTN_RESET'); ?></span>
                     </button>
                 </div>
             </div>

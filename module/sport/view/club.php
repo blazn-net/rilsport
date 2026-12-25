@@ -31,8 +31,8 @@ $formConfig = [
     'maxWidth'       => '1060px',
     'enctype'        => 'multipart/form-data',
     'viewTitle'      => 'Fiche du club : ' . htmlspecialchars($club->name ?? ''),
-    'editTitle'      => $data['txt']['SPORT_EDIT_CLUB_TITLE'] ?? 'Modifier le club',
-    'addTitle'       => $data['txt']['SPORT_ADD_CLUB_TITLE'] ?? 'Créer un club',
+    'editTitle'      => $data['txt']['SPORT_EDIT_CLUB_TITLE'] ?? 'SPORT_EDIT_CLUB_TITLE',
+    'addTitle'       => $data['txt']['SPORT_ADD_CLUB_TITLE'] ?? 'SPORT_ADD_CLUB_TITLE',
     'backUrl'        => URLROOT . '/sport/clubs',
     'editUrl'        => !empty($club->code) ? URLROOT . '/sport/club/edit/' . htmlspecialchars($club->code) : (isset($club->id) ? URLROOT . '/sport/club/edit/' . (int)$club->id : null),
     'cancelUrl'      => !empty($club->code) ? URLROOT . '/sport/club/' . htmlspecialchars($club->code) : (isset($club->id) ? URLROOT . '/sport/club/' . (int)$club->id : URLROOT . '/sport/clubs'),
@@ -132,7 +132,7 @@ $formConfig = [
 
                     <!-- Code / Slug -->
                     <div class="form-group mb-3">
-                        <label class="text-bold"><?php echo $data['txt']['CLUB_CODE'] ?? 'Code / Slug'; ?> <span class="fg-red">*</span></label>
+                        <label class="text-bold"><?php echo $data['txt']['CLUB_CODE'] ?? 'CLUB_CODE'; ?> <span class="fg-red">*</span></label>
                         <input type="text" name="code" data-role="input" required pattern="[a-z0-9_-]+" placeholder="ex: psg, real-madrid, as-rillieux"
                                value="<?php echo htmlspecialchars($item->code ?? ''); ?>" <?php echo ($mode === 'edit') ? 'readonly' : ''; ?>>
                         <small class="text-muted d-block mt-1">Minuscules, chiffres et tirets uniquement.</small>
@@ -140,7 +140,7 @@ $formConfig = [
 
                     <!-- Nom officiel -->
                     <div class="form-group mb-3">
-                        <label class="text-bold"><?php echo $data['txt']['CLUB_NAME'] ?? 'Nom officiel'; ?> <span class="fg-red">*</span></label>
+                        <label class="text-bold"><?php echo $data['txt']['CLUB_NAME'] ?? 'CLUB_NAME'; ?> <span class="fg-red">*</span></label>
                         <input type="text" name="name" data-role="input" required placeholder="ex: Paris Saint-Germain"
                                value="<?php echo htmlspecialchars($item->name ?? ''); ?>">
                     </div>
@@ -148,12 +148,12 @@ $formConfig = [
                     <!-- Nom court & Sigle -->
                     <div class="row mb-3">
                         <div class="cell-sm-6">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_SHORT_NAME'] ?? 'Nom court'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_SHORT_NAME'] ?? 'CLUB_SHORT_NAME'; ?></label>
                             <input type="text" name="short_name" data-role="input" placeholder="ex: Paris SG"
                                    value="<?php echo htmlspecialchars($item->short_name ?? ''); ?>">
                         </div>
                         <div class="cell-sm-6">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_ACRONYM'] ?? 'Sigle'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_ACRONYM'] ?? 'CLUB_ACRONYM'; ?></label>
                             <input type="text" name="acronym" data-role="input" placeholder="ex: PSG"
                                    value="<?php echo htmlspecialchars($item->acronym ?? ''); ?>">
                         </div>
@@ -161,7 +161,7 @@ $formConfig = [
 
                     <!-- Année de fondation -->
                     <div class="form-group mb-3">
-                        <label class="text-bold"><?php echo $data['txt']['CLUB_FOUNDATION'] ?? 'Année de fondation'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['CLUB_FOUNDATION'] ?? 'CLUB_FOUNDATION'; ?></label>
                         <input type="number" name="foundation_year" data-role="input" min="1800" max="<?php echo date('Y'); ?>" placeholder="ex: 1970"
                                value="<?php echo htmlspecialchars($item->foundation_year ?? ''); ?>">
                     </div>
@@ -169,12 +169,12 @@ $formConfig = [
                     <!-- Couleurs du club -->
                     <div class="row mb-3">
                         <div class="cell-sm-6">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_PRIMARY_COLOR'] ?? 'Couleur principale'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_PRIMARY_COLOR'] ?? 'CLUB_PRIMARY_COLOR'; ?></label>
                             <input type="text" name="primary_color" data-role="input" placeholder="#001C58"
                                    value="<?php echo htmlspecialchars($item->primary_color ?? ''); ?>">
                         </div>
                         <div class="cell-sm-6">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_SECONDARY_COLOR'] ?? 'Couleur secondaire'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_SECONDARY_COLOR'] ?? 'CLUB_SECONDARY_COLOR'; ?></label>
                             <input type="text" name="secondary_color" data-role="input" placeholder="#DA291C"
                                    value="<?php echo htmlspecialchars($item->secondary_color ?? ''); ?>">
                         </div>
@@ -182,7 +182,7 @@ $formConfig = [
 
                     <!-- Upload de Logo (max 2 Mo) -->
                     <div class="form-group mb-3">
-                        <label class="text-bold"><?php echo $data['txt']['CLUB_LOGO'] ?? 'Logo du club'; ?> <small class="fg-gray">(PNG, JPG, WEBP, SVG - Max 2 Mo)</small></label>
+                        <label class="text-bold"><?php echo $data['txt']['CLUB_LOGO'] ?? 'CLUB_LOGO'; ?> <small class="fg-gray">(PNG, JPG, WEBP, SVG - Max 2 Mo)</small></label>
                         <input type="file" name="logo_file" id="logoFileInput" data-role="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-button-title="<span class='mif-folder'></span> Parcourir">
                         <div id="fileSizeWarning" class="fg-red mt-1" style="display: none;">⚠️ Le fichier dépasse la limite autorisée de 2 Mo.</div>
                         <?php if ($logoUrl): ?>
@@ -196,7 +196,7 @@ $formConfig = [
                     <!-- Statut (en edit) -->
                     <?php if ($mode === 'edit'): ?>
                     <div class="form-group mb-3">
-                        <label class="text-bold"><?php echo $data['txt']['CLUB_STATUS'] ?? 'Statut'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['CLUB_STATUS'] ?? 'CLUB_STATUS'; ?></label>
                         <select name="status_id" data-role="select">
                             <?php foreach ($data['statuses'] as $st): ?>
                                 <option value="<?php echo htmlspecialchars($st['id']); ?>" <?php echo ($item && (int)$item->status_id === (int)$st['id']) ? 'selected' : ''; ?>>
@@ -219,7 +219,7 @@ $formConfig = [
                     <!-- Pays & Ville -->
                     <div class="row mb-3">
                         <div class="cell-sm-6">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_COUNTRY'] ?? 'Pays'; ?> <span class="fg-red">*</span></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_COUNTRY'] ?? 'CLUB_COUNTRY'; ?> <span class="fg-red">*</span></label>
                             <select name="country_code" data-role="select" required>
                                 <option value="">-- Choisir un pays --</option>
                                 <?php foreach ($data['allCountries'] as $country): ?>
@@ -230,7 +230,7 @@ $formConfig = [
                             </select>
                         </div>
                         <div class="cell-sm-6">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_CITY'] ?? 'Ville'; ?> <span class="fg-red">*</span></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_CITY'] ?? 'CLUB_CITY'; ?> <span class="fg-red">*</span></label>
                             <input type="text" name="city_name" data-role="input" required placeholder="ex: Paris, Lyon, Madrid..."
                                    value="<?php echo htmlspecialchars($item->city_name ?? ''); ?>">
                         </div>
@@ -239,12 +239,12 @@ $formConfig = [
                     <!-- Code postal & Adresse -->
                     <div class="row mb-3">
                         <div class="cell-sm-4">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_POSTAL_CODE'] ?? 'Code postal'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_POSTAL_CODE'] ?? 'CLUB_POSTAL_CODE'; ?></label>
                             <input type="text" name="postal_code" data-role="input" placeholder="ex: 75016"
                                    value="<?php echo htmlspecialchars($item->postal_code ?? ''); ?>">
                         </div>
                         <div class="cell-sm-8">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_ADDRESS'] ?? 'Adresse'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_ADDRESS'] ?? 'CLUB_ADDRESS'; ?></label>
                             <input type="text" name="address" data-role="input" placeholder="Adresse du siège ou stade"
                                    value="<?php echo htmlspecialchars($item->address ?? ''); ?>">
                         </div>
@@ -275,24 +275,24 @@ $formConfig = [
 
                     <div class="row mb-3">
                         <div class="cell-sm-4">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_WEBSITE'] ?? 'Site Web'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_WEBSITE'] ?? 'CLUB_WEBSITE'; ?></label>
                             <input type="url" name="website" data-role="input" placeholder="https://..."
                                    value="<?php echo htmlspecialchars($item->website ?? ''); ?>">
                         </div>
                         <div class="cell-sm-4">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_EMAIL'] ?? 'Email'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_EMAIL'] ?? 'CLUB_EMAIL'; ?></label>
                             <input type="email" name="email" data-role="input" placeholder="contact@club.com"
                                    value="<?php echo htmlspecialchars($item->email ?? ''); ?>">
                         </div>
                         <div class="cell-sm-4">
-                            <label class="text-bold"><?php echo $data['txt']['CLUB_PHONE'] ?? 'Téléphone'; ?></label>
+                            <label class="text-bold"><?php echo $data['txt']['CLUB_PHONE'] ?? 'CLUB_PHONE'; ?></label>
                             <input type="text" name="phone" data-role="input" placeholder="+33..."
                                    value="<?php echo htmlspecialchars($item->phone ?? ''); ?>">
                         </div>
                     </div>
 
                     <div class="form-group mb-2">
-                        <label class="text-bold"><?php echo $data['txt']['CLUB_DESCRIPTION'] ?? 'Description / Histoire'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['CLUB_DESCRIPTION'] ?? 'CLUB_DESCRIPTION'; ?></label>
                         <textarea name="description" data-role="textarea" data-auto-size="true" rows="3"
                                   placeholder="Histoire du club, palmarès, valeurs..."><?php echo htmlspecialchars($item->description ?? ''); ?></textarea>
                     </div>

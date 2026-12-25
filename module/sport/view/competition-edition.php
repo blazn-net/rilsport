@@ -36,8 +36,8 @@ $formConfig = [
     'icon'           => $isContainer ? 'mif-apps' : 'mif-calendar',
     'maxWidth'       => '1000px',
     'viewTitle'      => 'Fiche de l\'édition : ' . htmlspecialchars($edition->name ?? ''),
-    'editTitle'      => $data['txt']['COMPETITION_EDITION_EDIT_TITLE'] ?? 'Modifier l\'édition',
-    'addTitle'       => $data['txt']['COMPETITION_EDITION_ADD_TITLE'] ?? 'Nouvelle édition',
+    'editTitle'      => $data['txt']['COMPETITION_EDITION_EDIT_TITLE'] ?? 'COMPETITION_EDITION_EDIT_TITLE',
+    'addTitle'       => $data['txt']['COMPETITION_EDITION_ADD_TITLE'] ?? 'COMPETITION_EDITION_ADD_TITLE',
     'backUrl'        => $backUrl,
     'editUrl'        => $editionCodeOrId ? URLROOT . '/sport/competition-edition/edit/' . $editionCodeOrId : null,
     'cancelUrl'      => $cancelUrl,
@@ -54,7 +54,7 @@ $formConfig = [
                     </h5>
 
                     <p class="mb-2">
-                        <strong><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'Compétition'; ?> :</strong>
+                        <strong><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION'; ?> :</strong>
                         <a href="<?php echo URLROOT; ?>/sport/competition/<?php echo !empty($item->competition_code) ? htmlspecialchars($item->competition_code) : (int)($item->competition_id ?? 0); ?>" class="fg-primary text-bold">
                             <?php echo htmlspecialchars($item->competition_name ?? ''); ?>
                         </a>
@@ -62,14 +62,14 @@ $formConfig = [
 
                     <?php if (!empty($item->season_name)): ?>
                         <p class="mb-2">
-                            <strong><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'Saison'; ?> :</strong>
+                            <strong><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?> :</strong>
                             <?php echo htmlspecialchars($item->season_name); ?>
                         </p>
                     <?php endif; ?>
 
                     <?php if (!empty($item->parent_edition_name)): ?>
                         <p class="mb-2">
-                            <strong><?php echo $data['txt']['COMPETITION_EDITION_PARENT'] ?? 'Édition parente'; ?> :</strong>
+                            <strong><?php echo $data['txt']['COMPETITION_EDITION_PARENT'] ?? 'COMPETITION_EDITION_PARENT'; ?> :</strong>
                             <a href="<?php echo URLROOT; ?>/sport/competition-edition/<?php echo (int)$item->parent_edition_id; ?>">
                                 <?php echo htmlspecialchars($item->parent_edition_name); ?>
                             </a>
@@ -78,7 +78,7 @@ $formConfig = [
 
                     <?php if (!empty($item->edition_number)): ?>
                         <p class="mb-2">
-                            <strong><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'Numéro'; ?> :</strong>
+                            <strong><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER'; ?> :</strong>
                             <?php echo (int)$item->edition_number; ?>
                         </p>
                     <?php endif; ?>
@@ -93,19 +93,19 @@ $formConfig = [
 
                     <p class="mb-2">
                         <span class="mif-event-available fg-emerald mr-1"></span>
-                        <strong><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'Début'; ?> :</strong>
+                        <strong><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'; ?> :</strong>
                         <?php echo !empty($item->date_start) ? date('d/m/Y', strtotime($item->date_start)) : '—'; ?>
                     </p>
 
                     <p class="mb-3">
                         <span class="mif-event-busy fg-crimson mr-1"></span>
-                        <strong><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'Fin'; ?> :</strong>
+                        <strong><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'; ?> :</strong>
                         <?php echo !empty($item->date_end) ? date('d/m/Y', strtotime($item->date_end)) : '—'; ?>
                     </p>
 
                     <?php if ($isContainer): ?>
                         <span class="badge inline" style="background:#7c3aed; color:#fff; padding:4px 10px;">
-                            <span class="mif-apps mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_MULTI_TOURNAMENTS'] ?? 'Multi-tournois'; ?>
+                            <span class="mif-apps mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_MULTI_TOURNAMENTS'] ?? 'COMPETITION_EDITION_MULTI_TOURNAMENTS'; ?>
                         </span>
                         <small class="d-block text-muted mt-2"><?php echo count($subEditions); ?> tournoi(s) dans cet événement</small>
                     <?php else: ?>
@@ -123,11 +123,11 @@ $formConfig = [
         <div class="mt-4">
             <div class="d-flex flex-justify-between flex-align-center mb-2">
                 <h5 class="text-bold mb-0" style="font-size: 15px; color: #1e293b;">
-                    <span class="mif-apps mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_SUB_TOURNAMENTS'] ?? 'Tournois de cet événement'; ?>
+                    <span class="mif-apps mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_SUB_TOURNAMENTS'] ?? 'COMPETITION_EDITION_SUB_TOURNAMENTS'; ?>
                 </h5>
                 <?php if (!empty($data['isAdmin']) && !empty($item)): ?>
                     <a href="<?php echo URLROOT; ?>/sport/competition-edition?competition_id=<?php echo (int)$item->competition_id; ?>&parent_edition_id=<?php echo (int)$item->id; ?>" class="button small success">
-                        <span class="mif-plus mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_NEW_SUB_TOURNAMENT'] ?? 'Nouveau tournoi'; ?>
+                        <span class="mif-plus mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_NEW_SUB_TOURNAMENT'] ?? 'COMPETITION_EDITION_NEW_SUB_TOURNAMENT'; ?>
                     </a>
                 <?php endif; ?>
             </div>
@@ -172,7 +172,7 @@ $formConfig = [
         <div class="mt-4">
             <div class="d-flex flex-justify-between flex-align-center mb-2">
                 <h5 class="text-bold mb-0" style="font-size: 15px; color: #1e293b;">
-                    <span class="mif-layers mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'Phases de compétition'; ?>
+                    <span class="mif-layers mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'COMPETITION_EDITION_PHASES'; ?>
                 </h5>
                 <?php if (!empty($data['isAdmin']) && !empty($item)): ?>
                     <a href="<?php echo URLROOT; ?>/sport/competition-phase?edition_id=<?php echo (int)$item->id; ?>" class="button small success">
@@ -186,12 +186,12 @@ $formConfig = [
                     <thead>
                         <tr>
                             <th style="width: 40px;">#</th>
-                            <th><?php echo $data['txt']['COMPETITION_PHASE_NAME'] ?? 'Phase'; ?></th>
-                            <th><?php echo $data['txt']['COMPETITION_PHASE_TYPE'] ?? 'Type'; ?></th>
+                            <th><?php echo $data['txt']['COMPETITION_PHASE_NAME'] ?? 'COMPETITION_PHASE_NAME'; ?></th>
+                            <th><?php echo $data['txt']['COMPETITION_PHASE_TYPE'] ?? 'COMPETITION_PHASE_TYPE'; ?></th>
                             <th class="text-center">Groupes</th>
                             <th class="text-center">Tours</th>
-                            <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'Début'; ?></th>
-                            <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'Fin'; ?></th>
+                            <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'; ?></th>
+                            <th><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'; ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -228,7 +228,7 @@ $formConfig = [
         <div class="mt-4">
             <div class="d-flex flex-justify-between flex-align-center mb-2">
                 <h5 class="text-bold mb-0" style="font-size: 15px; color: #1e293b;">
-                    <span class="mif-groups mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'Équipes inscrites'; ?>
+                    <span class="mif-groups mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'COMPETITION_EDITION_ENTRIES'; ?>
                 </h5>
                 <?php if (!empty($data['isAdmin']) && !empty($item)): ?>
                     <a href="<?php echo URLROOT; ?>/sport/competition-entry/<?php echo (int)$item->id; ?>" class="button small success">
@@ -242,8 +242,8 @@ $formConfig = [
                     <thead>
                         <tr>
                             <th style="width: 40px;">#</th>
-                            <th><?php echo $data['txt']['COMPETITION_ENTRY_TEAM'] ?? 'Équipe'; ?></th>
-                            <th><?php echo $data['txt']['COMPETITION_ENTRY_GROUP'] ?? 'Groupe / Poule'; ?></th>
+                            <th><?php echo $data['txt']['COMPETITION_ENTRY_TEAM'] ?? 'COMPETITION_ENTRY_TEAM'; ?></th>
+                            <th><?php echo $data['txt']['COMPETITION_ENTRY_GROUP'] ?? 'COMPETITION_ENTRY_GROUP'; ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -271,7 +271,7 @@ $formConfig = [
             <div class="cell-md-8">
                 <!-- Compétition parente -->
                 <div class="form-group mb-3">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'Compétition'; ?> <span class="fg-red">*</span></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION'; ?> <span class="fg-red">*</span></label>
                     <select name="competition_id" data-role="select" required>
                         <option value="">-- Choisir une compétition --</option>
                         <?php foreach ($allCompetitions as $c): ?>
@@ -285,14 +285,14 @@ $formConfig = [
 
                 <!-- Type d'édition : autonome ou conteneur multi-tournois -->
                 <div class="form-group mb-3">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_TYPE'] ?? 'Type d\'édition'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_TYPE'] ?? 'COMPETITION_EDITION_TYPE'; ?></label>
                     <div class="d-flex flex-wrap" style="gap: 12px; margin-top: 6px;">
                         <label class="d-flex flex-align-center" style="cursor: pointer; gap: 8px;">
                             <input type="radio" name="is_container" value="0" data-role="radio"
                                 <?php echo empty($item->is_container) ? 'checked' : ''; ?>>
                             <span>
                                 <span class="mif-calendar mr-1"></span>
-                                <strong><?php echo $data['txt']['COMPETITION_EDITION_TYPE_SINGLE'] ?? 'Édition simple'; ?></strong>
+                                <strong><?php echo $data['txt']['COMPETITION_EDITION_TYPE_SINGLE'] ?? 'COMPETITION_EDITION_TYPE_SINGLE'; ?></strong>
                                 <small class="d-block text-muted" style="font-weight:normal;">Ex: Top 14 2024-2025, Ligue 1 2024-2025</small>
                             </span>
                         </label>
@@ -301,7 +301,7 @@ $formConfig = [
                                 <?php echo !empty($item->is_container) ? 'checked' : ''; ?>>
                             <span>
                                 <span class="mif-apps mr-1" style="color:#7c3aed;"></span>
-                                <strong><?php echo $data['txt']['COMPETITION_EDITION_TYPE_CONTAINER'] ?? 'Événement multi-tournois'; ?></strong>
+                                <strong><?php echo $data['txt']['COMPETITION_EDITION_TYPE_CONTAINER'] ?? 'COMPETITION_EDITION_TYPE_CONTAINER'; ?></strong>
                                 <small class="d-block text-muted" style="font-weight:normal;">Ex: Roland Garros 2024 → Simple H, Simple F, Double...</small>
                             </span>
                         </label>
@@ -311,7 +311,7 @@ $formConfig = [
                 <!-- Sous-édition de (édition parente) -->
                 <?php if (!empty($parentCandidates)): ?>
                 <div class="form-group mb-3">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_PARENT'] ?? 'Sous-tournoi de'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_PARENT'] ?? 'COMPETITION_EDITION_PARENT'; ?></label>
                     <select name="parent_edition_id" data-role="select">
                         <option value="">-- Édition principale (aucune) --</option>
                         <?php foreach ($parentCandidates as $pe): ?>
@@ -332,7 +332,7 @@ $formConfig = [
 
                 <!-- Code -->
                 <div class="form-group mb-3">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_CODE'] ?? 'Code'; ?> <span class="fg-red">*</span></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_CODE'] ?? 'COMPETITION_EDITION_CODE'; ?> <span class="fg-red">*</span></label>
                     <input type="text" name="code" data-role="input" required pattern="[a-z0-9_-]+" placeholder="ex: roland-garros-2024, rg-2024-simple-h"
                            value="<?php echo htmlspecialchars($item->code ?? ''); ?>" <?php echo ($mode === 'edit') ? 'readonly' : ''; ?>>
                     <?php if ($mode === 'edit'): ?>
@@ -344,14 +344,14 @@ $formConfig = [
 
                 <!-- Nom -->
                 <div class="form-group mb-3">
-                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NAME'] ?? 'Nom de l\'édition'; ?> <span class="fg-red">*</span></label>
+                    <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NAME'] ?? 'COMPETITION_EDITION_NAME'; ?> <span class="fg-red">*</span></label>
                     <input type="text" name="name" data-role="input" required placeholder="ex: Roland Garros 2024 / Simple Hommes 2024"
                            value="<?php echo htmlspecialchars($item->name ?? ''); ?>">
                 </div>
 
                 <div class="row mb-3">
                     <div class="cell-md-6">
-                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'Saison'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?></label>
                         <select name="season_id" data-role="select">
                             <option value="">-- Aucune --</option>
                             <?php foreach ($allSeasons as $s): ?>
@@ -363,7 +363,7 @@ $formConfig = [
                         </select>
                     </div>
                     <div class="cell-md-6">
-                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'Numéro édition'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER'; ?></label>
                         <input type="number" name="edition_number" data-role="input" min="1"
                                value="<?php echo htmlspecialchars($item->edition_number ?? ''); ?>"
                                placeholder="ex: 1, 33...">
@@ -372,12 +372,12 @@ $formConfig = [
 
                 <div class="row mb-3">
                     <div class="cell-md-6">
-                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'Début'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'; ?></label>
                         <input type="date" name="date_start" data-role="input"
                                value="<?php echo htmlspecialchars($item->date_start ?? ''); ?>">
                     </div>
                     <div class="cell-md-6">
-                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'Fin'; ?></label>
+                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'; ?></label>
                         <input type="date" name="date_end" data-role="input"
                                value="<?php echo htmlspecialchars($item->date_end ?? ''); ?>">
                     </div>
@@ -388,7 +388,7 @@ $formConfig = [
             <div class="cell-md-4">
                 <?php if ($mode === 'edit'): ?>
                 <div class="p-3 mb-3 border bd-default border-radius-4 bg-white">
-                    <label class="text-bold mb-2 d-block"><?php echo $data['txt']['COMPETITION_EDITION_STATUS'] ?? 'Statut'; ?></label>
+                    <label class="text-bold mb-2 d-block"><?php echo $data['txt']['COMPETITION_EDITION_STATUS'] ?? 'COMPETITION_EDITION_STATUS'; ?></label>
                     <select name="status_id" data-role="select">
                         <?php foreach ($statuses as $st): ?>
                             <option value="<?php echo (int)$st['id']; ?>" <?php echo (isset($item->status_id) && (int)$item->status_id === (int)$st['id']) ? 'selected' : ''; ?>>

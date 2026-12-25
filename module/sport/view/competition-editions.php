@@ -8,11 +8,11 @@
 ob_start(); ?>
 <form method="GET" action="<?php echo URLROOT; ?>/sport/competition-editions" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
     <div style="flex: 2; min-width: 180px;">
-        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'Recherche'; ?></label>
+        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'SYS_SEARCH'; ?></label>
         <input type="text" name="search" data-role="input" placeholder="Nom, code..." value="<?php echo htmlspecialchars($data['search'] ?? ''); ?>">
     </div>
     <div style="flex: 1.5; min-width: 200px;">
-        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'Compétition'; ?></label>
+        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION'; ?></label>
         <select name="competition" data-role="select">
             <option value="">-- Toutes --</option>
             <?php foreach ($data['competitions'] as $c): ?>
@@ -23,7 +23,7 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 1; min-width: 150px;">
-        <label class="text-bold d-block"><span class="mif-calendar mr-1"></span><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'Saison'; ?></label>
+        <label class="text-bold d-block"><span class="mif-calendar mr-1"></span><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?></label>
         <select name="season" data-role="select">
             <option value="">-- Toutes --</option>
             <?php foreach ($data['seasons'] as $s): ?>
@@ -69,10 +69,10 @@ $renderDate = function ($val) {
 
 // ── Config template ───────────────────────────────────────────────────────────
 $listConfig = [
-    'title'             => $data['txt']['COMPETITION_EDITIONS_MGT'] ?? 'Éditions',
+    'title'             => $data['txt']['COMPETITION_EDITIONS_MGT'] ?? 'COMPETITION_EDITIONS_MGT',
     'icon'              => 'mif-calendar',
     'addUrl'            => URLROOT . '/sport/competition-edition',
-    'addBtnText'        => $data['txt']['COMPETITION_ADD_EDITION_BTN'] ?? 'Nouvelle édition',
+    'addBtnText'        => $data['txt']['COMPETITION_ADD_EDITION_BTN'] ?? 'COMPETITION_ADD_EDITION_BTN',
     'showSearch'        => false,
     'customFiltersHtml' => $editionsFiltersHtml,
     'items'             => $data['editions'] ?? [],
@@ -88,7 +88,7 @@ $listConfig = [
         ],
         [
             'field'       => 'icon',
-            'label'       => $data['txt']['SYS_COL_ICON'] ?? 'Icône',
+            'label'       => $data['txt']['SYS_COL_ICON'] ?? 'SYS_COL_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function ($val, $row) {
@@ -100,37 +100,37 @@ $listConfig = [
         ],
         [
             'field' => 'code',
-            'label' => $data['txt']['SYS_COL_CODE'] ?? 'Code',
+            'label' => $data['txt']['SYS_COL_CODE'] ?? 'SYS_COL_CODE',
             'type'  => 'code',
         ],
         [
             'field'  => 'name',
-            'label'  => $data['txt']['COMPETITION_EDITION_TABLE_NAME'] ?? 'Édition',
+            'label'  => $data['txt']['COMPETITION_EDITION_TABLE_NAME'] ?? 'COMPETITION_EDITION_TABLE_NAME',
             'render' => $renderEditionName,
         ],
         [
             'field'  => 'competition_name',
-            'label'  => $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'Compétition',
+            'label'  => $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION',
             'render' => $renderCompetition,
         ],
         [
             'field' => 'season_name',
-            'label' => $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'Saison',
+            'label' => $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON',
             'type'  => 'text',
         ],
         [
             'field'  => 'date_start',
-            'label'  => $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'Début',
+            'label'  => $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START',
             'render' => $renderDate,
         ],
         [
             'field'  => 'date_end',
-            'label'  => $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'Fin',
+            'label'  => $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END',
             'render' => $renderDate,
         ],
         [
             'field'       => 'phases_count',
-            'label'       => $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'Phases',
+            'label'       => $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'COMPETITION_EDITION_PHASES',
             'headerStyle' => 'text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function ($val, $row) {
@@ -142,7 +142,7 @@ $listConfig = [
         ],
         [
             'field'       => 'entries_count',
-            'label'       => $data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'Équipes',
+            'label'       => $data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'COMPETITION_EDITION_ENTRIES',
             'headerStyle' => 'text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function ($val, $row) {
@@ -158,8 +158,8 @@ $listConfig = [
         'editUrl'        => URLROOT . '/sport/competition-edition/edit/{code}',
         'disableUrl'     => URLROOT . '/sport/competition-edition/delete/{id}?return=list',
         'deleteUrl'      => URLROOT . '/sport/competition-edition/delete/{id}?force=1&return=list',
-        'disableConfirm' => $data['txt']['COMPETITION_EDITION_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cette édition ?',
-        'deleteConfirm'  => $data['txt']['COMPETITION_EDITION_FORCE_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement cette édition ?',
+        'disableConfirm' => $data['txt']['COMPETITION_EDITION_DELETE_CONFIRM'] ?? 'COMPETITION_EDITION_DELETE_CONFIRM',
+        'deleteConfirm'  => $data['txt']['COMPETITION_EDITION_FORCE_DELETE_CONFIRM'] ?? 'COMPETITION_EDITION_FORCE_DELETE_CONFIRM',
     ],
 ];
 

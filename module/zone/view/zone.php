@@ -21,8 +21,8 @@ $formConfig = [
     'maxWidth'      => '900px',
     'nameField'     => 'name_default',
     'showAudit'     => false,
-    'editTitle'     => ($data['txt']['ZONE_TITLE_ZONE_EDIT'] ?? 'Modifier la zone') . ' : ' . ($zone->name ?? $zone->name_default ?? ''),
-    'addTitle'      => $data['txt']['ZONE_TITLE_ZONE_ADD'] ?? 'Ajouter une zone',
+    'editTitle'     => ($data['txt']['ZONE_TITLE_ZONE_EDIT'] ?? 'ZONE_TITLE_ZONE_EDIT') . ' : ' . ($zone->name ?? $zone->name_default ?? ''),
+    'addTitle'      => $data['txt']['ZONE_TITLE_ZONE_ADD'] ?? 'ZONE_TITLE_ZONE_ADD',
     'backUrl'       => URLROOT . '/zone/zones',
     'cancelUrl'     => URLROOT . '/zone/zones',
     'deleteUrl'     => $deleteUrl,
@@ -39,7 +39,7 @@ $formConfig = [
         <div class="row mb-3">
             <div class="cell-md-6">
                 <label class="form-label font-weight-bold">
-                    <?php echo $data['txt']['ZONE_LABEL_NAME'] ?? 'Nom par défaut'; ?> <span class="text-danger">*</span>
+                    <?php echo $data['txt']['ZONE_LABEL_NAME'] ?? 'ZONE_LABEL_NAME'; ?> <span class="text-danger">*</span>
                 </label>
                 <input type="text" name="name_default" class="metro-input" required
                        placeholder="Ex: France, Île-de-France..."
@@ -49,7 +49,7 @@ $formConfig = [
 
             <div class="cell-md-6">
                 <label class="form-label font-weight-bold">
-                    <?php echo $data['txt']['ZONE_LABEL_TYPE'] ?? 'Type de zone'; ?> <span class="text-danger">*</span>
+                    <?php echo $data['txt']['ZONE_LABEL_TYPE'] ?? 'ZONE_LABEL_TYPE'; ?> <span class="text-danger">*</span>
                 </label>
                 <select name="type_code" class="metro-input" required data-role="select">
                     <?php foreach ($types as $type): ?>
@@ -94,7 +94,7 @@ $formConfig = [
         <div class="row mb-3">
             <div class="cell-md-6">
                 <label class="form-label font-weight-bold">
-                    <?php echo $data['txt']['ZONE_LABEL_PARENT'] ?? 'Zone parente'; ?>
+                    <?php echo $data['txt']['ZONE_LABEL_PARENT'] ?? 'ZONE_LABEL_PARENT'; ?>
                 </label>
                 <select name="parent_id" class="metro-input" data-role="select" data-filter="true">
                     <option value="">— Aucune (Racine Monde) —</option>
@@ -110,7 +110,7 @@ $formConfig = [
 
             <div class="cell-md-3">
                 <label class="form-label font-weight-bold">
-                    <?php echo $data['txt']['ZONE_LABEL_COUNTRY_CODE'] ?? 'Code pays ISO-2'; ?>
+                    <?php echo $data['txt']['ZONE_LABEL_COUNTRY_CODE'] ?? 'ZONE_LABEL_COUNTRY_CODE'; ?>
                 </label>
                 <input type="text" name="country_code" class="metro-input" maxlength="2"
                        style="text-transform: uppercase;"
@@ -121,7 +121,7 @@ $formConfig = [
 
             <div class="cell-md-3">
                 <label class="form-label font-weight-bold">
-                    <?php echo $data['txt']['ZONE_LABEL_GEONAMES_ID'] ?? 'ID GeoNames'; ?>
+                    <?php echo $data['txt']['ZONE_LABEL_GEONAMES_ID'] ?? 'ZONE_LABEL_GEONAMES_ID'; ?>
                 </label>
                 <input type="number" name="geonames_id" class="metro-input"
                        placeholder="Ex: 3017382"
@@ -142,7 +142,7 @@ $formConfig = [
         <div class="row mb-3">
             <div class="cell-md-6">
                 <label class="form-label font-weight-bold">
-                    <?php echo $data['txt']['ZONE_LABEL_STATUS'] ?? 'Statut'; ?>
+                    <?php echo $data['txt']['ZONE_LABEL_STATUS'] ?? 'ZONE_LABEL_STATUS'; ?>
                 </label>
                 <select name="status_id" class="metro-input" data-role="select">
                     <option value="1" <?php echo (!isset($item->status_id) || (int)$item->status_id === 1) ? 'selected' : ''; ?>>

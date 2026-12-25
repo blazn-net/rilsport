@@ -34,10 +34,10 @@ $renderDate = function ($val) {
 };
 
 $listConfig = [
-    'title'          => $data['txt']['USER_USERS_LIST'] ?? 'Utilisateurs',
+    'title'          => $data['txt']['USER_USERS_LIST'] ?? 'USER_USERS_LIST',
     'icon'           => 'mif-group',
     'addUrl'         => URLROOT . '/user',
-    'addBtnText'     => $data['txt']['USER_ADD_USER_BTN'] ?? 'Ajouter un utilisateur',
+    'addBtnText'     => $data['txt']['USER_ADD_USER_BTN'] ?? 'USER_ADD_USER_BTN',
     'listUrl'        => URLROOT . '/user/users',
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Pseudo, prénom, nom, email...',
@@ -56,7 +56,7 @@ $listConfig = [
         ],
         [
             'field'       => 'avatar',
-            'label'       => $data['txt']['SYS_COL_ICON'] ?? 'Icône',
+            'label'       => $data['txt']['SYS_COL_ICON'] ?? 'SYS_COL_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function () {
@@ -65,27 +65,27 @@ $listConfig = [
         ],
         [
             'field' => 'username',
-            'label' => $data['txt']['USER_USERNAME'] ?? 'Code',
+            'label' => $data['txt']['USER_USERNAME'] ?? 'USER_USERNAME',
             'type'  => 'code',
         ],
         [
             'field'  => 'nom',
-            'label'  => ($data['txt']['USER_FIRSTNAME'] ?? 'Prénom') . ' ' . ($data['txt']['USER_LASTNAME'] ?? 'Nom'),
+            'label'  => ($data['txt']['USER_FIRSTNAME'] ?? 'USER_FIRSTNAME') . ' ' . ($data['txt']['USER_LASTNAME'] ?? 'USER_LASTNAME'),
             'render' => $renderUserName,
         ],
         [
             'field' => 'email',
-            'label' => $data['txt']['USER_EMAIL'] ?? 'Email',
+            'label' => $data['txt']['USER_EMAIL'] ?? 'USER_EMAIL',
             'type'  => 'text',
         ],
         [
             'field'  => 'roles',
-            'label'  => $data['txt']['USER_ROLE'] ?? 'Rôle(s)',
+            'label'  => $data['txt']['USER_ROLE'] ?? 'USER_ROLE',
             'render' => $renderRoles,
         ],
         [
             'field'  => 'created_at',
-            'label'  => $data['txt']['USER_DATE_REG'] ?? 'Inscription',
+            'label'  => $data['txt']['USER_DATE_REG'] ?? 'USER_DATE_REG',
             'render' => $renderDate,
         ],
     ],
@@ -94,9 +94,9 @@ $listConfig = [
         'disableUrl'      => URLROOT . '/user/users?action=disable&id={id}',
         'activateUrl'     => URLROOT . '/user/users?action=activate&id={id}',
         'deleteUrl'       => URLROOT . '/user/users?action=delete&id={id}',
-        'disableConfirm'  => $data['txt']['USER_DISABLE_USER_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cet utilisateur ?',
-        'activateConfirm' => $data['txt']['USER_ACTIVATE_USER_CONFIRM'] ?? 'Voulez-vous vraiment réactiver cet utilisateur ?',
-        'deleteConfirm'   => $data['txt']['USER_DELETE_USER_CONFIRM'] ?? 'Voulez-vous vraiment supprimer cet utilisateur ?',
+        'disableConfirm'  => $data['txt']['USER_DISABLE_USER_CONFIRM'] ?? 'USER_DISABLE_USER_CONFIRM',
+        'activateConfirm' => $data['txt']['USER_ACTIVATE_USER_CONFIRM'] ?? 'USER_ACTIVATE_USER_CONFIRM',
+        'deleteConfirm'   => $data['txt']['USER_DELETE_USER_CONFIRM'] ?? 'USER_DELETE_USER_CONFIRM',
     ],
 ];
 

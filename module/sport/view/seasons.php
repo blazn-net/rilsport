@@ -5,10 +5,10 @@
  */
 
 $listConfig = [
-    'title'          => $data['txt']['SPORT_SEASONS_MGT'] ?? 'Saisons',
+    'title'          => $data['txt']['SPORT_SEASONS_MGT'] ?? 'SPORT_SEASONS_MGT',
     'icon'           => 'mif-calendar',
     'addUrl'         => URLROOT . '/sport/season',
-    'addBtnText'     => $data['txt']['SYS_BTN_ADD'] ?? 'Ajouter',
+    'addBtnText'     => $data['txt']['SYS_BTN_ADD'] ?? 'SYS_BTN_ADD',
     'listUrl'        => URLROOT . '/sport/seasons',
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Code, nom de la saison...',
@@ -26,7 +26,7 @@ $listConfig = [
         ],
         [
             'field'       => 'icon',
-            'label'       => $data['txt']['SPORT_ICON'] ?? 'Icône',
+            'label'       => $data['txt']['SPORT_ICON'] ?? 'SPORT_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function () {
@@ -35,25 +35,25 @@ $listConfig = [
         ],
         [
             'field' => 'code',
-            'label' => $data['txt']['SYS_COL_CODE'] ?? 'Code',
+            'label' => $data['txt']['SYS_COL_CODE'] ?? 'SYS_COL_CODE',
             'type'  => 'code',
         ],
         [
             'field'     => 'name',
-            'label'     => $data['txt']['SYS_COL_NAME'] ?? 'Nom',
+            'label'     => $data['txt']['SYS_COL_NAME'] ?? 'SYS_COL_NAME',
             'type'      => 'link',
             'linkUrl'   => URLROOT . '/sport/season/{code}',
             'linkTitle' => 'Consulter la fiche de la saison',
         ],
         [
             'field'      => 'date_start',
-            'label'      => $data['txt']['SPORT_SEASON_DATE_START'] ?? 'Début',
+            'label'      => $data['txt']['SPORT_SEASON_DATE_START'] ?? 'SPORT_SEASON_DATE_START',
             'type'       => 'date',
             'dateFormat' => 'd/m/Y',
         ],
         [
             'field'      => 'date_end',
-            'label'      => $data['txt']['SPORT_SEASON_DATE_END'] ?? 'Fin',
+            'label'      => $data['txt']['SPORT_SEASON_DATE_END'] ?? 'SPORT_SEASON_DATE_END',
             'type'       => 'date',
             'dateFormat' => 'd/m/Y',
         ],
@@ -63,9 +63,9 @@ $listConfig = [
         'disableUrl'      => URLROOT . '/sport/season/delete/{id}',
         'activateUrl'     => URLROOT . '/sport/season/activate/{id}',
         'deleteUrl'       => URLROOT . '/sport/season/forcedelete/{id}',
-        'disableConfirm'  => $data['txt']['SPORT_DELETE_SEASON_CONFIRM'] ?? 'Voulez-vous vraiment désactiver cette saison ?',
-        'activateConfirm' => $data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'Voulez-vous vraiment réactiver cette saison ?',
-        'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement cette saison ?',
+        'disableConfirm'  => $data['txt']['SPORT_DELETE_SEASON_CONFIRM'] ?? 'SPORT_DELETE_SEASON_CONFIRM',
+        'activateConfirm' => $data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE',
+        'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'SPORT_FORCE_DELETE_CONFIRM',
     ],
 ];
 

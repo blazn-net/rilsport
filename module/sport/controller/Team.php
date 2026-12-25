@@ -16,7 +16,7 @@ class Team extends EntityController {
 
         // Seuls les admins peuvent créer une nouvelle équipe
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $teamData = $this->resolveEntity(
@@ -34,7 +34,7 @@ class Team extends EntityController {
         // Traitement du formulaire POST
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $sectionId = !empty($_POST['section_id']) ? (int)$_POST['section_id'] : null;
@@ -42,7 +42,7 @@ class Team extends EntityController {
             $name      = trim($_POST['name'] ?? '');
 
             if (empty($sectionId) || empty($code) || empty($name)) {
-                $_SESSION['flash_error'] = $txt['TEAM_ERR_MISSING_FIELDS'] ?? 'Veuillez remplir tous les champs obligatoires (Section, Code, Nom).';
+                $_SESSION['flash_error'] = $txt['TEAM_ERR_MISSING_FIELDS'] ?? 'TEAM_ERR_MISSING_FIELDS';
                 return $this->redirect($teamData ? 'sport/team/' . $teamData['code'] : 'sport/team');
             }
 
@@ -50,7 +50,7 @@ class Team extends EntityController {
             if (!$teamData) {
                 $existing = $this->teamModel->getTeamByCode($code);
                 if ($existing) {
-                    $_SESSION['flash_error'] = $txt['TEAM_ERR_CODE_EXISTS'] ?? 'Une équipe avec cet identifiant/code existe déjà.';
+                    $_SESSION['flash_error'] = $txt['TEAM_ERR_CODE_EXISTS'] ?? 'TEAM_ERR_CODE_EXISTS';
                     return $this->redirect('sport/team');
                 }
             }
@@ -72,13 +72,13 @@ class Team extends EntityController {
             if ($teamData) {
                 $updated = $this->teamModel->updateTeam($postData);
                 if ($updated) {
-                    $_SESSION['flash_message'] = $txt['TEAM_MSG_UPDATED'] ?? 'L\'équipe a été mise à jour avec succès.';
+                    $_SESSION['flash_message'] = $txt['TEAM_MSG_UPDATED'] ?? 'TEAM_MSG_UPDATED';
                 }
                 return $this->redirect('sport/team/' . $teamData['code']);
             } else {
                 $newId = $this->teamModel->addTeam($postData);
                 if ($newId) {
-                    $_SESSION['flash_message'] = $txt['TEAM_MSG_ADDED'] ?? 'L\'équipe a été créée avec succès.';
+                    $_SESSION['flash_message'] = $txt['TEAM_MSG_ADDED'] ?? 'TEAM_MSG_ADDED';
                     return $this->redirect('sport/team/' . $postData['code']);
                 } else {
                     $_SESSION['flash_error'] = 'Erreur lors de la création de l\'équipe.';
@@ -92,9 +92,9 @@ class Team extends EntityController {
 
         $title = $id
             ? ($isAdmin
-                ? ($txt['SPORT_EDIT_TEAM_TITLE'] ?? 'Modifier l\'équipe')
-                : ($txt['SPORT_VIEW_TEAM_TITLE'] ?? 'Fiche de l\'équipe'))
-            : ($txt['SPORT_ADD_TEAM_TITLE'] ?? 'Créer une équipe');
+                ? ($txt['SPORT_EDIT_TEAM_TITLE'] ?? 'SPORT_EDIT_TEAM_TITLE')
+                : ($txt['SPORT_VIEW_TEAM_TITLE'] ?? 'SPORT_VIEW_TEAM_TITLE'))
+            : ($txt['SPORT_ADD_TEAM_TITLE'] ?? 'SPORT_ADD_TEAM_TITLE');
 
         $data = [
             'txt'         => $txt,
@@ -119,7 +119,7 @@ class Team extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin || !$id) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $force  = isset($_GET['force']) && $_GET['force'] == 1;
@@ -127,10 +127,10 @@ class Team extends EntityController {
 
         if ($force) {
             $this->teamModel->forceDeleteTeam((int)$id);
-            $_SESSION['flash_message'] = $txt['TEAM_MSG_DELETED'] ?? 'L\'équipe a été supprimée.';
+            $_SESSION['flash_message'] = $txt['TEAM_MSG_DELETED'] ?? 'TEAM_MSG_DELETED';
         } else {
             $this->teamModel->softDeleteTeam((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['TEAM_MSG_DEACTIVATED'] ?? 'L\'équipe a été désactivée.';
+            $_SESSION['flash_message'] = $txt['TEAM_MSG_DEACTIVATED'] ?? 'TEAM_MSG_DEACTIVATED';
         }
 
         $this->redirect('sport/teams');

@@ -42,9 +42,9 @@ if (!empty($isAdmin) && !empty($config['addUrl'])): ?>
     <a href="<?php echo htmlspecialchars($config['addUrl']); ?>"
        class="button info mt-2 mt-md-0"
        id="btn-add-main"
-       title="<?php echo htmlspecialchars($config['addBtnText'] ?? $data['txt']['SYS_BTN_ADD'] ?? 'Ajouter'); ?>">
+       title="<?php echo htmlspecialchars($config['addBtnText'] ?? $data['txt']['SYS_BTN_ADD'] ?? 'SYS_BTN_ADD'); ?>">
         <span class="mif-plus"></span>
-        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_ADD'] ?? 'Ajouter'); ?></span>
+        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_ADD'] ?? 'SYS_BTN_ADD'); ?></span>
     </a>
 <?php endif;
 $headerActionsHtml = ob_get_clean();
@@ -72,7 +72,7 @@ ob_start();
             <div class="list-filter-summary"
                  onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('<?php echo $filterSectionId; ?>').classList.toggle('collapsed'); return false;">
                 <span class="list-filter-arrow">▾</span>
-                <?php echo htmlspecialchars($data['txt']['SYS_FILTERS'] ?? 'Filtres'); ?>
+                <?php echo htmlspecialchars($data['txt']['SYS_FILTERS'] ?? 'SYS_FILTERS'); ?>
             </div>
             <div class="list-filter-body">
                 <?php if ($showGetSearch): ?>
@@ -80,21 +80,21 @@ ob_start();
                     <div style="flex: 2; min-width: 200px;">
                         <label class="text-bold d-block">
                             <span class="mif-search mr-1"></span>
-                            <?php echo htmlspecialchars($data['txt']['SYS_SEARCH'] ?? 'Recherche'); ?>
+                            <?php echo htmlspecialchars($data['txt']['SYS_SEARCH'] ?? 'SYS_SEARCH'); ?>
                         </label>
                         <input type="text" name="search" data-role="input"
-                               placeholder="<?php echo htmlspecialchars($config['searchPlaceholder'] ?? $data['txt']['SYS_SEARCH_PLACEHOLDER'] ?? 'Rechercher...'); ?>"
+                               placeholder="<?php echo htmlspecialchars($config['searchPlaceholder'] ?? $data['txt']['SYS_SEARCH_PLACEHOLDER'] ?? 'SYS_SEARCH_PLACEHOLDER'); ?>"
                                value="<?php echo htmlspecialchars($searchValue); ?>">
                     </div>
 
                     <div style="flex: 0 0 auto; padding-bottom: 2px;">
                         <button type="submit" class="button info mr-1" id="btn-filter-submit">
                             <span class="mif-filter-list"></span>
-                            <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_FILTER'] ?? 'Filtrer'); ?></span>
+                            <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_FILTER'] ?? 'SYS_BTN_FILTER'); ?></span>
                         </button>
                         <a href="<?php echo htmlspecialchars($listUrl); ?>" class="button light" id="btn-filter-reset">
                             <span class="mif-refresh"></span>
-                            <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_RESET'] ?? 'Réinitialiser'); ?></span>
+                            <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_RESET'] ?? 'SYS_BTN_RESET'); ?></span>
                         </a>
                     </div>
                 </form>
@@ -162,8 +162,8 @@ ob_start();
                 <?php endforeach; ?>
 
                 <?php if (!empty($isAdmin)): ?>
-                    <th><?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'Statut'); ?></th>
-                    <th><?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'Actions'); ?></th>
+                    <th><?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'); ?></th>
+                    <th><?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?></th>
                 <?php endif; ?>
             </tr>
         </thead>
@@ -175,7 +175,7 @@ ob_start();
                     $code = !empty($row[$config['codeField'] ?? 'code']) ? $row[$config['codeField'] ?? 'code'] : $id;
                     $statusId = isset($row[$config['statusField'] ?? 'status_id']) ? (int)$row[$config['statusField'] ?? 'status_id'] : 1;
                     $isActive = ($statusId === 1);
-                    $statusText = $isActive ? ($data['txt']['SPORT_ACTIVE'] ?? $data['txt']['SYS_ACTIVE'] ?? 'Actif') : ($data['txt']['SPORT_INACTIVE'] ?? $data['txt']['SYS_INACTIVE'] ?? 'Inactif');
+                    $statusText = $isActive ? ($data['txt']['SYS_ACTIVE'] ?? 'SYS_ACTIVE') : ($data['txt']['SYS_INACTIVE'] ?? 'SYS_INACTIVE');
                     $badgeClass = $isActive ? 'success' : 'secondary';
                 ?>
                     <tr>
@@ -209,12 +209,12 @@ ob_start();
 
                         <?php if (!empty($isAdmin)): ?>
                             <!-- Colonne Statut (Admin uniquement) -->
-                            <td data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'Statut'); ?>">
+                            <td data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'); ?>">
                                 <span class="badge <?php echo $badgeClass; ?>"><?php echo htmlspecialchars($statusText); ?></span>
                             </td>
 
                             <!-- Colonne Actions (Admin uniquement) -->
-                            <td data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'Actions'); ?>">
+                            <td data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?>">
                                 <div class="d-flex flex-row flex-wrap" style="gap: 5px;">
                                     <?php 
                                     $actions = $config['actions'] ?? [];
@@ -223,7 +223,7 @@ ob_start();
                                     if (!empty($actions['editUrl'])): 
                                         $editUrl = str_replace(['{code}', '{id}'], [htmlspecialchars((string)$code), htmlspecialchars((string)$id)], $actions['editUrl']);
                                     ?>
-                                        <a href="<?php echo $editUrl; ?>" class="button small info" title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_EDIT'] ?? 'Modifier'); ?>">
+                                        <a href="<?php echo $editUrl; ?>" class="button small info" title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_EDIT'] ?? 'SYS_BTN_EDIT'); ?>">
                                             <span class="mif-pencil"></span>
                                         </a>
                                     <?php endif; ?>
@@ -232,13 +232,13 @@ ob_start();
                                     // 2. Désactiver (si actif, Admin)
                                     if ($isActive && !empty($actions['disableUrl'])): 
                                         $disableUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['disableUrl']);
-                                        $confirmMsg = $actions['disableConfirm'] ?? ($data['txt']['SYS_CONFIRM_DISABLE'] ?? 'Voulez-vous vraiment désactiver cet élément ?');
+                                        $confirmMsg = $actions['disableConfirm'] ?? ($data['txt']['SYS_CONFIRM_DISABLE'] ?? 'SYS_CONFIRM_DISABLE');
                                     ?>
                                         <button type="button" 
                                                 data-post-url="<?php echo htmlspecialchars($disableUrl); ?>"
                                                 data-confirm="<?php echo htmlspecialchars($confirmMsg); ?>"
                                                 class="button small warning" 
-                                                title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_DISABLE'] ?? 'Désactiver'); ?>">
+                                                title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_DISABLE'] ?? 'SYS_BTN_DISABLE'); ?>">
                                             <span class="mif-cancel"></span>
                                         </button>
                                     <?php endif; ?>
@@ -247,13 +247,13 @@ ob_start();
                                     // 3. Réactiver (si inactif, Admin)
                                     if (!$isActive && !empty($actions['activateUrl'])): 
                                         $activateUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['activateUrl']);
-                                        $confirmMsg = $actions['activateConfirm'] ?? ($data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'Voulez-vous vraiment réactiver cet élément ?');
+                                        $confirmMsg = $actions['activateConfirm'] ?? ($data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE');
                                     ?>
                                         <button type="button" 
                                                 data-post-url="<?php echo htmlspecialchars($activateUrl); ?>"
                                                 data-confirm="<?php echo htmlspecialchars($confirmMsg); ?>"
                                                 class="button small success" 
-                                                title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_ACTIVATE'] ?? 'Réactiver'); ?>">
+                                                title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_ACTIVATE'] ?? 'SYS_BTN_ACTIVATE'); ?>">
                                             <span class="mif-checkmark"></span>
                                         </button>
                                     <?php endif; ?>
@@ -262,13 +262,13 @@ ob_start();
                                     // 4. Supprimer définitivement (Admin)
                                     if (!empty($actions['deleteUrl'])): 
                                         $deleteUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['deleteUrl']);
-                                        $confirmMsg = $actions['deleteConfirm'] ?? ($data['txt']['SYS_CONFIRM_DELETE'] ?? 'Voulez-vous vraiment supprimer définitivement cet élément ?');
+                                        $confirmMsg = $actions['deleteConfirm'] ?? ($data['txt']['SYS_CONFIRM_DELETE'] ?? 'SYS_CONFIRM_DELETE');
                                     ?>
                                         <button type="button" 
                                                 data-post-url="<?php echo htmlspecialchars($deleteUrl); ?>"
                                                 data-confirm="<?php echo htmlspecialchars($confirmMsg); ?>"
                                                 class="button small alert" 
-                                                title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_DELETE'] ?? 'Supprimer'); ?>">
+                                                title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_DELETE'] ?? 'SYS_BTN_DELETE'); ?>">
                                             <span class="mif-bin"></span>
                                         </button>
                                     <?php endif; ?>

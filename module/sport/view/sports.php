@@ -5,10 +5,10 @@
  */
 
 $listConfig = [
-    'title'          => $data['txt']['SPORT_SPORTS_MGT'] ?? 'Sports',
+    'title'          => $data['txt']['SPORT_SPORTS_MGT'] ?? 'SPORT_SPORTS_MGT',
     'icon'           => 'mif-trophy',
     'addUrl'         => URLROOT . '/sport/sport',
-    'addBtnText'     => $data['txt']['SPORT_ADD_SPORT_BTN'] ?? 'Ajouter un sport',
+    'addBtnText'     => $data['txt']['SPORT_ADD_SPORT_BTN'] ?? 'SPORT_ADD_SPORT_BTN',
     'listUrl'        => URLROOT . '/sport/sports',
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Code, nom, description...',
@@ -26,7 +26,7 @@ $listConfig = [
         ],
         [
             'field'       => 'icon',
-            'label'       => $data['txt']['SPORT_ICON'] ?? 'Icône',
+            'label'       => $data['txt']['SPORT_ICON'] ?? 'SPORT_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function ($val) {
@@ -36,19 +36,19 @@ $listConfig = [
         ],
         [
             'field' => 'code',
-            'label' => $data['txt']['SPORT_CODE'] ?? 'Code',
+            'label' => $data['txt']['SPORT_CODE'] ?? 'SPORT_CODE',
             'type'  => 'code',
         ],
         [
             'field'     => 'name',
-            'label'     => $data['txt']['SPORT_NAME'] ?? 'Nom',
+            'label'     => $data['txt']['SPORT_NAME'] ?? 'SPORT_NAME',
             'type'      => 'link',
             'linkUrl'   => URLROOT . '/sport/sport/{code}',
             'linkTitle' => 'Consulter la fiche du sport',
         ],
         [
             'field' => 'description',
-            'label' => $data['txt']['SPORT_DESCRIPTION'] ?? 'Description',
+            'label' => $data['txt']['SPORT_DESCRIPTION'] ?? 'SPORT_DESCRIPTION',
             'type'  => 'text',
         ],
     ],
@@ -56,8 +56,8 @@ $listConfig = [
         'editUrl'         => URLROOT . '/sport/sport/edit/{code}',
         'disableUrl'      => URLROOT . '/sport/sport/delete/{id}',
         'deleteUrl'       => URLROOT . '/sport/sport/forcedelete/{id}',
-        'disableConfirm'  => $data['txt']['SPORT_DELETE_SPORT_CONFIRM'] ?? 'Voulez-vous vraiment désactiver ce sport ?',
-        'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'Voulez-vous vraiment supprimer définitivement ce sport ?',
+        'disableConfirm'  => $data['txt']['SPORT_DELETE_SPORT_CONFIRM'] ?? 'SPORT_DELETE_SPORT_CONFIRM',
+        'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'SPORT_FORCE_DELETE_CONFIRM',
     ],
 ];
 

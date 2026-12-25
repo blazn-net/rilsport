@@ -18,7 +18,7 @@ class Sport extends EntityController {
 
         // Seuls les admins peuvent créer un nouveau sport
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $sportData = $this->resolveEntity(
@@ -35,7 +35,7 @@ class Sport extends EntityController {
 
         $data = [
             'txt'     => $txt,
-            'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_SPORT_TITLE'] ?? 'Modifier le sport') : 'Fiche du sport : ' . ($sportData['name'] ?? '')) : ($txt['SPORT_ADD_SPORT_TITLE'] ?? 'Ajouter un sport')) . ' - ' . SITENAME,
+            'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_SPORT_TITLE'] ?? 'SPORT_EDIT_SPORT_TITLE') : 'Fiche du sport : ' . ($sportData['name'] ?? '')) : ($txt['SPORT_ADD_SPORT_TITLE'] ?? 'SPORT_ADD_SPORT_TITLE')) . ' - ' . SITENAME,
             'sport'   => $sportData ? (object) $sportData : null,
             'mode'    => $mode,
             'isAdmin' => $isAdmin,
@@ -45,7 +45,7 @@ class Sport extends EntityController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $postData = [
@@ -60,28 +60,28 @@ class Sport extends EntityController {
             ];
 
             if (empty($postData['code']) || empty($postData['name'])) {
-                $data['error'] = $txt['SPORT_ERR_MISSING_FIELDS'] ?? 'Veuillez remplir tous les champs obligatoires (Code et Nom).';
+                $data['error'] = $txt['SPORT_ERR_MISSING_FIELDS'] ?? 'SPORT_ERR_MISSING_FIELDS';
                 $data['sport'] = (object) $_POST;
             } else {
                 try {
                     if ($id) {
                         $this->sportModel->updateSport($postData);
-                        $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_UPDATED'] ?? 'Sport mis à jour avec succès.';
+                        $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_UPDATED'] ?? 'SPORT_MSG_SPORT_UPDATED';
                         return $this->redirect('sport/sport/' . $sportData['code']);
                     } else {
                         // Vérifier si le code existe déjà
                         $existing = $this->sportModel->getSportByCode($postData['code']);
                         if ($existing) {
-                            $data['error'] = $txt['SPORT_ERR_CODE_EXISTS'] ?? 'Un sport avec ce code existe déjà.';
+                            $data['error'] = $txt['SPORT_ERR_CODE_EXISTS'] ?? 'SPORT_ERR_CODE_EXISTS';
                             $data['sport'] = (object) $_POST;
                         } else {
                             $this->sportModel->addSport($postData);
-                            $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_ADDED'] ?? 'Sport ajouté avec succès.';
+                            $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_ADDED'] ?? 'SPORT_MSG_SPORT_ADDED';
                             return $this->redirect('sport/sports');
                         }
                     }
                 } catch (\Exception $e) {
-                    $data['error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                    $data['error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
                     $data['sport'] = (object) $_POST;
                 }
             }
@@ -95,7 +95,7 @@ class Sport extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -109,10 +109,10 @@ class Sport extends EntityController {
 
                 if ($targetId) {
                     $this->sportModel->softDeleteSport($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_DEACTIVATED'] ?? 'Sport désactivé.';
+                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_DEACTIVATED'] ?? 'SPORT_MSG_SPORT_DEACTIVATED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/sports');
@@ -123,7 +123,7 @@ class Sport extends EntityController {
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -136,10 +136,10 @@ class Sport extends EntityController {
 
                 if ($targetId) {
                     $this->sportModel->forceDeleteSport($targetId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_DELETED'] ?? 'Sport supprimé.';
+                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_DELETED'] ?? 'SPORT_MSG_SPORT_DELETED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/sports');

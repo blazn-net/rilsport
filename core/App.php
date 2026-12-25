@@ -77,7 +77,7 @@ class App
             $this->currentController = new $className;
         } else {
             $txt = \Core\Language::load('system');
-            die(sprintf($txt['ERR_CONTROLLER_NOT_FOUND'] ?? 'ERR_CONTROLLER_NOT_FOUND', $className));
+            die(sprintf($txt['SYS_ERR_CONTROLLER_NOT_FOUND'] ?? 'SYS_ERR_CONTROLLER_NOT_FOUND', $className));
         }
 
         // Re-index

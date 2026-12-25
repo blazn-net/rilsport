@@ -27,7 +27,7 @@ class Teams extends ListController {
 
         $data = $this->prepareListData(
             $txt,
-            $txt['SPORT_TEAMS_MGT'] ?? 'Équipes',
+            $txt['SPORT_TEAMS_MGT'] ?? 'SPORT_TEAMS_MGT',
             [
                 'teams'          => $teams,
                 'clubs'          => $clubs,

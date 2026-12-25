@@ -9,7 +9,7 @@ class Langs extends Controller {
     public function __construct() {
         if (!isset($_SESSION['user_id']) || !isset($_SESSION['roles']) || !in_array('admin', $_SESSION['roles'])) {
             $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('lang'));
-            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
+            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';
             $this->redirect('');
         }
 
@@ -23,7 +23,7 @@ class Langs extends Controller {
 
         $data = [
             'txt'     => $txt,
-            'title'   => ($txt['LANG_LANGS_MGT'] ?? 'Langues') . ' - ' . SITENAME,
+            'title'   => ($txt['LANG_LANGS_MGT'] ?? 'LANG_LANGS_MGT') . ' - ' . SITENAME,
             'langs'   => $langs,
             'search'  => $search,
             'isAdmin' => true,   // accès réservé aux admins (vérifié dans __construct)

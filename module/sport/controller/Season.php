@@ -18,7 +18,7 @@ class Season extends EntityController {
 
         // Seuls les admins peuvent créer une nouvelle saison
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $seasonData = $this->resolveEntity(
@@ -36,7 +36,7 @@ class Season extends EntityController {
 
         $data = [
             'txt'     => $txt,
-            'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_SEASON_TITLE'] ?? 'Modifier la saison') : 'Fiche de la saison : ' . ($seasonData['name'] ?? '')) : ($txt['SPORT_ADD_SEASON_TITLE'] ?? 'Ajouter une saison')) . ' - ' . SITENAME,
+            'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_SEASON_TITLE'] ?? 'SPORT_EDIT_SEASON_TITLE') : 'Fiche de la saison : ' . ($seasonData['name'] ?? '')) : ($txt['SPORT_ADD_SEASON_TITLE'] ?? 'SPORT_ADD_SEASON_TITLE')) . ' - ' . SITENAME,
             'season'  => $seasonData ? (object) $seasonData : null,
             'mode'    => $mode,
             'isAdmin' => $isAdmin,
@@ -46,7 +46,7 @@ class Season extends EntityController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $postData = [
@@ -61,31 +61,31 @@ class Season extends EntityController {
             ];
 
             if (empty($postData['code']) || empty($postData['name']) || empty($postData['date_start']) || empty($postData['date_end'])) {
-                $data['error']  = $txt['SPORT_ERR_SEASON_MISSING_FIELDS'] ?? 'Veuillez remplir tous les champs obligatoires (Code, Nom, Date de début, Date de fin).';
+                $data['error']  = $txt['SPORT_ERR_SEASON_MISSING_FIELDS'] ?? 'SPORT_ERR_SEASON_MISSING_FIELDS';
                 $data['season'] = (object) $_POST;
             } elseif ($postData['date_start'] > $postData['date_end']) {
-                $data['error']  = $txt['SPORT_ERR_DATES_INVALID'] ?? 'La date de début doit être antérieure à la date de fin.';
+                $data['error']  = $txt['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID';
                 $data['season'] = (object) $_POST;
             } else {
                 try {
                     if ($id) {
                         $this->seasonModel->updateSeason($postData);
-                        $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_UPDATED'] ?? 'Saison mise à jour avec succès.';
+                        $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_UPDATED'] ?? 'SPORT_MSG_SEASON_UPDATED';
                         return $this->redirect('sport/season/' . $seasonData['code']);
                     } else {
                         // Vérifier si le code existe déjà
                         $existing = $this->seasonModel->getSeasonByCode($postData['code']);
                         if ($existing) {
-                            $data['error']  = $txt['SPORT_ERR_SEASON_CODE_EXISTS'] ?? 'Une saison avec ce code existe déjà.';
+                            $data['error']  = $txt['SPORT_ERR_SEASON_CODE_EXISTS'] ?? 'SPORT_ERR_SEASON_CODE_EXISTS';
                             $data['season'] = (object) $_POST;
                         } else {
                             $this->seasonModel->addSeason($postData);
-                            $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_ADDED'] ?? 'Saison ajoutée avec succès.';
+                            $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_ADDED'] ?? 'SPORT_MSG_SEASON_ADDED';
                             return $this->redirect('sport/seasons');
                         }
                     }
                 } catch (\Exception $e) {
-                    $data['error']  = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                    $data['error']  = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
                     $data['season'] = (object) $_POST;
                 }
             }
@@ -99,7 +99,7 @@ class Season extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -113,10 +113,10 @@ class Season extends EntityController {
 
                 if ($targetId) {
                     $this->seasonModel->softDeleteSeason($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_DEACTIVATED'] ?? 'Saison désactivée.';
+                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_DEACTIVATED'] ?? 'SPORT_MSG_SEASON_DEACTIVATED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/seasons');
@@ -127,7 +127,7 @@ class Season extends EntityController {
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -141,10 +141,10 @@ class Season extends EntityController {
 
                 if ($targetId) {
                     $this->seasonModel->activateSeason($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'Élément réactivé avec succès.';
+                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'SYS_MSG_ACTIVATED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/seasons');
@@ -155,7 +155,7 @@ class Season extends EntityController {
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -168,10 +168,10 @@ class Season extends EntityController {
 
                 if ($targetId) {
                     $this->seasonModel->forceDeleteSeason($targetId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_DELETED'] ?? 'Saison supprimée.';
+                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_DELETED'] ?? 'SPORT_MSG_SEASON_DELETED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/seasons');

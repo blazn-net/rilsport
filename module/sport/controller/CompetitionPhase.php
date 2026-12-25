@@ -20,7 +20,7 @@ class CompetitionPhase extends Controller {
         );
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
-        if (!$id && !$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.'); }
+        if (!$id && !$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $phaseData   = null;
         $groups      = [];
@@ -37,14 +37,14 @@ class CompetitionPhase extends Controller {
         $mode = $id ? (($action === 'edit' && $isAdmin) ? 'edit' : 'view') : 'add';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.'); }
+            if (!$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
             $name      = trim($_POST['name'] ?? '');
             $editionId = !empty($_POST['edition_id']) ? (int)$_POST['edition_id'] : 0;
             $phaseType = trim($_POST['phase_type'] ?? 'league');
 
             if (empty($name) || empty($editionId)) {
-                $_SESSION['flash_error'] = $txt['COMPETITION_PHASE_ERR_MISSING'] ?? 'Champs obligatoires manquants.';
+                $_SESSION['flash_error'] = $txt['COMPETITION_PHASE_ERR_MISSING'] ?? 'COMPETITION_PHASE_ERR_MISSING';
                 return $this->redirect($phaseData ? 'sport/competition-phase/edit/' . $phaseData['id'] : 'sport/competition-phase');
             }
 
@@ -64,12 +64,12 @@ class CompetitionPhase extends Controller {
 
             if ($phaseData) {
                 $this->phaseModel->updatePhase($postData);
-                $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_UPDATED'] ?? 'Phase mise a jour.';
+                $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_UPDATED'] ?? 'COMPETITION_PHASE_MSG_UPDATED';
                 return $this->redirect('sport/competition-phase/' . $phaseData['id']);
             } else {
                 $newId = $this->phaseModel->addPhase($postData);
                 if ($newId) {
-                    $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_ADDED'] ?? 'Phase creee.';
+                    $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_ADDED'] ?? 'COMPETITION_PHASE_MSG_ADDED';
                     return $this->redirect('sport/competition-edition/' . $editionId);
                 }
                 $_SESSION['flash_error'] = 'Erreur lors de la creation.';
@@ -86,7 +86,7 @@ class CompetitionPhase extends Controller {
 
         $data = [
             'txt'         => $txt,
-            'title'       => ($phaseData ? ($txt['COMPETITION_PHASE_VIEW_TITLE'] ?? 'Phase') : ($txt['COMPETITION_PHASE_ADD_TITLE'] ?? 'Nouvelle phase')) . ' - ' . SITENAME,
+            'title'       => ($phaseData ? ($txt['COMPETITION_PHASE_VIEW_TITLE'] ?? 'COMPETITION_PHASE_VIEW_TITLE') : ($txt['COMPETITION_PHASE_ADD_TITLE'] ?? 'COMPETITION_PHASE_ADD_TITLE')) . ' - ' . SITENAME,
             'phase'       => $phaseData ? (object)$phaseData : null,
             'groups'      => $groups,
             'rounds'      => $rounds,
@@ -112,7 +112,7 @@ class CompetitionPhase extends Controller {
     public function delete($id = null) {
         $txt     = array_merge($this->loadLanguage('system'), $this->loadLanguage('sport'));
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
-        if (!$isAdmin || !$id) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Acces non autorise.'); }
+        if (!$isAdmin || !$id) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $phase     = $this->phaseModel->getPhaseById((int)$id);
         $returnUrl = $phase ? 'sport/competition-edition/' . $phase['edition_id'] : 'sport/competition-editions';
@@ -122,10 +122,10 @@ class CompetitionPhase extends Controller {
 
         if ($force) {
             $this->phaseModel->forceDeletePhase((int)$id);
-            $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_DELETED'] ?? 'Phase supprimee.';
+            $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_DELETED'] ?? 'COMPETITION_PHASE_MSG_DELETED';
         } else {
             $this->phaseModel->softDeletePhase((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_DEACTIVATED'] ?? 'Phase desactivee.';
+            $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_DEACTIVATED'] ?? 'COMPETITION_PHASE_MSG_DEACTIVATED';
         }
         $this->redirect($returnUrl);
     }

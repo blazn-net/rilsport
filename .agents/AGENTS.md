@@ -8,7 +8,7 @@ Les directives complètes sont détaillées dans le dossier [doc/](file:///c:/wa
 ## 1. Règles Fondamentales Base de Données
 
 - **Statut obligatoire par entité** : Toute table de données/métier DOIT comporter `status_id INT NOT NULL DEFAULT 1` avec clé étrangère vers sa table dédiée `t_[module]_[objet]_status`.
-- **Traductions UI fixes** : Chaque module possède `t_[module]_text_key` et `t_[module]_text`. Aucun texte d'interface en dur dans le code PHP/HTML. Clés de type `{OBJET}_LBL_...`, `{OBJET}_BTN_...`, etc.
+- **Traductions UI fixes** : Chaque module possède `t_[module]_text_key` et `t_[module]_text`. Aucun texte d'interface en dur dans le code PHP/HTML. Clés de type `{OBJET}_LBL_...`, `{OBJET}_BTN_...`, etc. Toute clé utilisée est déclarée et traduite (fr/en/es) dans le SQL du module. Si la clé est absente du dictionnaire, on affiche son code : `$data['txt']['CLE'] ?? 'CLE'`, jamais un texte en dur. `Language::load()` gère déjà le repli (langue courante, sinon langue par défaut, sinon code). Les gabarits communs (`module/system/view/`) n'utilisent que des clés `SYS_`, toujours chargées.
 - **Traductions métier dynamiques** : Tables suffixées en `_i18n` : `t_[module]_[objet]_i18n`.
 - **Champs d'audit** : `created_at`, `created_by`, `modified_at`, `modified_by` sur toute entité principale.
 - **Ré-entrance des scripts SQL** : Tous les scripts doivent pouvoir s'exécuter 2 fois consécutives sans erreur (`CREATE TABLE IF NOT EXISTS`, `ON CONFLICT (...) DO NOTHING` ou `DO UPDATE`, mise à jour des séquences `setval`).

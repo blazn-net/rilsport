@@ -25,7 +25,7 @@ abstract class ListController extends Controller {
     protected function requireAdmin(): void {
         if (!$this->isAdmin()) {
             $txt = $this->loadLanguages();
-            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.';
+            $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';
             $this->redirect('');
         }
     }

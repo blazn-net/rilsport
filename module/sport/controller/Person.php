@@ -16,7 +16,7 @@ class Person extends EntityController {
 
         // Seuls les admins peuvent créer une nouvelle personne
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $personData = $this->resolveEntity(
@@ -34,7 +34,7 @@ class Person extends EntityController {
 
         $data = [
             'txt'     => $txt,
-            'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_PERSON_TITLE'] ?? 'Modifier la personne') : 'Fiche de la personne : ' . (($personData['first_name'] ?? '') . ' ' . ($personData['last_name'] ?? ''))) : ($txt['SPORT_ADD_PERSON_TITLE'] ?? 'Ajouter une personne')) . ' - ' . SITENAME,
+            'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_PERSON_TITLE'] ?? 'SPORT_EDIT_PERSON_TITLE') : 'Fiche de la personne : ' . (($personData['first_name'] ?? '') . ' ' . ($personData['last_name'] ?? ''))) : ($txt['SPORT_ADD_PERSON_TITLE'] ?? 'SPORT_ADD_PERSON_TITLE')) . ' - ' . SITENAME,
             'person'  => $personData ? (object) $personData : null,
             'roles'   => $roles,
             'mode'    => $mode,
@@ -45,7 +45,7 @@ class Person extends EntityController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $postData = [
@@ -63,28 +63,28 @@ class Person extends EntityController {
             ];
 
             if (empty($postData['code']) || empty($postData['first_name']) || empty($postData['last_name'])) {
-                $data['error']  = $txt['SPORT_ERR_PERSON_MISSING_FIELDS'] ?? 'Veuillez remplir tous les champs obligatoires (Code, Prénom, Nom).';
+                $data['error']  = $txt['SPORT_ERR_PERSON_MISSING_FIELDS'] ?? 'SPORT_ERR_PERSON_MISSING_FIELDS';
                 $data['person'] = (object) $_POST;
             } else {
                 try {
                     if ($id) {
                         $this->personModel->updatePerson($postData);
-                        $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_UPDATED'] ?? 'Personne mise à jour avec succès.';
+                        $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_UPDATED'] ?? 'SPORT_MSG_PERSON_UPDATED';
                         return $this->redirect('sport/person/' . $personData['code']);
                     } else {
                         // Vérifier si le code existe déjà
                         $existing = $this->personModel->getPersonByCode($postData['code']);
                         if ($existing) {
-                            $data['error']  = $txt['SPORT_ERR_PERSON_CODE_EXISTS'] ?? 'Une personne avec ce code existe déjà.';
+                            $data['error']  = $txt['SPORT_ERR_PERSON_CODE_EXISTS'] ?? 'SPORT_ERR_PERSON_CODE_EXISTS';
                             $data['person'] = (object) $_POST;
                         } else {
                             $this->personModel->addPerson($postData);
-                            $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_ADDED'] ?? 'Personne ajoutée avec succès.';
+                            $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_ADDED'] ?? 'SPORT_MSG_PERSON_ADDED';
                             return $this->redirect('sport/persons');
                         }
                     }
                 } catch (\Exception $e) {
-                    $data['error']  = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                    $data['error']  = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
                     $data['person'] = (object) $_POST;
                 }
             }
@@ -98,7 +98,7 @@ class Person extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -112,10 +112,10 @@ class Person extends EntityController {
 
                 if ($targetId) {
                     $this->personModel->softDeletePerson($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_DEACTIVATED'] ?? 'Personne désactivée.';
+                    $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_DEACTIVATED'] ?? 'SPORT_MSG_PERSON_DEACTIVATED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/persons');
@@ -126,7 +126,7 @@ class Person extends EntityController {
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -139,10 +139,10 @@ class Person extends EntityController {
 
                 if ($targetId) {
                     $this->personModel->forceDeletePerson($targetId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_DELETED'] ?? 'Personne supprimée.';
+                    $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_DELETED'] ?? 'SPORT_MSG_PERSON_DELETED';
                 }
             } catch (\Exception $e) {
-                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'Erreur : ') . $e->getMessage();
+                $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/persons');

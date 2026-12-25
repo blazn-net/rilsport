@@ -5,7 +5,7 @@
             <span class="mif-table mif-2x fg-primary"></span>
             <div>
                 <h2 class="mb-0 text-bold" style="font-size: 24px; color: #1e293b;">
-                    <?php echo htmlspecialchars($data['txt']['STANDING_LBL_STANDINGS'] ?? 'Classement'); ?>
+                    <?php echo htmlspecialchars($data['txt']['STANDING_LBL_STANDINGS'] ?? 'STANDING_LBL_STANDINGS'); ?>
                 </h2>
                 <?php if (!empty($data['selectedGroup'])): ?>
                     <small class="fg-darkGray">
@@ -20,7 +20,7 @@
                 <a href="#" data-post-url="<?php echo URLROOT; ?>/sport/standings/recalculate?group=<?php echo (int)$data['groupId']; ?>"
                    class="button success" title="Recalculer automatiquement les points et le classement à partir des matchs joués">
                     <span class="mif-calculator2"></span>
-                    <span class="btn-text ml-1"><?php echo htmlspecialchars($data['txt']['STANDING_BTN_RECALCULATE'] ?? 'Recalculer le classement'); ?></span>
+                    <span class="btn-text ml-1"><?php echo htmlspecialchars($data['txt']['STANDING_BTN_RECALCULATE'] ?? 'STANDING_BTN_RECALCULATE'); ?></span>
                 </a>
             </div>
         <?php endif; ?>
@@ -83,17 +83,17 @@
                     <thead>
                         <tr style="background: #f1f5f9; color: #334155; font-size: 13px;">
                             <th style="width: 50px; text-align: center;">#</th>
-                            <th><?php echo htmlspecialchars($data['txt']['STANDING_LBL_TEAM'] ?? 'Équipe'); ?></th>
-                            <th style="width: 60px; text-align: center; background: #e0f2fe; color: #0369a1; font-weight: bold;"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_PTS'] ?? 'Pts'); ?></th>
-                            <th style="width: 50px; text-align: center;" title="Matchs joués"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_PLAYED'] ?? 'J'); ?></th>
-                            <th style="width: 50px; text-align: center;" title="Victoires"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_WON'] ?? 'G'); ?></th>
-                            <th style="width: 50px; text-align: center;" title="Matchs nuls"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_DRAWN'] ?? 'N'); ?></th>
-                            <th style="width: 50px; text-align: center;" title="Défaites"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_LOST'] ?? 'P'); ?></th>
-                            <th style="width: 55px; text-align: center;" title="Buts pour (marqués)"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_GF'] ?? 'BP'); ?></th>
-                            <th style="width: 55px; text-align: center;" title="Buts contre (encaissés)"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_GA'] ?? 'BC'); ?></th>
-                            <th style="width: 55px; text-align: center;" title="Différence de buts"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_GD'] ?? 'Diff'); ?></th>
+                            <th><?php echo htmlspecialchars($data['txt']['STANDING_LBL_TEAM'] ?? 'STANDING_LBL_TEAM'); ?></th>
+                            <th style="width: 60px; text-align: center; background: #e0f2fe; color: #0369a1; font-weight: bold;"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_PTS'] ?? 'STANDING_LBL_PTS'); ?></th>
+                            <th style="width: 50px; text-align: center;" title="Matchs joués"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_PLAYED'] ?? 'STANDING_LBL_PLAYED'); ?></th>
+                            <th style="width: 50px; text-align: center;" title="Victoires"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_WON'] ?? 'STANDING_LBL_WON'); ?></th>
+                            <th style="width: 50px; text-align: center;" title="Matchs nuls"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_DRAWN'] ?? 'STANDING_LBL_DRAWN'); ?></th>
+                            <th style="width: 50px; text-align: center;" title="Défaites"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_LOST'] ?? 'STANDING_LBL_LOST'); ?></th>
+                            <th style="width: 55px; text-align: center;" title="Buts pour (marqués)"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_GF'] ?? 'STANDING_LBL_GF'); ?></th>
+                            <th style="width: 55px; text-align: center;" title="Buts contre (encaissés)"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_GA'] ?? 'STANDING_LBL_GA'); ?></th>
+                            <th style="width: 55px; text-align: center;" title="Différence de buts"><?php echo htmlspecialchars($data['txt']['STANDING_LBL_GD'] ?? 'STANDING_LBL_GD'); ?></th>
                             <?php if (!empty($data['isAdmin'])): ?>
-                                <th style="width: 90px; text-align: center;"><?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'Actions'); ?></th>
+                                <th style="width: 90px; text-align: center;"><?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?></th>
                             <?php endif; ?>
                         </tr>
                     </thead>

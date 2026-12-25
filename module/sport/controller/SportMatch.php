@@ -23,7 +23,7 @@ class SportMatch extends Controller {
 
         // Seuls les admins peuvent créer
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $matchData = null;
@@ -39,7 +39,7 @@ class SportMatch extends Controller {
 
         $data = [
             'txt'      => $txt,
-            'title'    => ($id ? ($mode === 'edit' ? ($txt['MATCH_TITLE_EDIT'] ?? 'Modifier le match') : ($txt['MATCH_TITLE_VIEW'] ?? 'Fiche match')) : ($txt['MATCH_TITLE_ADD'] ?? 'Nouveau match')) . ' - ' . SITENAME,
+            'title'    => ($id ? ($mode === 'edit' ? ($txt['MATCH_TITLE_EDIT'] ?? 'MATCH_TITLE_EDIT') : ($txt['MATCH_TITLE_VIEW'] ?? 'MATCH_TITLE_VIEW')) : ($txt['MATCH_TITLE_ADD'] ?? 'MATCH_TITLE_ADD')) . ' - ' . SITENAME,
             'match'    => $matchData ? (object)$matchData : null,
             'rounds'   => $this->matchModel->getRoundsList(),
             'teams'    => $this->matchModel->getTeamsList(),
@@ -52,7 +52,7 @@ class SportMatch extends Controller {
 
         if ($isPost) {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $roundId    = (int)($_POST['round_id'] ?? 0);
@@ -67,10 +67,10 @@ class SportMatch extends Controller {
             $statusId   = !empty($_POST['status_id']) ? (int)$_POST['status_id'] : 1;
 
             if (empty($roundId)) {
-                $data['error'] = $txt['MATCH_ERR_MISSING_FIELDS'] ?? 'Veuillez sélectionner une journée.';
+                $data['error'] = $txt['MATCH_ERR_MISSING_FIELDS'] ?? 'MATCH_ERR_MISSING_FIELDS';
                 $data['match'] = (object)$_POST;
             } elseif (!empty($homeTeamId) && !empty($awayTeamId) && $homeTeamId === $awayTeamId) {
-                $data['error'] = $txt['MATCH_ERR_SAME_TEAMS'] ?? 'Les deux équipes doivent être différentes.';
+                $data['error'] = $txt['MATCH_ERR_SAME_TEAMS'] ?? 'MATCH_ERR_SAME_TEAMS';
                 $data['match'] = (object)$_POST;
             } else {
                 $currentUserId = $_SESSION['user_id'] ?? null;
@@ -96,7 +96,7 @@ class SportMatch extends Controller {
                         $this->standingModel->recalculateGroupStandings((int)$matchData['group_id'], $currentUserId);
                     }
 
-                    $_SESSION['flash_message'] = $txt['MATCH_MSG_UPDATED'] ?? 'Match mis à jour avec succès.';
+                    $_SESSION['flash_message'] = $txt['MATCH_MSG_UPDATED'] ?? 'MATCH_MSG_UPDATED';
                     return $this->redirect('sport/match/' . $id);
                 } else {
                     $newId = $this->matchModel->addMatch($payload, $currentUserId);
@@ -106,7 +106,7 @@ class SportMatch extends Controller {
                         $this->standingModel->recalculateGroupStandings((int)$matchData['group_id'], $currentUserId);
                     }
 
-                    $_SESSION['flash_message'] = $txt['MATCH_MSG_ADDED'] ?? 'Match ajouté avec succès.';
+                    $_SESSION['flash_message'] = $txt['MATCH_MSG_ADDED'] ?? 'MATCH_MSG_ADDED';
                     return $this->redirect('sport/matches');
                 }
             }
@@ -132,7 +132,7 @@ class SportMatch extends Controller {
 
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $id = (int)$id;
@@ -154,7 +154,7 @@ class SportMatch extends Controller {
                 $this->standingModel->recalculateGroupStandings((int)$match['group_id'], $currentUserId);
             }
 
-            $_SESSION['flash_message'] = $txt['MATCH_MSG_UPDATED'] ?? 'Score enregistré avec succès.';
+            $_SESSION['flash_message'] = $txt['MATCH_MSG_UPDATED'] ?? 'MATCH_MSG_UPDATED';
             return $this->redirect('sport/match/' . $id);
         }
 
@@ -169,7 +169,7 @@ class SportMatch extends Controller {
 
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $id    = (int)$id;
@@ -182,7 +182,7 @@ class SportMatch extends Controller {
             $this->standingModel->recalculateGroupStandings((int)$match['group_id'], $_SESSION['user_id'] ?? null);
         }
 
-        $_SESSION['flash_message'] = $txt['MATCH_MSG_DELETED'] ?? 'Match supprimé / annulé.';
+        $_SESSION['flash_message'] = $txt['MATCH_MSG_DELETED'] ?? 'MATCH_MSG_DELETED';
         return $this->redirect('sport/matches');
     }
 
@@ -194,13 +194,13 @@ class SportMatch extends Controller {
 
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $id = (int)$id;
         $this->matchModel->activateMatch($id);
 
-        $_SESSION['flash_message'] = $txt['MATCH_MSG_UPDATED'] ?? 'Match réactivé.';
+        $_SESSION['flash_message'] = $txt['MATCH_MSG_UPDATED'] ?? 'MATCH_MSG_UPDATED';
         return $this->redirect('sport/matches');
     }
 }

@@ -50,9 +50,9 @@ $itemStatus = isset($row[$statusField]) ? (int)$row[$statusField] : 1;
 
 // Titres
 if ($mode === 'edit') {
-    $pageTitle = $cfg['editTitle'] ?? ($data['txt']['SYS_EDIT_TITLE'] ?? 'Modifier');
+    $pageTitle = $cfg['editTitle'] ?? ($data['txt']['SYS_EDIT_TITLE'] ?? 'SYS_EDIT_TITLE');
 } elseif ($mode === 'add') {
-    $pageTitle = $cfg['addTitle'] ?? ($data['txt']['SYS_ADD_TITLE'] ?? 'Ajouter');
+    $pageTitle = $cfg['addTitle'] ?? ($data['txt']['SYS_ADD_TITLE'] ?? 'SYS_ADD_TITLE');
 } else {
     $pageTitle = $cfg['viewTitle'] ?? ('Fiche : ' . htmlspecialchars($itemName));
 }
@@ -65,7 +65,7 @@ $formEnctype = !empty($cfg['enctype']) ? ' enctype="' . htmlspecialchars($cfg['e
 $backUrl   = $cfg['backUrl']   ?? '#';
 $editUrl   = $cfg['editUrl']   ?? null;
 $deleteUrl = $cfg['deleteUrl'] ?? null;
-$deleteConfirm = $cfg['deleteConfirm'] ?? ($data['txt']['SYS_CONFIRM_DELETE'] ?? 'Êtes-vous sûr de vouloir supprimer cet élément ?');
+$deleteConfirm = $cfg['deleteConfirm'] ?? ($data['txt']['SYS_CONFIRM_DELETE'] ?? 'SYS_CONFIRM_DELETE');
 $cancelUrl = $cfg['cancelUrl'] ?? ($mode === 'edit' && ($itemCode || $itemId) ? str_replace('/edit', '', (string)$editUrl) : $backUrl);
 $formAction = $cfg['formAction'] ?? '';
 
@@ -80,8 +80,8 @@ if (empty($listTitle) && !empty($backUrl) && $backUrl !== '#') {
 // Statut (view)
 $isActive   = ($itemStatus === 1);
 $badgeClass = $isActive ? 'success' : 'secondary';
-$statusText = $isActive ? ($data['txt']['SPORT_ACTIVE'] ?? $data['txt']['SYS_STATUS_ACTIVE'] ?? 'Actif')
-                        : ($data['txt']['SPORT_INACTIVE'] ?? $data['txt']['SYS_STATUS_INACTIVE'] ?? 'Inactif');
+$statusText = $isActive ? ($data['txt']['SYS_ACTIVE'] ?? 'SYS_ACTIVE')
+                        : ($data['txt']['SYS_INACTIVE'] ?? 'SYS_INACTIVE');
 
 // Audit
 $showAudit  = $cfg['showAudit'] ?? true;
@@ -97,26 +97,26 @@ if ($mode === 'view' && $isAdmin && !empty($editUrl)): ?>
     <a href="<?php echo htmlspecialchars($editUrl); ?>"
        class="button info"
        id="btn-edit-main"
-       title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_EDIT'] ?? 'Modifier'); ?>">
+       title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_EDIT'] ?? 'SYS_BTN_EDIT'); ?>">
         <span class="mif-pencil"></span>
-        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_EDIT'] ?? 'Modifier'); ?></span>
+        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_EDIT'] ?? 'SYS_BTN_EDIT'); ?></span>
     </a>
 <?php endif; ?>
 <?php if (in_array($mode, ['edit', 'add'])): ?>
     <button class="button success" type="submit" form="entity-form-main" id="btn-save-header"
-            title="<?php echo htmlspecialchars($mode === 'edit' ? ($data['txt']['SYS_BTN_UPDATE'] ?? 'Mettre à jour') : ($data['txt']['SYS_BTN_SAVE'] ?? 'Enregistrer')); ?>">
+            title="<?php echo htmlspecialchars($mode === 'edit' ? ($data['txt']['SYS_BTN_UPDATE'] ?? 'SYS_BTN_UPDATE') : ($data['txt']['SYS_BTN_SAVE'] ?? 'SYS_BTN_SAVE')); ?>">
         <span class="mif-floppy-disk"></span>
         <span class="btn-text">
             <?php echo htmlspecialchars($mode === 'edit'
-                ? ($data['txt']['SYS_BTN_UPDATE'] ?? $data['txt']['USER_BTN_UPDATE'] ?? 'Mettre à jour')
-                : ($data['txt']['SYS_BTN_SAVE']   ?? $data['txt']['USER_BTN_SAVE']   ?? 'Enregistrer')); ?>
+                ? ($data['txt']['SYS_BTN_UPDATE'] ?? 'SYS_BTN_UPDATE')
+                : ($data['txt']['SYS_BTN_SAVE'] ?? 'SYS_BTN_SAVE')); ?>
         </span>
     </button>
     <?php if (!empty($cancelUrl)): ?>
     <a href="<?php echo htmlspecialchars($cancelUrl); ?>" class="button secondary" id="btn-cancel-header"
-       title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_CANCEL'] ?? 'Annuler'); ?>">
+       title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_CANCEL'] ?? 'SYS_BTN_CANCEL'); ?>">
         <span class="mif-cancel"></span>
-        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_CANCEL'] ?? 'Annuler'); ?></span>
+        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_CANCEL'] ?? 'SYS_BTN_CANCEL'); ?></span>
     </a>
     <?php endif; ?>
 <?php endif; ?>
@@ -124,9 +124,9 @@ if ($mode === 'view' && $isAdmin && !empty($editUrl)): ?>
     <a href="<?php echo htmlspecialchars($backUrl); ?>"
        class="button"
        id="btn-back-main"
-       title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_BACK'] ?? $data['txt']['USER_BTN_BACK'] ?? 'Retour'); ?>">
+       title="<?php echo htmlspecialchars($data['txt']['SYS_BTN_BACK'] ?? 'SYS_BTN_BACK'); ?>">
         <span class="mif-arrow-left"></span>
-        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_BACK'] ?? 'Retour'); ?></span>
+        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_BACK'] ?? 'SYS_BTN_BACK'); ?></span>
     </a>
 <?php endif;
 $headerActionsHtml = ob_get_clean();
@@ -135,10 +135,10 @@ $headerActionsHtml = ob_get_clean();
 $actionTitle = null;
 $actionIcon  = null;
 if ($mode === 'edit') {
-    $actionTitle = $data['txt']['SYS_BTN_EDIT'] ?? $data['txt']['USER_BTN_EDIT'] ?? 'Modifier';
+    $actionTitle = $data['txt']['SYS_BTN_EDIT'] ?? 'SYS_BTN_EDIT';
     $actionIcon  = 'mif-pencil';
 } elseif ($mode === 'add') {
-    $actionTitle = $data['txt']['SYS_BTN_ADD'] ?? $data['txt']['USER_BTN_ADD'] ?? 'Ajouter';
+    $actionTitle = $data['txt']['SYS_BTN_ADD'] ?? 'SYS_BTN_ADD';
     $actionIcon  = 'mif-plus';
 }
 
@@ -204,18 +204,18 @@ ob_start();
                 <!-- Panneau d'audit (replié par défaut) -->
                 <?php if ($showAudit): ?>
                     <div data-role="panel"
-                         data-title-caption="&lt;span class='mif-history mr-2'&gt;&lt;/span&gt;<?php echo htmlspecialchars($data['txt']['SYS_AUDIT_PANEL'] ?? $data['txt']['SPORT_INFO_PANEL'] ?? 'Audit'); ?>"
+                         data-title-caption="&lt;span class='mif-history mr-2'&gt;&lt;/span&gt;<?php echo htmlspecialchars($data['txt']['SYS_AUDIT_PANEL'] ?? 'SYS_AUDIT_PANEL'); ?>"
                          data-collapsible="true"
                          data-collapsed="true"
                          class="mt-4">
                         <div class="row">
                             <div class="cell-md-6">
-                                <p class="mb-2"><strong><span class="mif-calendar mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_AT'] ?? $data['txt']['CREATED_AT'] ?? 'Créé le'); ?> :</strong> <?php echo $auditCreatedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_BY'] ?? $data['txt']['CREATED_BY'] ?? 'Créé par'); ?> :</strong> <?php echo $auditCreatedBy; ?></p>
+                                <p class="mb-2"><strong><span class="mif-calendar mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_AT'] ?? 'SYS_CREATED_AT'); ?> :</strong> <?php echo $auditCreatedAt; ?></p>
+                                <p class="mb-0"><strong><span class="mif-user mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_BY'] ?? 'SYS_CREATED_BY'); ?> :</strong> <?php echo $auditCreatedBy; ?></p>
                             </div>
                             <div class="cell-md-6 mt-2 mt-md-0">
-                                <p class="mb-2"><strong><span class="mif-pencil mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_AT'] ?? $data['txt']['MODIFIED_AT'] ?? 'Modifié le'); ?> :</strong> <?php echo $auditModifiedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user-check mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_BY'] ?? $data['txt']['MODIFIED_BY'] ?? 'Modifié par'); ?> :</strong> <?php echo $auditModifiedBy; ?></p>
+                                <p class="mb-2"><strong><span class="mif-pencil mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_AT'] ?? 'SYS_MODIFIED_AT'); ?> :</strong> <?php echo $auditModifiedAt; ?></p>
+                                <p class="mb-0"><strong><span class="mif-user-check mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_BY'] ?? 'SYS_MODIFIED_BY'); ?> :</strong> <?php echo $auditModifiedBy; ?></p>
                             </div>
                         </div>
                     </div>
@@ -246,18 +246,18 @@ ob_start();
                 <!-- Panneau d'audit (replié par défaut en mode Edit, masqué en Add) -->
                 <?php if ($showAudit && $mode === 'edit'): ?>
                     <div data-role="panel"
-                         data-title-caption="&lt;span class='mif-history mr-2'&gt;&lt;/span&gt;<?php echo htmlspecialchars($data['txt']['SYS_AUDIT_PANEL'] ?? $data['txt']['SPORT_INFO_PANEL'] ?? 'Audit'); ?>"
+                         data-title-caption="&lt;span class='mif-history mr-2'&gt;&lt;/span&gt;<?php echo htmlspecialchars($data['txt']['SYS_AUDIT_PANEL'] ?? 'SYS_AUDIT_PANEL'); ?>"
                          data-collapsible="true"
                          data-collapsed="true"
                          class="mt-4">
                         <div class="row">
                             <div class="cell-md-6">
-                                <p class="mb-2"><strong><span class="mif-calendar mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_AT'] ?? $data['txt']['CREATED_AT'] ?? 'Créé le'); ?> :</strong> <?php echo $auditCreatedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_BY'] ?? $data['txt']['CREATED_BY'] ?? 'Créé par'); ?> :</strong> <?php echo $auditCreatedBy; ?></p>
+                                <p class="mb-2"><strong><span class="mif-calendar mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_AT'] ?? 'SYS_CREATED_AT'); ?> :</strong> <?php echo $auditCreatedAt; ?></p>
+                                <p class="mb-0"><strong><span class="mif-user mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_BY'] ?? 'SYS_CREATED_BY'); ?> :</strong> <?php echo $auditCreatedBy; ?></p>
                             </div>
                             <div class="cell-md-6 mt-2 mt-md-0">
-                                <p class="mb-2"><strong><span class="mif-pencil mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_AT'] ?? $data['txt']['MODIFIED_AT'] ?? 'Modifié le'); ?> :</strong> <?php echo $auditModifiedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user-check mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_BY'] ?? $data['txt']['MODIFIED_BY'] ?? 'Modifié par'); ?> :</strong> <?php echo $auditModifiedBy; ?></p>
+                                <p class="mb-2"><strong><span class="mif-pencil mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_AT'] ?? 'SYS_MODIFIED_AT'); ?> :</strong> <?php echo $auditModifiedAt; ?></p>
+                                <p class="mb-0"><strong><span class="mif-user-check mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_BY'] ?? 'SYS_MODIFIED_BY'); ?> :</strong> <?php echo $auditModifiedBy; ?></p>
                             </div>
                         </div>
                     </div>
@@ -272,7 +272,7 @@ ob_start();
                        class="button alert"
                        id="btn-delete-main">
                         <span class="mif-bin mr-1"></span>
-                        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_DELETE'] ?? 'Supprimer'); ?></span>
+                        <span class="btn-text"><?php echo htmlspecialchars($data['txt']['SYS_BTN_DELETE'] ?? 'SYS_BTN_DELETE'); ?></span>
                     </button>
                 </div>
                 <?php endif; ?>

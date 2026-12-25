@@ -267,9 +267,6 @@ INSERT INTO t_user_text_key (text_code) VALUES
 ('USER_ADD_USER_BTN'),
 ('USER_EDIT_USER_TITLE'),
 ('USER_LEAVE_BLANK_NO_CHANGE'),
-('USER_BTN_SAVE'),
-('USER_BTN_UPDATE'),
-('USER_BTN_BACK'),
 ('USER_SUBMIT'),
 ('USER_NO_ACCOUNT'),
 ('USER_ALREADY_ACCOUNT'),
@@ -291,16 +288,11 @@ INSERT INTO t_user_text_key (text_code) VALUES
 ('USER_STATUS_ACTIVE'),
 ('USER_STATUS_PENDING'),
 ('USER_MY_PROFILE'),
-('USER_MANAGEMENT'),
 ('USER_SUCCESS_UPDATE_USER'),
 ('ERR_ACCOUNT_NOT_VALIDATED'),
 ('MAIN'),
 ('STATUS'),
-('INFO'),
-('CREATED_AT'),
-('CREATED_BY'),
-('MODIFIED_AT'),
-('MODIFIED_BY')
+('INFO')
 ON CONFLICT (text_code) DO NOTHING;
 
 
@@ -353,18 +345,6 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 ('USER_EDIT_USER_TITLE',       'fr', 'Modifier l''utilisateur'),
 ('USER_EDIT_USER_TITLE',       'en', 'Edit User'),
 ('USER_EDIT_USER_TITLE',       'es', 'Editar Usuario'),
-
-('USER_BTN_SAVE',              'fr', 'Enregistrer'),
-('USER_BTN_SAVE',              'en', 'Save'),
-('USER_BTN_SAVE',              'es', 'Guardar'),
-
-('USER_BTN_UPDATE',            'fr', 'Mettre à jour'),
-('USER_BTN_UPDATE',            'en', 'Update'),
-('USER_BTN_UPDATE',            'es', 'Actualizar'),
-
-('USER_BTN_BACK',              'fr', 'Retour à la liste'),
-('USER_BTN_BACK',              'en', 'Back to list'),
-('USER_BTN_BACK',              'es', 'Volver a la lista'),
 
 ('USER_SUBMIT',                'fr', 'Valider'),
 ('USER_SUBMIT',                'en', 'Submit'),
@@ -462,10 +442,6 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 ('ERR_ACCOUNT_NOT_VALIDATED',  'en', 'The account has not been validated yet.'),
 ('ERR_ACCOUNT_NOT_VALIDATED',  'es', 'La cuenta aún no ha sido validada.'),
 
-('USER_MANAGEMENT',            'fr', 'System'),
-('USER_MANAGEMENT',            'en', 'System'),
-('USER_MANAGEMENT',            'es', 'System'),
-
 ('MAIN',                       'fr', 'Accueil'),
 ('MAIN',                       'en', 'Home'),
 ('MAIN',                       'es', 'Inicio'),
@@ -476,23 +452,11 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 
 ('INFO',                       'fr', 'Informations'),
 ('INFO',                       'en', 'Information'),
-('INFO',                       'es', 'Información'),
+('INFO',                       'es', 'Información')
 
-('CREATED_AT',                 'fr', 'Créé le'),
-('CREATED_AT',                 'en', 'Created at'),
-('CREATED_AT',                 'es', 'Creado el'),
 
-('CREATED_BY',                 'fr', 'Créé par'),
-('CREATED_BY',                 'en', 'Created by'),
-('CREATED_BY',                 'es', 'Creado por'),
 
-('MODIFIED_AT',                'fr', 'Modifié le'),
-('MODIFIED_AT',                'en', 'Modified at'),
-('MODIFIED_AT',                'es', 'Modificado el'),
 
-('MODIFIED_BY',                'fr', 'Modifié par'),
-('MODIFIED_BY',                'en', 'Modified by'),
-('MODIFIED_BY',                'es', 'Modificado por')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
@@ -500,3 +464,48 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 -- Nettoyage : LANG_LANGS_MGT appartient au module lang (t_lang_text), plus au module user.
 -- La suppression de la clé supprime ses traductions (ON DELETE CASCADE).
 DELETE FROM t_user_text_key WHERE text_code = 'LANG_LANGS_MGT';
+
+-- Nettoyage : clés devenues inutiles (les gabarits communs utilisent les clés SYS_ du module system).
+DELETE FROM t_user_text_key WHERE text_code IN (
+    'USER_MANAGEMENT', 'USER_BTN_UPDATE', 'USER_BTN_SAVE', 'USER_BTN_BACK',
+    'CREATED_AT', 'CREATED_BY', 'MODIFIED_AT', 'MODIFIED_BY'
+);
+
+-- ============================================================
+-- Clés utilisées par le code mais jamais déclarées (point 6 quinquies).
+-- Sans elles, la page afficherait le code de la clé.
+-- ============================================================
+INSERT INTO t_user_text_key (text_code) VALUES
+('USER_ACTIVATE_USER_CONFIRM'),
+('USER_DISABLE_USER_CONFIRM'),
+('USER_ERR_ACTION_SELF'),
+('USER_ERR_ACTIVATE_FAIL'),
+('USER_ERR_DISABLE_FAIL'),
+('USER_MSG_USER_ACTIVATED'),
+('USER_MSG_USER_DISABLED')
+ON CONFLICT (text_code) DO NOTHING;
+
+INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
+('USER_ACTIVATE_USER_CONFIRM',   'fr', 'Voulez-vous vraiment réactiver cet utilisateur ?'),
+('USER_ACTIVATE_USER_CONFIRM',   'en', 'Do you really want to reactivate this user?'),
+('USER_ACTIVATE_USER_CONFIRM',   'es', '¿Realmente desea reactivar este usuario?'),
+('USER_DISABLE_USER_CONFIRM',    'fr', 'Voulez-vous vraiment désactiver cet utilisateur ?'),
+('USER_DISABLE_USER_CONFIRM',    'en', 'Do you really want to disable this user?'),
+('USER_DISABLE_USER_CONFIRM',    'es', '¿Realmente desea desactivar este usuario?'),
+('USER_ERR_ACTION_SELF',         'fr', 'Vous ne pouvez pas effectuer cette action sur votre propre compte.'),
+('USER_ERR_ACTION_SELF',         'en', 'You cannot perform this action on your own account.'),
+('USER_ERR_ACTION_SELF',         'es', 'No puede realizar esta acción en su propia cuenta.'),
+('USER_ERR_ACTIVATE_FAIL',       'fr', 'Erreur lors de la réactivation.'),
+('USER_ERR_ACTIVATE_FAIL',       'en', 'Error while reactivating.'),
+('USER_ERR_ACTIVATE_FAIL',       'es', 'Error al reactivar.'),
+('USER_ERR_DISABLE_FAIL',        'fr', 'Erreur lors de la désactivation.'),
+('USER_ERR_DISABLE_FAIL',        'en', 'Error while disabling.'),
+('USER_ERR_DISABLE_FAIL',        'es', 'Error al desactivar.'),
+('USER_MSG_USER_ACTIVATED',      'fr', 'Utilisateur réactivé avec succès.'),
+('USER_MSG_USER_ACTIVATED',      'en', 'User reactivated successfully.'),
+('USER_MSG_USER_ACTIVATED',      'es', 'Usuario reactivado con éxito.'),
+('USER_MSG_USER_DISABLED',       'fr', 'Utilisateur désactivé avec succès.'),
+('USER_MSG_USER_DISABLED',       'en', 'User disabled successfully.'),
+('USER_MSG_USER_DISABLED',       'es', 'Usuario desactivado con éxito.')
+ON CONFLICT (text_code, lang_code) DO UPDATE
+    SET text_label = EXCLUDED.text_label;

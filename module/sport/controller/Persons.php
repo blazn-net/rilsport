@@ -17,7 +17,7 @@ class Persons extends ListController {
 
         $data = $this->prepareListData(
             $txt,
-            $txt['SPORT_PERSONS_MGT'] ?? 'Effectif',
+            $txt['SPORT_PERSONS_MGT'] ?? 'SPORT_PERSONS_MGT',
             ['persons' => $persons]
         );
 

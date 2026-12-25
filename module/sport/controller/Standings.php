@@ -36,7 +36,7 @@ class Standings extends Controller {
 
         $data = [
             'txt'           => $txt,
-            'title'         => ($txt['STANDING_LBL_STANDINGS'] ?? 'Classements') . ' - ' . SITENAME,
+            'title'         => ($txt['STANDING_LBL_STANDINGS'] ?? 'STANDING_LBL_STANDINGS') . ' - ' . SITENAME,
             'groups'        => $groups,
             'selectedGroup' => $selectedGroup,
             'groupId'       => $groupId,
@@ -62,14 +62,14 @@ class Standings extends Controller {
 
         $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'Accès non autorisé.');
+            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $groupId = !empty($_GET['group']) ? (int)$_GET['group'] : (!empty($_POST['group_id']) ? (int)$_POST['group_id'] : 0);
         if ($groupId > 0) {
             $success = $this->standingModel->recalculateGroupStandings($groupId, $_SESSION['user_id'] ?? null);
             if ($success) {
-                $_SESSION['flash_message'] = $txt['STANDING_MSG_RECALCULATED'] ?? 'Classement recalculé avec succès.';
+                $_SESSION['flash_message'] = $txt['STANDING_MSG_RECALCULATED'] ?? 'STANDING_MSG_RECALCULATED';
             } else {
                 $_SESSION['flash_error'] = 'Aucune donnée trouvée pour recalculer ce groupe.';
             }

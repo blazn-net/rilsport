@@ -23,8 +23,8 @@ $formConfig = [
     'item'       => $item,
     'icon'       => 'mif-calendar',
     'viewTitle'  => $viewTitle,
-    'editTitle'  => $data['txt']['MATCH_TITLE_EDIT'] ?? 'Modifier le match',
-    'addTitle'   => $data['txt']['MATCH_TITLE_ADD']  ?? 'Nouveau match',
+    'editTitle'  => $data['txt']['MATCH_TITLE_EDIT'] ?? 'MATCH_TITLE_EDIT',
+    'addTitle'   => $data['txt']['MATCH_TITLE_ADD']  ?? 'MATCH_TITLE_ADD',
     'backUrl'    => URLROOT . '/sport/matches',
     'editUrl'    => isset($item->id) ? URLROOT . '/sport/match/edit/' . (int)$item->id : null,
     'cancelUrl'  => isset($item->id) ? URLROOT . '/sport/match/' . (int)$item->id : URLROOT . '/sport/matches',
@@ -92,7 +92,7 @@ $formConfig = [
             <div class="cell-md-4 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-calendar fg-blue mr-1"></span> <?php echo $data['txt']['MATCH_LBL_DATE'] ?? 'Date'; ?>
+                        <span class="mif-calendar fg-blue mr-1"></span> <?php echo $data['txt']['MATCH_LBL_DATE'] ?? 'MATCH_LBL_DATE'; ?>
                     </div>
                     <div class="mt-1 text-bold" style="font-size: 16px; color: #1e293b;">
                         <?php echo !empty($item->match_date) ? htmlspecialchars(date('d/m/Y H:i', strtotime($item->match_date))) : '—'; ?>
@@ -104,7 +104,7 @@ $formConfig = [
             <div class="cell-md-4 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-location fg-red mr-1"></span> <?php echo $data['txt']['MATCH_LBL_VENUE'] ?? 'Lieu'; ?>
+                        <span class="mif-location fg-red mr-1"></span> <?php echo $data['txt']['MATCH_LBL_VENUE'] ?? 'MATCH_LBL_VENUE'; ?>
                     </div>
                     <div class="mt-1 text-bold" style="font-size: 16px; color: #1e293b;">
                         <?php echo !empty($item->venue_name) ? htmlspecialchars($item->venue_name) : '—'; ?>
@@ -116,7 +116,7 @@ $formConfig = [
             <div class="cell-md-4 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-organization fg-teal mr-1"></span> <?php echo $data['txt']['MATCH_LBL_ROUND'] ?? 'Journée / Tour'; ?>
+                        <span class="mif-organization fg-teal mr-1"></span> <?php echo $data['txt']['MATCH_LBL_ROUND'] ?? 'MATCH_LBL_ROUND'; ?>
                     </div>
                     <div class="mt-1 text-bold" style="font-size: 16px; color: #1e293b;">
                         <?php echo !empty($item->round_name) ? htmlspecialchars($item->round_name) : '—'; ?>
@@ -129,7 +129,7 @@ $formConfig = [
         <div class="mb-3">
             <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                 <div class="text-muted text-upper text-bold mb-1" style="font-size: 11px; letter-spacing: 0.5px;">
-                    <span class="mif-info fg-amber mr-1"></span> <?php echo $data['txt']['MATCH_LBL_NOTE'] ?? 'Note'; ?>
+                    <span class="mif-info fg-amber mr-1"></span> <?php echo $data['txt']['MATCH_LBL_NOTE'] ?? 'MATCH_LBL_NOTE'; ?>
                 </div>
                 <div style="color: #334155; line-height: 1.5;">
                     <?php echo nl2br(htmlspecialchars($item->note)); ?>
@@ -142,7 +142,7 @@ $formConfig = [
         <!-- Bloc Admin : Saisie rapide du score -->
         <div class="card mt-3 mb-3 p-3" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;">
             <div class="text-bold fg-emerald mb-2" style="font-size: 14px;">
-                <span class="mif-scoreboard mr-1"></span> <?php echo $data['txt']['MATCH_BTN_ENTER_SCORE'] ?? 'Saisie rapide du score'; ?>
+                <span class="mif-scoreboard mr-1"></span> <?php echo $data['txt']['MATCH_BTN_ENTER_SCORE'] ?? 'MATCH_BTN_ENTER_SCORE'; ?>
             </div>
             <form method="POST" action="<?php echo URLROOT; ?>/sport/match/score/<?php echo (int)$item->id; ?>" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
                 <?php echo \Core\Csrf::field(); ?>
@@ -155,7 +155,7 @@ $formConfig = [
                     <input type="number" name="score_away" min="0" max="999" data-role="input" value="<?php echo ($item->score_away !== null) ? (int)$item->score_away : ''; ?>" required>
                 </div>
                 <div style="flex: 1; min-width: 160px;">
-                    <label class="text-bold" style="font-size: 12px;"><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'Statut'; ?></label>
+                    <label class="text-bold" style="font-size: 12px;"><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'MATCH_LBL_STATUS'; ?></label>
                     <select name="status_id" data-role="select">
                         <option value="3" <?php echo ($item->status_id == 3) ? 'selected' : ''; ?>>Joué (Terminé)</option>
                         <option value="2" <?php echo ($item->status_id == 2) ? 'selected' : ''; ?>>En cours</option>
@@ -181,7 +181,7 @@ $formConfig = [
 
         <!-- Journée / Tour -->
         <div class="form-group mb-3">
-            <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_ROUND'] ?? 'Journée / Tour'; ?> <span class="fg-red">*</span></label>
+            <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_ROUND'] ?? 'MATCH_LBL_ROUND'; ?> <span class="fg-red">*</span></label>
             <select name="round_id" data-role="select" required>
                 <option value="">-- Sélectionner une journée --</option>
                 <?php foreach ($data['rounds'] as $r): ?>
@@ -196,7 +196,7 @@ $formConfig = [
             <!-- Équipe Domicile -->
             <div class="cell-md-6 mb-3">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_HOME_TEAM'] ?? 'Équipe domicile'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_HOME_TEAM'] ?? 'MATCH_LBL_HOME_TEAM'; ?></label>
                     <select name="home_team_id" data-role="select">
                         <option value="">-- À déterminer --</option>
                         <?php foreach ($data['teams'] as $tm): ?>
@@ -211,7 +211,7 @@ $formConfig = [
             <!-- Équipe Extérieur -->
             <div class="cell-md-6 mb-3">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_AWAY_TEAM'] ?? 'Équipe extérieur'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_AWAY_TEAM'] ?? 'MATCH_LBL_AWAY_TEAM'; ?></label>
                     <select name="away_team_id" data-role="select">
                         <option value="">-- À déterminer --</option>
                         <?php foreach ($data['teams'] as $tm): ?>
@@ -228,7 +228,7 @@ $formConfig = [
             <!-- Date & Heure -->
             <div class="cell-md-6 mb-3">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_DATE'] ?? 'Date et heure'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_DATE'] ?? 'MATCH_LBL_DATE'; ?></label>
                     <?php
                     $valDate = '';
                     if (!empty($item->match_date)) {
@@ -242,7 +242,7 @@ $formConfig = [
             <!-- Lieu / Salle / Stade -->
             <div class="cell-md-6 mb-3">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_VENUE'] ?? 'Lieu / Stade / Salle'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_VENUE'] ?? 'MATCH_LBL_VENUE'; ?></label>
                     <input type="text" name="venue_name" data-role="input" placeholder="ex: Stade Municipal, Parc des Princes..."
                            value="<?php echo htmlspecialchars($item->venue_name ?? ''); ?>">
                 </div>
@@ -271,7 +271,7 @@ $formConfig = [
             <!-- Statut du match -->
             <div class="cell-md-4 mb-3">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'Statut'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'MATCH_LBL_STATUS'; ?></label>
                     <select name="status_id" data-role="select">
                         <?php foreach ($data['statuses'] as $st): ?>
                             <option value="<?php echo (int)$st['id']; ?>" <?php echo (isset($item->status_id) && (int)$item->status_id === (int)$st['id']) ? 'selected' : ''; ?>>
@@ -285,7 +285,7 @@ $formConfig = [
 
         <!-- Note / Remarques -->
         <div class="form-group mb-3">
-            <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_NOTE'] ?? 'Notes ou commentaires'; ?></label>
+            <label class="text-bold"><?php echo $data['txt']['MATCH_LBL_NOTE'] ?? 'MATCH_LBL_NOTE'; ?></label>
             <textarea name="note" data-role="textarea" rows="3" placeholder="Informations complémentaires, arbitres, faits marquants..."><?php echo htmlspecialchars($item->note ?? ''); ?></textarea>
         </div>
 

@@ -8,11 +8,11 @@
 ob_start(); ?>
 <form method="GET" action="<?php echo URLROOT; ?>/sport/matches" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
     <div style="flex: 2; min-width: 180px;">
-        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'Recherche'; ?></label>
+        <label class="text-bold d-block"><span class="mif-search mr-1"></span><?php echo $data['txt']['SYS_SEARCH'] ?? 'SYS_SEARCH'; ?></label>
         <input type="text" name="search" data-role="input" placeholder="Équipe, lieu..." value="<?php echo htmlspecialchars($data['search'] ?? ''); ?>">
     </div>
     <div style="flex: 1.5; min-width: 180px;">
-        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['COMPETITION_COMPETITIONS_MGT'] ?? 'Compétition'; ?></label>
+        <label class="text-bold d-block"><span class="mif-trophy mr-1"></span><?php echo $data['txt']['COMPETITION_COMPETITIONS_MGT'] ?? 'COMPETITION_COMPETITIONS_MGT'; ?></label>
         <select name="competition" data-role="select">
             <option value="">-- Toutes les compétitions --</option>
             <?php foreach ($data['competitions'] as $c): ?>
@@ -23,7 +23,7 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 1.5; min-width: 180px;">
-        <label class="text-bold d-block"><span class="mif-calendar mr-1"></span><?php echo $data['txt']['MATCH_LBL_ROUND'] ?? 'Journée / Tour'; ?></label>
+        <label class="text-bold d-block"><span class="mif-calendar mr-1"></span><?php echo $data['txt']['MATCH_LBL_ROUND'] ?? 'MATCH_LBL_ROUND'; ?></label>
         <select name="round" data-role="select">
             <option value="">-- Toutes les journées --</option>
             <?php foreach ($data['rounds'] as $r): ?>
@@ -34,7 +34,7 @@ ob_start(); ?>
         </select>
     </div>
     <div style="flex: 1.2; min-width: 140px;">
-        <label class="text-bold d-block"><span class="mif-filter-list mr-1"></span><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'Statut'; ?></label>
+        <label class="text-bold d-block"><span class="mif-filter-list mr-1"></span><?php echo $data['txt']['MATCH_LBL_STATUS'] ?? 'MATCH_LBL_STATUS'; ?></label>
         <select name="status" data-role="select">
             <option value="">-- Tous les statuts --</option>
             <?php foreach ($data['statuses'] as $st): ?>
@@ -110,10 +110,10 @@ $renderMatchStatus = function ($val, $row, $data) {
 
 // ── Configuration du template universel ───────────────────────────────────────
 $listConfig = [
-    'title'             => $data['txt']['MATCH_TITLE_LIST'] ?? 'Matchs',
+    'title'             => $data['txt']['MATCH_TITLE_LIST'] ?? 'MATCH_TITLE_LIST',
     'icon'              => 'mif-calendar',
     'addUrl'            => URLROOT . '/sport/match',
-    'addBtnText'        => $data['txt']['MATCH_BTN_ADD'] ?? 'Ajouter un match',
+    'addBtnText'        => $data['txt']['MATCH_BTN_ADD'] ?? 'MATCH_BTN_ADD',
     'showSearch'        => false,
     'customFiltersHtml' => $matchFiltersHtml,
     'items'             => $data['matches'] ?? [],
@@ -129,7 +129,7 @@ $listConfig = [
         ],
         [
             'field'       => 'match_date',
-            'label'       => $data['txt']['MATCH_LBL_DATE'] ?? 'Date',
+            'label'       => $data['txt']['MATCH_LBL_DATE'] ?? 'MATCH_LBL_DATE',
             'headerStyle' => 'width:130px;',
             'render'      => function ($val) {
                 if (empty($val)) return '<span class="text-muted">—</span>';
@@ -138,7 +138,7 @@ $listConfig = [
         ],
         [
             'field'       => 'round_name',
-            'label'       => $data['txt']['MATCH_LBL_ROUND'] ?? 'Journée / Tour',
+            'label'       => $data['txt']['MATCH_LBL_ROUND'] ?? 'MATCH_LBL_ROUND',
             'render'      => function ($val, $row) {
                 $comp = !empty($row['competition_name']) ? htmlspecialchars($row['competition_name']) . '<br>' : '';
                 return '<span style="font-size:12px;" class="fg-darkGray">' . $comp . '</span><span class="text-bold">' . htmlspecialchars($row['round_name'] ?? '—') . '</span>';
@@ -151,19 +151,19 @@ $listConfig = [
         ],
         [
             'field'       => 'score',
-            'label'       => $data['txt']['MATCH_LBL_SCORE'] ?? 'Score',
+            'label'       => $data['txt']['MATCH_LBL_SCORE'] ?? 'MATCH_LBL_SCORE',
             'headerStyle' => 'width:100px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => $renderScore,
         ],
         [
             'field'       => 'venue_name',
-            'label'       => $data['txt']['MATCH_LBL_VENUE'] ?? 'Lieu',
+            'label'       => $data['txt']['MATCH_LBL_VENUE'] ?? 'MATCH_LBL_VENUE',
             'type'        => 'text',
         ],
         [
             'field'       => 'match_status',
-            'label'       => $data['txt']['MATCH_LBL_STATUS'] ?? 'Statut',
+            'label'       => $data['txt']['MATCH_LBL_STATUS'] ?? 'MATCH_LBL_STATUS',
             'headerStyle' => 'width:110px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => $renderMatchStatus,

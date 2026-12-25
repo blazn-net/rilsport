@@ -19,8 +19,8 @@ $formConfig = [
     'statusField'    => 'status_id',
     'icon'           => 'mif-user',
     'viewTitle'      => 'Fiche de l\'utilisateur : ' . htmlspecialchars($user->displayName ?? ''),
-    'editTitle'      => $data['txt']['USER_EDIT_USER_TITLE'] ?? 'Modifier l\'utilisateur',
-    'addTitle'       => $data['txt']['USER_ADD_USER_BTN'] ?? 'Ajouter un utilisateur',
+    'editTitle'      => $data['txt']['USER_EDIT_USER_TITLE'] ?? 'USER_EDIT_USER_TITLE',
+    'addTitle'       => $data['txt']['USER_ADD_USER_BTN'] ?? 'USER_ADD_USER_BTN',
     'backUrl'        => $backUrl,
     'editUrl'        => $userCodeOrId ? URLROOT . '/user/edit/' . $userCodeOrId : null,
     'cancelUrl'      => $userCodeOrId ? URLROOT . '/user/' . $userCodeOrId : $backUrl,
@@ -36,7 +36,7 @@ $formConfig = [
             <div class="cell-md-6 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-user mr-1 fg-primary"></span> <?php echo $data['txt']['USER_FIRSTNAME'] ?? 'Prénom'; ?>
+                        <span class="mif-user mr-1 fg-primary"></span> <?php echo $data['txt']['USER_FIRSTNAME'] ?? 'USER_FIRSTNAME'; ?>
                     </div>
                     <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
                         <?php echo !empty($item->prenom) ? htmlspecialchars($item->prenom) : '—'; ?>
@@ -47,7 +47,7 @@ $formConfig = [
             <div class="cell-md-6 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-user mr-1 fg-primary"></span> <?php echo $data['txt']['USER_LASTNAME'] ?? 'Nom'; ?>
+                        <span class="mif-user mr-1 fg-primary"></span> <?php echo $data['txt']['USER_LASTNAME'] ?? 'USER_LASTNAME'; ?>
                     </div>
                     <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
                         <?php echo !empty($item->nom) ? htmlspecialchars($item->nom) : '—'; ?>
@@ -60,7 +60,7 @@ $formConfig = [
             <div class="cell-md-6 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-mail mr-1 fg-orange"></span> <?php echo $data['txt']['USER_EMAIL'] ?? 'Email'; ?>
+                        <span class="mif-mail mr-1 fg-orange"></span> <?php echo $data['txt']['USER_EMAIL'] ?? 'USER_EMAIL'; ?>
                     </div>
                     <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
                         <?php echo !empty($item->email) ? htmlspecialchars($item->email) : '—'; ?>
@@ -71,7 +71,7 @@ $formConfig = [
             <div class="cell-md-6 mb-3">
                 <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
                     <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-badge mr-1 fg-emerald"></span> <?php echo $data['txt']['USER_ROLE'] ?? 'Rôle(s)'; ?>
+                        <span class="mif-badge mr-1 fg-emerald"></span> <?php echo $data['txt']['USER_ROLE'] ?? 'USER_ROLE'; ?>
                     </div>
                     <div class="mt-2 d-flex flex-wrap" style="gap: 5px;">
                         <?php if (!empty($roles) && is_array($roles)): ?>
@@ -97,7 +97,7 @@ $formConfig = [
     // ── Mode EDIT / ADD : Formulaire interactif ──────────────────────────────
     'formContent' => function($item, $data, $mode) use ($isAdmin) { ?>
         <div class="form-group mb-3">
-            <label class="text-bold"><?php echo $data['txt']['USER_USERNAME'] ?? 'Identifiant (Pseudo)'; ?> <span class="fg-red">*</span></label>
+            <label class="text-bold"><?php echo $data['txt']['USER_USERNAME'] ?? 'USER_USERNAME'; ?> <span class="fg-red">*</span></label>
             <input type="text" name="username" data-role="input" required
                    value="<?php echo htmlspecialchars($item->username ?? ''); ?>"
                    placeholder="ex: jdupont">
@@ -106,14 +106,14 @@ $formConfig = [
         <div class="row mb-3">
             <div class="cell-md-6">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['USER_FIRSTNAME'] ?? 'Prénom'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['USER_FIRSTNAME'] ?? 'USER_FIRSTNAME'; ?></label>
                     <input type="text" name="prenom" data-role="input" placeholder="ex: Jean"
                            value="<?php echo htmlspecialchars($item->prenom ?? ''); ?>">
                 </div>
             </div>
             <div class="cell-md-6">
                 <div class="form-group">
-                    <label class="text-bold"><?php echo $data['txt']['USER_LASTNAME'] ?? 'Nom'; ?></label>
+                    <label class="text-bold"><?php echo $data['txt']['USER_LASTNAME'] ?? 'USER_LASTNAME'; ?></label>
                     <input type="text" name="nom" data-role="input" placeholder="ex: Dupont"
                            value="<?php echo htmlspecialchars($item->nom ?? ''); ?>">
                 </div>
@@ -121,16 +121,16 @@ $formConfig = [
         </div>
 
         <div class="form-group mb-3">
-            <label class="text-bold"><?php echo $data['txt']['USER_EMAIL'] ?? 'Adresse email'; ?> <span class="fg-red">*</span></label>
+            <label class="text-bold"><?php echo $data['txt']['USER_EMAIL'] ?? 'USER_EMAIL'; ?> <span class="fg-red">*</span></label>
             <input type="email" name="email" data-role="input" required placeholder="contact@example.com"
                    value="<?php echo htmlspecialchars($item->email ?? ''); ?>">
         </div>
 
         <div class="form-group mb-3">
             <label class="text-bold">
-                <?php echo $data['txt']['USER_PASSWORD'] ?? 'Mot de passe'; ?>
+                <?php echo $data['txt']['USER_PASSWORD'] ?? 'USER_PASSWORD'; ?>
                 <?php if ($mode === 'edit'): ?>
-                    <small class="fg-gray font-normal">(<?php echo $data['txt']['USER_LEAVE_BLANK_NO_CHANGE'] ?? 'laisser vide pour ne pas modifier'; ?>)</small>
+                    <small class="fg-gray font-normal">(<?php echo $data['txt']['USER_LEAVE_BLANK_NO_CHANGE'] ?? 'USER_LEAVE_BLANK_NO_CHANGE'; ?>)</small>
                 <?php else: ?>
                     <span class="fg-red">*</span>
                 <?php endif; ?>
@@ -140,7 +140,7 @@ $formConfig = [
 
         <?php if ($isAdmin): ?>
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['USER_ROLE'] ?? 'Rôle(s)'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['USER_ROLE'] ?? 'USER_ROLE'; ?></label>
                 <select name="roles[]" multiple data-role="select">
                     <?php foreach ($data['available_roles'] as $role_id => $role_info): ?>
                         <?php $selected = (isset($item->roles) && is_array($item->roles) && in_array($role_id, $item->roles)) ? 'selected' : ''; ?>
@@ -152,7 +152,7 @@ $formConfig = [
             </div>
 
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['STATUS'] ?? 'Statut'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['STATUS'] ?? 'STATUS'; ?></label>
                 <select name="status_id" data-role="select">
                     <?php foreach ($data['available_statuses'] as $status_id => $text_code): ?>
                         <?php 
