@@ -62,3 +62,11 @@ Tout module sous `module/[nom]/` comprend :
 - **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
 - **Bouton ou lien d'action** : utiliser `data-post-url="URL"` (et `data-confirm="Message"` si besoin) à la place de `href` ou `location.href`. Le script de `footer.php` envoie alors un POST avec le jeton.
 - **Appels AJAX en POST** : envoyer le jeton dans l'en-tête `X-CSRF-Token`, lu depuis `<meta name="csrf-token">`.
+## 8. Sécurité : droits d'écriture réservés à l'admin
+- **Un seul test de rôle : `Core\Auth`** (`isLoggedIn()`, `isAdmin()`, `requireAdmin()`). Ne jamais recoder le test sur `$_SESSION['roles']` dans un contrôleur ou une vue.
+- **Le routeur (`Core\App`) exige le rôle admin pour toute écriture** : toute requête POST, et toute requête dont la méthode ou un paramètre d'URL vaut `add`, `edit` ou `score` (`App::WRITE_ACTIONS`). Non connecté : renvoi vers la connexion ; connecté sans le rôle admin : HTTP 403.
+- **Seules exceptions** : `App::PUBLIC_WRITE_ROUTES` (connexion, déconnexion, inscription). Ajouter une route publique d'écriture uniquement dans cette liste.
+- **Formulaire de création** (fiche sans identifiant) : `EntityController::resolveMode()` exige aussi le rôle admin.
+- **Inscription des visiteurs** : constante `ALLOW_REGISTRATION` (`config.php`, `false` par défaut). Fermée : la route `user/register` renvoie vers la connexion et les liens « S'inscrire » sont masqués.
+- Les boutons d'administration masqués pour les non-admins ne sont qu'un confort d'affichage : la sécurité repose sur le routeur.
+- **Erreurs affichées à l'utilisateur** (accès refusé, jeton CSRF invalide, page introuvable) : `\Core\ErrorPage::show(code HTTP, message)`, page aux couleurs du site (vue `system/error`). Jamais de `die('message')` en texte brut.

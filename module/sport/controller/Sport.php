@@ -18,7 +18,7 @@ class Sport extends EntityController {
 
         // Seuls les admins peuvent créer un nouveau sport
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $sportData = $this->resolveEntity(
@@ -45,7 +45,7 @@ class Sport extends EntityController {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $postData = [
@@ -95,7 +95,7 @@ class Sport extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {
@@ -120,10 +120,10 @@ class Sport extends EntityController {
 
     public function forcedelete($id = null) {
         $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'), $this->loadLanguage('sport'));
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
 
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         if (!empty($id)) {

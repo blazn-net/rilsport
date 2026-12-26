@@ -244,7 +244,9 @@ INSERT INTO t_system_text_key (text_code) VALUES
 ('SYS_BTN_ADD'), ('SYS_BTN_ACTIVATE'), ('SYS_MSG_ACTIVATED'), ('SYS_SEARCH_PLACEHOLDER'),
 ('SYS_COL_CODE'), ('SYS_COL_NAME'), ('SYS_COL_STATUS'), ('SYS_COL_ACTIONS'),
 ('SYS_CONFIRM_ACTIVATE'), ('SYS_CONFIRM_DISABLE'), ('SYS_CONFIRM_DELETE'),
-('SYS_ERR_CSRF')
+('SYS_ERR_CSRF'),
+('SYS_ERR_ADMIN_ONLY'), ('SYS_ERR_LOGIN_REQUIRED'), ('SYS_ERR_REGISTRATION_CLOSED'),
+('SYS_ERR_TITLE'), ('SYS_ERR_TITLE_403'), ('SYS_ERR_TITLE_404')
 ON CONFLICT (text_code) DO NOTHING;
 
 INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
@@ -353,7 +355,25 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_CONFIRM_DELETE',          'es', '¿Realmente desea eliminar permanentemente este elemento?'),
 ('SYS_ERR_CSRF',                'fr', 'Requête refusée : jeton de sécurité invalide ou expiré. Rechargez la page et réessayez.'),
 ('SYS_ERR_CSRF',                'en', 'Request rejected: invalid or expired security token. Reload the page and try again.'),
-('SYS_ERR_CSRF',                'es', 'Solicitud rechazada: token de seguridad no válido o caducado. Recargue la página e inténtelo de nuevo.')
+('SYS_ERR_CSRF',                'es', 'Solicitud rechazada: token de seguridad no válido o caducado. Recargue la página e inténtelo de nuevo.'),
+('SYS_ERR_ADMIN_ONLY',           'fr', 'Accès réservé à l''administrateur.'),
+('SYS_ERR_ADMIN_ONLY',           'en', 'Access restricted to the administrator.'),
+('SYS_ERR_ADMIN_ONLY',           'es', 'Acceso reservado al administrador.'),
+('SYS_ERR_LOGIN_REQUIRED',       'fr', 'Veuillez vous connecter.'),
+('SYS_ERR_LOGIN_REQUIRED',       'en', 'Please log in.'),
+('SYS_ERR_LOGIN_REQUIRED',       'es', 'Por favor, inicie sesión.'),
+('SYS_ERR_REGISTRATION_CLOSED',  'fr', 'Les inscriptions sont fermées.'),
+('SYS_ERR_REGISTRATION_CLOSED',  'en', 'Registration is closed.'),
+('SYS_ERR_REGISTRATION_CLOSED',  'es', 'Las inscripciones están cerradas.'),
+('SYS_ERR_TITLE',                'fr', 'Erreur'),
+('SYS_ERR_TITLE',                'en', 'Error'),
+('SYS_ERR_TITLE',                'es', 'Error'),
+('SYS_ERR_TITLE_403',            'fr', 'Accès refusé'),
+('SYS_ERR_TITLE_403',            'en', 'Access denied'),
+('SYS_ERR_TITLE_403',            'es', 'Acceso denegado'),
+('SYS_ERR_TITLE_404',            'fr', 'Page introuvable'),
+('SYS_ERR_TITLE_404',            'en', 'Page not found'),
+('SYS_ERR_TITLE_404',            'es', 'Página no encontrada')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;

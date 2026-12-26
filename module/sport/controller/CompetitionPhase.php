@@ -18,9 +18,9 @@ class CompetitionPhase extends Controller {
             $this->loadLanguage('user'),
             $this->loadLanguage('sport')
         );
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
 
-        if (!$id && !$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
+        if (!$id && !$isAdmin) { \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $phaseData   = null;
         $groups      = [];
@@ -37,7 +37,7 @@ class CompetitionPhase extends Controller {
         $mode = $id ? (($action === 'edit' && $isAdmin) ? 'edit' : 'view') : 'add';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!$isAdmin) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
+            if (!$isAdmin) { \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
             $name      = trim($_POST['name'] ?? '');
             $editionId = !empty($_POST['edition_id']) ? (int)$_POST['edition_id'] : 0;
@@ -111,8 +111,8 @@ class CompetitionPhase extends Controller {
 
     public function delete($id = null) {
         $txt     = array_merge($this->loadLanguage('system'), $this->loadLanguage('sport'));
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
-        if (!$isAdmin || !$id) { die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
+        $isAdmin = \Core\Auth::isAdmin();
+        if (!$isAdmin || !$id) { \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $phase     = $this->phaseModel->getPhaseById((int)$id);
         $returnUrl = $phase ? 'sport/competition-edition/' . $phase['edition_id'] : 'sport/competition-editions';

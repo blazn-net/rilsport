@@ -16,7 +16,7 @@ abstract class EntityController extends Controller {
      * Vérifie si l'utilisateur actuellement connecté possède le rôle admin
      */
     protected function isAdmin(): bool {
-        return isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        return Auth::isAdmin();
     }
 
     /**
@@ -100,6 +100,10 @@ abstract class EntityController extends Controller {
      * Détermine le mode d'affichage de la fiche (view, edit, add)
      */
     protected function resolveMode($id, ?string $action = null, bool $isPost = false, ?bool $canEdit = null): string {
+        // Formulaire de création : réservé à l'admin (même sans POST)
+        if (!$id) {
+            Auth::requireAdmin();
+        }
         $allowed = ($canEdit !== null) ? $canEdit : $this->isAdmin();
         return $id ? ((($action === 'edit' || $isPost) && $allowed) ? 'edit' : 'view') : 'add';
     }

@@ -19,7 +19,7 @@ class Club extends EntityController {
 
         // Seuls les admins peuvent créer un nouveau club
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $clubData = $this->resolveEntity(
@@ -39,7 +39,7 @@ class Club extends EntityController {
         // Traitement du formulaire POST (création / modification)
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $code         = strtolower(trim($_POST['code'] ?? ''));
@@ -196,7 +196,7 @@ class Club extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin || !$id) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $force = isset($_GET['force']) && $_GET['force'] == 1;

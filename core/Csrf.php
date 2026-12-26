@@ -53,11 +53,10 @@ class Csrf {
     }
 
     /**
-     * Arrête la requête avec une erreur 403.
+     * Arrête la requête avec une page d'erreur 403.
      */
     public static function reject(): void {
-        http_response_code(403);
         $txt = Language::load('system');
-        die(htmlspecialchars($txt['SYS_ERR_CSRF'] ?? 'SYS_ERR_CSRF'));
+        ErrorPage::show(403, $txt['SYS_ERR_CSRF'] ?? 'SYS_ERR_CSRF');
     }
 }

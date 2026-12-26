@@ -16,7 +16,7 @@ abstract class ListController extends Controller {
      * Vérifie si l'utilisateur actuellement connecté possède le rôle admin
      */
     protected function isAdmin(): bool {
-        return isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        return Auth::isAdmin();
     }
 
     /**

@@ -32,7 +32,7 @@ class Standings extends Controller {
             }
         }
 
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
 
         $data = [
             'txt'           => $txt,
@@ -60,9 +60,9 @@ class Standings extends Controller {
             $this->loadLanguage('sport')
         );
 
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $groupId = !empty($_GET['group']) ? (int)$_GET['group'] : (!empty($_POST['group_id']) ? (int)$_POST['group_id'] : 0);

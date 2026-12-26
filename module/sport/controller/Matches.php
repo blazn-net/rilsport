@@ -29,7 +29,7 @@ class Matches extends Controller {
         $rounds       = $this->matchModel->getRoundsList();
         $statuses     = $this->matchModel->getAllStatuses();
 
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
 
         $data = [
             'txt'                 => $txt,

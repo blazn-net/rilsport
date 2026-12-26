@@ -17,7 +17,7 @@ class Standing extends Controller {
             $this->loadLanguage('sport')
         );
 
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
 
         if (!$id) {
             return $this->redirect('sport/standings');
@@ -43,7 +43,7 @@ class Standing extends Controller {
 
         if ($isPost) {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $currentUserId = $_SESSION['user_id'] ?? null;
@@ -84,9 +84,9 @@ class Standing extends Controller {
             $this->loadLanguage('sport')
         );
 
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
         if (!$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $id = (int)$id;

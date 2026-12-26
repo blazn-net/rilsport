@@ -26,8 +26,9 @@ class Auth extends Controller {
             'title'    => ($txt['SYS_LOGIN'] ?? 'SYS_LOGIN') . ' - ' . SITENAME,
             'login'    => '',
             'password' => '',
-            'error'    => ''
+            'error'    => $_SESSION['flash_error'] ?? ''
         ];
+        unset($_SESSION['flash_error']);
 
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $data['login']    = trim($_POST['login']);
@@ -62,6 +63,12 @@ class Auth extends Controller {
         }
 
         $txt = $this->loadLanguage('user');
+
+        // Inscriptions fermées (ALLOW_REGISTRATION = false) : retour à la connexion
+        if (!ALLOW_REGISTRATION) {
+            $_SESSION['flash_error'] = $txt['SYS_ERR_REGISTRATION_CLOSED'] ?? 'SYS_ERR_REGISTRATION_CLOSED';
+            $this->redirect('user/login');
+        }
 
         $data = [
             'txt'              => $txt,

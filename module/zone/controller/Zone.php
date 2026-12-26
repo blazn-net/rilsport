@@ -18,7 +18,7 @@ class Zone extends Controller {
     private $geoNames;
 
     public function __construct() {
-        if (!isset($_SESSION['user_id']) || !isset($_SESSION['roles']) || !in_array('admin', $_SESSION['roles'])) {
+        if (!\Core\Auth::isAdmin()) {
             $txt = array_merge($this->loadLanguage('system'), $this->loadLanguage('user'));
             if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
                 header('Content-Type: application/json');

@@ -16,7 +16,7 @@ class Team extends EntityController {
 
         // Seuls les admins peuvent créer une nouvelle équipe
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $teamData = $this->resolveEntity(
@@ -34,7 +34,7 @@ class Team extends EntityController {
         // Traitement du formulaire POST
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $sectionId = !empty($_POST['section_id']) ? (int)$_POST['section_id'] : null;
@@ -119,7 +119,7 @@ class Team extends EntityController {
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin || !$id) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $force  = isset($_GET['force']) && $_GET['force'] == 1;

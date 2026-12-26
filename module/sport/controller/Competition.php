@@ -21,7 +21,7 @@ class Competition extends EntityController
         $isAdmin = $this->isAdmin();
 
         if (!$id && !$isAdmin) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $competitionData = $this->resolveEntity(
@@ -39,7 +39,7 @@ class Competition extends EntityController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isAdmin) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $code = strtolower(trim($_POST['code'] ?? ''));
@@ -159,7 +159,7 @@ class Competition extends EntityController
         $isAdmin = $this->isAdmin();
 
         if (!$isAdmin || !$id) {
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
 
         $force = isset($_GET['force']) && $_GET['force'] == 1;

@@ -22,7 +22,7 @@ class CompetitionEntry extends Controller {
             $this->loadLanguage('user'),
             $this->loadLanguage('sport')
         );
-        $isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+        $isAdmin = \Core\Auth::isAdmin();
 
         if (!$isAdmin) {
             $_SESSION['flash_error'] = $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED';

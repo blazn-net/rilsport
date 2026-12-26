@@ -11,7 +11,7 @@ class User extends EntityController
     {
         if (!isset($_SESSION['user_id'])) {
             $txt = $this->loadLanguages();
-            die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
         }
         $this->userModel = $this->model('user/User');
     }
@@ -33,7 +33,7 @@ class User extends EntityController
 
         if (!$isAdmin) {
             if ($id === null || ((int)($userData['id'] ?? 0) !== (int)$_SESSION['user_id'])) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
         }
 
@@ -69,7 +69,7 @@ class User extends EntityController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$canEdit) {
-                die($txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+                \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
             }
 
             $postData = [

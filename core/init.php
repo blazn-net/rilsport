@@ -4,6 +4,11 @@
 // Charger la configuration
 require_once __DIR__ . '/../config/config.php';
 
+// Inscription des visiteurs (user/register) : fermée si non définie dans config.php
+if (!defined('ALLOW_REGISTRATION')) {
+    define('ALLOW_REGISTRATION', false);
+}
+
 // Autoloader PSR-4
 spl_autoload_register(function ($class) {
     $base_dir = __DIR__ . '/../';

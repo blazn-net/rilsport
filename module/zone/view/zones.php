@@ -148,7 +148,7 @@
 </style>
 
 <?php
-$isAdmin = isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles']);
+$isAdmin = \Core\Auth::isAdmin();
 ?>
 <main class="list-page" style="padding-top: 68px;">
 

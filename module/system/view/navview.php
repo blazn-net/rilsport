@@ -164,7 +164,7 @@
                 </a>
             </li>
 
-            <?php if (isset($_SESSION['roles']) && is_array($_SESSION['roles']) && in_array('admin', $_SESSION['roles'])): ?>
+            <?php if (\Core\Auth::isAdmin()): ?>
                 <?php
                 $userTxt = \Core\Language::load('user');
                 $langTxt = \Core\Language::load('lang');
@@ -235,12 +235,14 @@
                     <span class="caption"><?php echo htmlspecialchars($data['txt']['SYS_LOGIN'] ?? 'SYS_LOGIN'); ?></span>
                 </a>
             </li>
+            <?php if (ALLOW_REGISTRATION): ?>
             <li class="<?php echo $isRegisterActive ? 'active' : ''; ?>">
                 <a href="<?php echo URLROOT; ?>/user/register">
                     <span class="icon"><span class="mif-add-person"></span></span>
                     <span class="caption"><?php echo htmlspecialchars($data['txt']['SYS_REGISTER'] ?? 'SYS_REGISTER'); ?></span>
                 </a>
             </li>
+            <?php endif; ?>
         <?php endif; ?>
     </ul>
 </div>

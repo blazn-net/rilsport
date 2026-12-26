@@ -23,9 +23,11 @@
                 <button type="submit" class="button primary w-100" title="<?php echo htmlspecialchars($data['txt']['SYS_LOGIN'] ?? 'SYS_LOGIN'); ?>"><?php echo $data['txt']['SYS_LOGIN'] ?? 'SYS_LOGIN'; ?></button>
             </div>
             
+            <?php if (ALLOW_REGISTRATION): ?>
             <div class="text-center mt-3">
                 <small><?php echo $data['txt']['USER_NO_ACCOUNT'] ?? 'USER_NO_ACCOUNT'; ?> <a href="<?php echo URLROOT; ?>/user/register"><?php echo $data['txt']['SYS_REGISTER'] ?? 'SYS_REGISTER'; ?></a></small>
             </div>
+            <?php endif; ?>
             <div class="text-center mt-2">
                 <small><a href="<?php echo URLROOT; ?>"><?php echo $data['txt']['MAIN'] ?? 'MAIN'; ?></a></small>
             </div>

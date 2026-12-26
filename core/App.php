@@ -12,6 +12,17 @@ class App
     protected $currentMethod = 'index';
     protected $params = [];
 
+    /**
+     * Actions d'écriture accessibles sans le rôle admin ("module/contrôleur/méthode", en minuscules).
+     * Toute autre écriture exige le rôle admin (voir Core\Auth).
+     */
+    public const PUBLIC_WRITE_ROUTES = ['user/auth/login', 'user/auth/logout', 'user/auth/register'];
+
+    /**
+     * Méthodes ou paramètres d'URL qui ouvrent un formulaire de saisie (GET compris).
+     */
+    public const WRITE_ACTIONS = ['add', 'edit', 'score'];
+
     public function __construct()
     {
         // Protection CSRF : toute requête POST doit porter un jeton valide
@@ -71,13 +82,14 @@ class App
             }
         }
 
+        $controllerName = $this->currentController;
         $className = '\\Module\\' . ucfirst($this->currentModule) . '\\Controller\\' . $this->currentController;
 
         if (class_exists($className)) {
             $this->currentController = new $className;
         } else {
             $txt = \Core\Language::load('system');
-            die(sprintf($txt['SYS_ERR_CONTROLLER_NOT_FOUND'] ?? 'SYS_ERR_CONTROLLER_NOT_FOUND', $className));
+            ErrorPage::show(404, sprintf($txt['SYS_ERR_CONTROLLER_NOT_FOUND'] ?? 'SYS_ERR_CONTROLLER_NOT_FOUND', $className));
         }
 
         // Re-index
@@ -99,7 +111,32 @@ class App
         // Setup params
         $this->params = $url ? array_values($url) : [];
 
+        // Droits : toute écriture (POST, formulaire add / edit / score) est réservée à l'admin
+        $route = strtolower($this->currentModule . '/' . $controllerName . '/' . $this->currentMethod);
+        if (!in_array($route, self::PUBLIC_WRITE_ROUTES, true) && $this->isWriteRequest()) {
+            Auth::requireAdmin();
+        }
+
         call_user_func_array([$this->currentController, $this->currentMethod], $this->params);
+    }
+
+    /**
+     * Indique si la requête modifie des données ou ouvre un formulaire de saisie :
+     * requête POST, ou méthode / paramètre d'URL listé dans WRITE_ACTIONS
+     * (ex. /zone/add, /sport/match/score/12, /sport/club/edit/RIL, /sport/club/RIL/edit).
+     */
+    protected function isWriteRequest(): bool
+    {
+        if (Csrf::isPost()) {
+            return true;
+        }
+        $parts = array_merge([$this->currentMethod], $this->params);
+        foreach ($parts as $part) {
+            if (is_string($part) && in_array(strtolower($part), self::WRITE_ACTIONS, true)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function getUrl()
