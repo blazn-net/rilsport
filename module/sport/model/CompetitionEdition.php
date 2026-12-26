@@ -27,7 +27,7 @@ class CompetitionEdition {
                    (SELECT COUNT(*) FROM t_sport_competition_entry en WHERE en.edition_id = e.id) AS entries_count,
                    (SELECT COUNT(*) FROM t_sport_competition_edition sub WHERE sub.parent_edition_id = e.id) AS sub_editions_count
             FROM t_sport_competition_edition e
-            LEFT JOIN t_sport_competition_status cs ON e.status_id      = cs.id
+            LEFT JOIN t_system_status            cs ON e.status_id      = cs.id
             LEFT JOIN t_sport_season             se ON e.season_id      = se.id
             LEFT JOIN t_sport_competition         c ON e.competition_id  = c.id
             LEFT JOIN t_sport_sport              sp ON c.sport_id        = sp.id
@@ -63,7 +63,7 @@ class CompetitionEdition {
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_edition e
-            LEFT JOIN t_sport_competition_status  cs ON e.status_id        = cs.id
+            LEFT JOIN t_system_status             cs ON e.status_id        = cs.id
             LEFT JOIN t_sport_season              se ON e.season_id         = se.id
             LEFT JOIN t_sport_competition          c ON e.competition_id    = c.id
             LEFT JOIN t_sport_sport               sp ON c.sport_id          = sp.id
@@ -93,7 +93,7 @@ class CompetitionEdition {
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_edition e
-            LEFT JOIN t_sport_competition_status  cs ON e.status_id        = cs.id
+            LEFT JOIN t_system_status             cs ON e.status_id        = cs.id
             LEFT JOIN t_sport_season              se ON e.season_id         = se.id
             LEFT JOIN t_sport_competition          c ON e.competition_id    = c.id
             LEFT JOIN t_sport_sport               sp ON c.sport_id          = sp.id
@@ -116,7 +116,7 @@ class CompetitionEdition {
                    (SELECT COUNT(*) FROM t_sport_competition_group g WHERE g.phase_id = ph.id) AS groups_count,
                    (SELECT COUNT(*) FROM t_sport_competition_round r WHERE r.phase_id = ph.id) AS rounds_count
             FROM t_sport_competition_phase ph
-            LEFT JOIN t_sport_competition_status cs ON ph.status_id = cs.id
+            LEFT JOIN t_system_status            cs ON ph.status_id = cs.id
             WHERE ph.edition_id = :edition_id
             ORDER BY ph.phase_order ASC
         ");
@@ -154,19 +154,11 @@ class CompetitionEdition {
             SELECT e.*,
                    cs.text_code AS status_text_code
             FROM t_sport_competition_edition e
-            LEFT JOIN t_sport_competition_status cs ON e.status_id = cs.id
+            LEFT JOIN t_system_status            cs ON e.status_id = cs.id
             WHERE e.parent_edition_id = :parent_id
             ORDER BY e.name ASC
         ");
         $this->db->bind(':parent_id', $parentEditionId);
-        return $this->db->resultSet();
-    }
-
-    /**
-     * Statuts
-     */
-    public function getAllStatuses() {
-        $this->db->query("SELECT * FROM t_sport_competition_status ORDER BY id ASC");
         return $this->db->resultSet();
     }
 
@@ -234,6 +226,7 @@ class CompetitionEdition {
                 modified_at       = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
+        unset($data['code']); // le code n'est pas modifiable : absent de la requête UPDATE
         $this->bindParams($data);
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
@@ -246,10 +239,26 @@ class CompetitionEdition {
     public function softDeleteEdition($id, $userId) {
         $this->db->query("
             UPDATE t_sport_competition_edition
-            SET status_id = 2, modified_by = :user, modified_at = CURRENT_TIMESTAMP
+            SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
         $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::DRAFT);
+        $this->db->bind(':user', $userId);
+        return $this->db->execute();
+    }
+
+    /**
+     * Publie l'élément (statut valide)
+     */
+    public function activateEdition($id, $userId) {
+        $this->db->query("
+            UPDATE t_sport_competition_edition
+            SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+        ");
+        $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::VAL);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
@@ -276,6 +285,6 @@ class CompetitionEdition {
         $this->db->bind(':is_container',      !empty($data['is_container'])       ? true                            : false);
         $this->db->bind(':date_start',        !empty($data['date_start'])         ? $data['date_start']             : null);
         $this->db->bind(':date_end',          !empty($data['date_end'])           ? $data['date_end']               : null);
-        $this->db->bind(':status_id',         !empty($data['status_id'])          ? (int)$data['status_id']         : 1);
+        $this->db->bind(':status_id',         \Core\Status::fromInput($data['status_id'] ?? null));
     }
 }

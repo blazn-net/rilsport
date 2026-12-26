@@ -9,7 +9,6 @@ $editions = $data['editions'] ?? [];
 $allSports = $data['allSports'] ?? [];
 $allTypes = $data['allTypes'] ?? [];
 $countries = $data['countries'] ?? [];
-$statuses = $data['statuses'] ?? [];
 
 $logoUrl = (!empty($comp->logo)) ? URLROOT . '/' . ltrim($comp->logo, '/') : null;
 
@@ -147,7 +146,7 @@ $formConfig = [
 <?php },
 
     // Contenu spécifique du mode Edit / Add (Formulaire interactif)
-    'formContent' => function ($item, $data, $mode) use ($allSports, $allTypes, $countries, $statuses, $logoUrl) { ?>
+    'formContent' => function ($item, $data, $mode) use ($allSports, $allTypes, $countries, $logoUrl) { ?>
     <div class="row">
         <div class="cell-md-8">
             <div class="form-group mb-3">
@@ -241,18 +240,13 @@ $formConfig = [
                 <small class="text-muted d-block mt-1">PNG, JPG, WEBP, SVG — Max 2 Mo</small>
             </div>
 
-            <?php if ($mode === 'edit'): ?>
+            <!-- Statut (création et modification) -->
                 <div class="p-3 mb-3 border bd-default border-radius-4 bg-white">
                     <label class="text-bold mb-2 d-block"><?php echo $data['txt']['COMPETITION_STATUS'] ?? 'COMPETITION_STATUS'; ?></label>
                     <select name="status_id" data-role="select">
-                        <?php foreach ($statuses as $st): ?>
-                            <option value="<?php echo (int) $st['id']; ?>" <?php echo (isset($item->status_id) && (int) $item->status_id === (int) $st['id']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($data['txt'][$st['text_code']] ?? $st['text_code']); ?>
-                            </option>
-                        <?php endforeach; ?>
+                        <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
                     </select>
                 </div>
-            <?php endif; ?>
         </div>
     </div>
 <?php }

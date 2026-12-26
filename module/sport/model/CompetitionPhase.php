@@ -20,7 +20,7 @@ class CompetitionPhase {
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_phase ph
-            LEFT JOIN t_sport_competition_status  cs ON ph.status_id   = cs.id
+            LEFT JOIN t_system_status             cs ON ph.status_id   = cs.id
             LEFT JOIN t_sport_competition_edition  e ON ph.edition_id  = e.id
             LEFT JOIN t_sport_competition          c ON e.competition_id = c.id
             LEFT JOIN t_user_user                u_c ON ph.created_by   = u_c.id
@@ -38,7 +38,7 @@ class CompetitionPhase {
                    (SELECT COUNT(*) FROM t_sport_competition_group g WHERE g.phase_id = ph.id) AS groups_count,
                    (SELECT COUNT(*) FROM t_sport_competition_round r WHERE r.phase_id = ph.id) AS rounds_count
             FROM t_sport_competition_phase ph
-            LEFT JOIN t_sport_competition_status cs ON ph.status_id = cs.id
+            LEFT JOIN t_system_status            cs ON ph.status_id = cs.id
             WHERE ph.edition_id = :edition_id
             ORDER BY ph.phase_order ASC
         ");
@@ -74,11 +74,6 @@ class CompetitionPhase {
             ORDER BY r.round_order ASC
         ");
         $this->db->bind(':phase_id', $phaseId);
-        return $this->db->resultSet();
-    }
-
-    public function getAllStatuses() {
-        $this->db->query("SELECT * FROM t_sport_competition_status ORDER BY id ASC");
         return $this->db->resultSet();
     }
 
@@ -118,6 +113,7 @@ class CompetitionPhase {
                 modified_at  = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
+        unset($data['code']); // le code n'est pas modifiable : absent de la requête UPDATE
         $this->bindParams($data);
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
@@ -125,8 +121,9 @@ class CompetitionPhase {
     }
 
     public function softDeletePhase($id, $userId) {
-        $this->db->query("UPDATE t_sport_competition_phase SET status_id = 2, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE id = :id");
+        $this->db->query("UPDATE t_sport_competition_phase SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE id = :id");
         $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::DRAFT);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
@@ -145,6 +142,6 @@ class CompetitionPhase {
         $this->db->bind(':phase_order', !empty($data['phase_order']) ? (int)$data['phase_order'] : 1);
         $this->db->bind(':date_start',  !empty($data['date_start']) ? $data['date_start'] : null);
         $this->db->bind(':date_end',    !empty($data['date_end'])   ? $data['date_end']   : null);
-        $this->db->bind(':status_id',   !empty($data['status_id'])  ? (int)$data['status_id'] : 1);
+        $this->db->bind(':status_id',   \Core\Status::fromInput($data['status_id'] ?? null, \Core\Status::VAL));
     }
 }

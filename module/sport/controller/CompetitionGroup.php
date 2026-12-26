@@ -52,7 +52,7 @@ class CompetitionGroup extends Controller {
                 'parent_group_id' => !empty($_POST['parent_group_id']) ? (int)$_POST['parent_group_id'] : null,
                 'name'            => $name,
                 'group_order'     => !empty($_POST['group_order']) ? (int)$_POST['group_order'] : $this->groupModel->getNextOrder($phaseId),
-                'status_id'       => !empty($_POST['status_id'])   ? (int)$_POST['status_id']   : 1,
+                'status_id'       => \Core\Status::fromInput($_POST['status_id'] ?? null, \Core\Status::VAL),
                 'created_by'      => $_SESSION['user_id'] ?? null,
                 'modified_by'     => $_SESSION['user_id'] ?? null,
             ];
@@ -72,7 +72,6 @@ class CompetitionGroup extends Controller {
             }
         }
 
-        $statuses         = $this->groupModel->getAllStatuses();
         $phaseId          = $groupData['phase_id'] ?? $prePhaseId ?? 0;
         $phaseData        = $phaseId ? $this->phaseModel->getPhaseById($phaseId) : null;
         $nextOrder        = $phaseId ? $this->groupModel->getNextOrder($phaseId) : 1;
@@ -84,7 +83,6 @@ class CompetitionGroup extends Controller {
             'group'            => $groupData ? (object)$groupData : null,
             'entries'          => $entries,
             'phaseData'        => $phaseData,
-            'statuses'         => $statuses,
             'nextOrder'        => $nextOrder,
             'parentCandidates' => $parentCandidates,
             'mode'             => $mode,
@@ -118,7 +116,7 @@ class CompetitionGroup extends Controller {
             $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_DELETED'] ?? 'COMPETITION_GROUP_MSG_DELETED';
         } else {
             $this->groupModel->softDeleteGroup((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_GROUP_MSG_DEACTIVATED'] ?? 'COMPETITION_GROUP_MSG_DEACTIVATED';
+            $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $group['name'] ?? '', $txt);
         }
         $this->redirect($returnUrl);
     }

@@ -113,7 +113,8 @@ class Season extends EntityController {
 
                 if ($targetId) {
                     $this->seasonModel->softDeleteSeason($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SEASON_DEACTIVATED'] ?? 'SPORT_MSG_SEASON_DEACTIVATED';
+                    $row = $this->seasonModel->getSeasonById($targetId);
+                    $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $row['name'] ?? '', $txt);
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
@@ -141,7 +142,8 @@ class Season extends EntityController {
 
                 if ($targetId) {
                     $this->seasonModel->activateSeason($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'SYS_MSG_ACTIVATED';
+                    $row = $this->seasonModel->getSeasonById($targetId);
+                    $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $row['name'] ?? '', $txt);
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();

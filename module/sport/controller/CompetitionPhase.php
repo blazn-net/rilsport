@@ -57,7 +57,7 @@ class CompetitionPhase extends Controller {
                 'phase_order' => !empty($_POST['phase_order']) ? (int)$_POST['phase_order'] : ($phaseData ? $phaseData['phase_order'] : $this->phaseModel->getNextOrder($editionId)),
                 'date_start'  => !empty($_POST['date_start']) ? $_POST['date_start'] : null,
                 'date_end'    => !empty($_POST['date_end'])   ? $_POST['date_end']   : null,
-                'status_id'   => !empty($_POST['status_id'])  ? (int)$_POST['status_id'] : 1,
+                'status_id'   => \Core\Status::fromInput($_POST['status_id'] ?? null, \Core\Status::VAL),
                 'created_by'  => $_SESSION['user_id'] ?? null,
                 'modified_by' => $_SESSION['user_id'] ?? null,
             ];
@@ -77,7 +77,6 @@ class CompetitionPhase extends Controller {
             }
         }
 
-        $statuses    = $this->phaseModel->getAllStatuses();
         $editionId   = $phaseData['edition_id'] ?? $preEditionId ?? 0;
         $editionData = $editionId ? $this->editionModel->getEditionById($editionId) : null;
         $nextOrder   = $editionId ? $this->phaseModel->getNextOrder($editionId) : 1;
@@ -91,7 +90,6 @@ class CompetitionPhase extends Controller {
             'groups'      => $groups,
             'rounds'      => $rounds,
             'editionData' => $editionData,
-            'statuses'    => $statuses,
             'phaseTypes'  => $phaseTypes,
             'nextOrder'   => $nextOrder,
             'mode'        => $mode,
@@ -125,7 +123,7 @@ class CompetitionPhase extends Controller {
             $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_DELETED'] ?? 'COMPETITION_PHASE_MSG_DELETED';
         } else {
             $this->phaseModel->softDeletePhase((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_PHASE_MSG_DEACTIVATED'] ?? 'COMPETITION_PHASE_MSG_DEACTIVATED';
+            $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $phase['name'] ?? '', $txt);
         }
         $this->redirect($returnUrl);
     }

@@ -30,7 +30,7 @@ class Club {
                        WHERE sec.club_id = c.id
                    ) AS sections_count
             FROM t_sport_club c
-            LEFT JOIN t_sport_club_status cs ON c.status_id = cs.id
+            LEFT JOIN t_system_status     cs ON c.status_id = cs.id
             LEFT JOIN t_zone_zone z ON z.country_code = c.country_code AND z.type_code = 'country'
             WHERE 1=1
         ";
@@ -73,7 +73,7 @@ class Club {
                    u_c.username AS created_by_name,
                    u_m.username AS modified_by_name
             FROM t_sport_club c
-            LEFT JOIN t_sport_club_status cs ON c.status_id = cs.id
+            LEFT JOIN t_system_status     cs ON c.status_id = cs.id
             LEFT JOIN t_zone_zone z ON z.country_code = c.country_code AND z.type_code = 'country'
             LEFT JOIN t_user_user u_c ON c.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON c.modified_by = u_m.id
@@ -94,7 +94,7 @@ class Club {
                    u_c.username AS created_by_name,
                    u_m.username AS modified_by_name
             FROM t_sport_club c
-            LEFT JOIN t_sport_club_status cs ON c.status_id = cs.id
+            LEFT JOIN t_system_status     cs ON c.status_id = cs.id
             LEFT JOIN t_zone_zone z ON z.country_code = c.country_code AND z.type_code = 'country'
             LEFT JOIN t_user_user u_c ON c.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON c.modified_by = u_m.id
@@ -116,19 +116,11 @@ class Club {
                    cs.text_code AS status_text_code
             FROM t_sport_section sec
             JOIN t_sport_sport s ON sec.sport_id = s.id
-            LEFT JOIN t_sport_club_status cs ON sec.status_id = cs.id
+            LEFT JOIN t_system_status     cs ON sec.status_id = cs.id
             WHERE sec.club_id = :club_id
             ORDER BY s.name ASC
         ");
         $this->db->bind(':club_id', $clubId);
-        return $this->db->resultSet();
-    }
-
-    /**
-     * Récupère la liste des statuts possibles pour un club
-     */
-    public function getAllStatuses() {
-        $this->db->query("SELECT * FROM t_sport_club_status ORDER BY id ASC");
         return $this->db->resultSet();
     }
 
@@ -217,6 +209,7 @@ class Club {
         $sql .= " WHERE id = :id";
 
         $this->db->query($sql);
+        unset($data['code']); // le code n'est pas modifiable : absent de la requête UPDATE
         $this->bindClubParams($data);
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
@@ -253,7 +246,7 @@ class Club {
                         INSERT INTO t_sport_section (
                             club_id, sport_id, code, name, creation_year, status_id, created_by, created_at
                         ) VALUES (
-                            :club_id, :sport_id, :code, :name, :creation_year, 1, :created_by, CURRENT_TIMESTAMP
+                            :club_id, :sport_id, :code, :name, :creation_year, :status_id, :created_by, CURRENT_TIMESTAMP
                         ) ON CONFLICT (club_id, sport_id) DO NOTHING
                     ");
                     $this->db->bind(':club_id', $clubId);
@@ -261,6 +254,7 @@ class Club {
                     $this->db->bind(':code', $secCode);
                     $this->db->bind(':name', $secName);
                     $this->db->bind(':creation_year', $club['foundation_year']);
+                    $this->db->bind(':status_id', \Core\Status::VAL); // visibilité portée par le club
                     $this->db->bind(':created_by', $userId);
                     $this->db->execute();
                 }
@@ -285,12 +279,30 @@ class Club {
     public function softDeleteClub($id, $userId) {
         $this->db->query("
             UPDATE t_sport_club
-            SET status_id = 3,
+            SET status_id = :status,
                 modified_by = :user,
                 modified_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
         $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::DRAFT);
+        $this->db->bind(':user', $userId);
+        return $this->db->execute();
+    }
+
+    /**
+     * Publie l'élément (statut valide)
+     */
+    public function activateClub($id, $userId) {
+        $this->db->query("
+            UPDATE t_sport_club
+            SET status_id = :status,
+                modified_by = :user,
+                modified_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+        ");
+        $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::VAL);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
@@ -329,6 +341,6 @@ class Club {
         $this->db->bind(':email', !empty($data['email']) ? trim($data['email']) : null);
         $this->db->bind(':phone', !empty($data['phone']) ? trim($data['phone']) : null);
         $this->db->bind(':description', !empty($data['description']) ? trim($data['description']) : null);
-        $this->db->bind(':status_id', !empty($data['status_id']) ? (int)$data['status_id'] : 1);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
     }
 }

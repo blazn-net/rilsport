@@ -21,13 +21,10 @@
 | `t_sport_season`      | Saisons sportives (id, code, name, date_start, date_end, status_id, audit) |
 | `t_sport_person_role` | Rôles / Fonctions des personnes (code, name)       |
 | `t_sport_person`      | Personnes / Acteurs du sport (id, code, first_name, last_name, gender, birth_date, nationality, role_code, sport_id, status_id, audit) |
-| `t_sport_club_status` | Statuts possibles d'un club et section (actif, en attente, inactif, dissous) |
 | `t_sport_club`        | Clubs sportifs (id, code, name, short_name, acronym, foundation_year, logo, colors, country_code, city_name, city_id, postal_code, address, website, email, phone, description, status_id, audit) |
 | `t_sport_section`     | Sections sportives rattachées aux clubs (id, club_id, sport_id, code, name, logo, creation_year, status_id, audit) |
-| `t_sport_team_status` | Statuts possibles d'une équipe (active, inactive, dissoute) |
 | `t_sport_team`        | Équipes sportives (id, section_id, code, name, short_name, gender, category, level, status_id, audit) |
 | `t_sport_competition_type`    | Types de compétitions (league, cup, tournament, ranking, other) |
-| `t_sport_competition_status`  | Statuts des compétitions et éditions (active, inactive, archived) |
 | `t_sport_competition`         | Compétition intemporelle (id, code, name, short_name, acronym, sport_id, type_code, logo, country_code, description, status_id, audit) |
 | `t_sport_competition_i18n`    | Traductions des noms de compétitions (competition_id, lang_code, name, description) |
 | `t_sport_competition_edition` | Édition / Saison d'une compétition (id, competition_id, parent_edition_id, season_id, code, name, edition_number, is_container, date_start, date_end, status_id, audit) |

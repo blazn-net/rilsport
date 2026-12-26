@@ -109,7 +109,8 @@ class Sport extends EntityController {
 
                 if ($targetId) {
                     $this->sportModel->softDeleteSport($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_SPORT_DEACTIVATED'] ?? 'SPORT_MSG_SPORT_DEACTIVATED';
+                    $row = $this->sportModel->getSportById($targetId);
+                    $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $row['name'] ?? '', $txt);
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
@@ -135,7 +136,8 @@ class Sport extends EntityController {
 
                 if ($targetId) {
                     $this->sportModel->activateSport($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'SYS_MSG_ACTIVATED';
+                    $row = $this->sportModel->getSportById($targetId);
+                    $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $row['name'] ?? '', $txt);
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();

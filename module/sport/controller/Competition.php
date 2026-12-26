@@ -103,7 +103,7 @@ class Competition extends EntityController
                 'logo' => $logoPath,
                 'country_code' => trim($_POST['country_code'] ?? ''),
                 'description' => trim($_POST['description'] ?? ''),
-                'status_id' => isset($_POST['status_id']) ? (int) $_POST['status_id'] : 1,
+                'status_id' => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by' => $_SESSION['user_id'] ?? null,
                 'modified_by' => $_SESSION['user_id'] ?? null,
             ];
@@ -126,7 +126,6 @@ class Competition extends EntityController
 
         $allSports = $this->sportModel->getAllSports();
         $allTypes = $this->competitionModel->getAllTypes();
-        $statuses = $this->competitionModel->getAllStatuses();
         $countries = $this->competitionModel->getAllCountries();
 
         $title = $id
@@ -142,7 +141,6 @@ class Competition extends EntityController
             'editions' => $editions,
             'allSports' => $allSports,
             'allTypes' => $allTypes,
-            'statuses' => $statuses,
             'countries' => $countries,
             'mode' => $mode,
             'isAdmin' => $isAdmin,
@@ -170,8 +168,29 @@ class Competition extends EntityController
             $_SESSION['flash_message'] = $txt['COMPETITION_MSG_DELETED'] ?? 'COMPETITION_MSG_DELETED';
         } else {
             $this->competitionModel->softDeleteCompetition((int) $id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_MSG_DEACTIVATED'] ?? 'COMPETITION_MSG_DEACTIVATED';
+            $row = $this->competitionModel->getCompetitionById((int) $id);
+            $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $row['name'] ?? '', $txt);
         }
+
+        $this->redirect('sport/competitions');
+    }
+
+    /**
+     * Publie l'élément (statut valide). Appelé en POST depuis la liste.
+     */
+    public function activate($id = null)
+    {
+        $txt = $this->loadLanguages(['sport']);
+        $isAdmin = $this->isAdmin();
+
+        if (!$isAdmin || !$id) {
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+        }
+
+        $userId = $_SESSION['user_id'] ?? null;
+        $this->competitionModel->activateCompetition((int) $id, $userId);
+        $row = $this->competitionModel->getCompetitionById((int) $id);
+        $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $row['name'] ?? '', $txt);
 
         $this->redirect('sport/competitions');
     }

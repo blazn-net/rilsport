@@ -216,13 +216,11 @@ INSERT INTO t_lang_text_key (text_code) VALUES
 ('LANG_ERR_MISSING_LANG_FIELDS'),
 ('LANG_MSG_LANG_UPDATED'),
 ('LANG_MSG_LANG_ADDED'),
-('LANG_SUCCESS_DEACTIVATE_LANG'),
 ('LANG_ERR_DEACTIVATE_LANG'),
 ('LANG_SUCCESS_DELETE_LANG'),
 ('LANG_ERR_DELETE_LANG'),
 ('LANG_DELETE_LANG_CONFIRM'),
 ('LANG_FORCE_DELETE_LANG_CONFIRM'),
-('LANG_SUCCESS_ACTIVATE_LANG'),
 ('LANG_ERR_ACTIVATE_LANG'),
 ('LANG_ACTIVATE_LANG_CONFIRM')
 ON CONFLICT (text_code) DO NOTHING;
@@ -338,9 +336,6 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 ('LANG_MSG_LANG_ADDED',          'en', 'Language added successfully.'),
 ('LANG_MSG_LANG_ADDED',          'es', 'Idioma añadido con éxito.'),
 
-('LANG_SUCCESS_DEACTIVATE_LANG', 'fr', 'Langue remise en brouillon.'),
-('LANG_SUCCESS_DEACTIVATE_LANG', 'en', 'Language set back to draft.'),
-('LANG_SUCCESS_DEACTIVATE_LANG', 'es', 'Idioma vuelto a borrador.'),
 
 ('LANG_ERR_DEACTIVATE_LANG',     'fr', 'Erreur lors de la désactivation de la langue : '),
 ('LANG_ERR_DEACTIVATE_LANG',     'en', 'Error deactivating the language: '),
@@ -362,9 +357,6 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 ('LANG_FORCE_DELETE_LANG_CONFIRM','en', 'Are you sure you want to permanently delete this language? This action cannot be undone.'),
 ('LANG_FORCE_DELETE_LANG_CONFIRM','es', '¿Está seguro de que desea eliminar permanentemente este idioma? Esta acción es irreversible.'),
 
-('LANG_SUCCESS_ACTIVATE_LANG',    'fr', 'Langue publiée.'),
-('LANG_SUCCESS_ACTIVATE_LANG',    'en', 'Language published.'),
-('LANG_SUCCESS_ACTIVATE_LANG',    'es', 'Idioma publicado.'),
 
 ('LANG_ERR_ACTIVATE_LANG',        'fr', 'Erreur lors de la réactivation de la langue : '),
 ('LANG_ERR_ACTIVATE_LANG',        'en', 'Error reactivating the language: '),
@@ -390,3 +382,5 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 
 -- Nettoyage : libellés de statut remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
 DELETE FROM t_lang_text_key WHERE text_code IN ('LANG_ACTIVE', 'LANG_DRAFT');
+-- Remplacés par SYS_MSG_PUBLISHED / SYS_MSG_SET_DRAFT (message avec le nom de la langue).
+DELETE FROM t_lang_text_key WHERE text_code IN ('LANG_SUCCESS_DEACTIVATE_LANG', 'LANG_SUCCESS_ACTIVATE_LANG');

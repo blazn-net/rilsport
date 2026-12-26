@@ -74,7 +74,7 @@ class CompetitionEdition extends EntityController {
                 'is_container'      => !empty($_POST['is_container'])       ? true                             : false,
                 'date_start'        => !empty($_POST['date_start'])         ? $_POST['date_start']             : null,
                 'date_end'          => !empty($_POST['date_end'])           ? $_POST['date_end']               : null,
-                'status_id'         => !empty($_POST['status_id'])          ? (int)$_POST['status_id']         : 1,
+                'status_id'         => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by'        => $_SESSION['user_id'] ?? null,
                 'modified_by'       => $_SESSION['user_id'] ?? null,
             ];
@@ -99,7 +99,6 @@ class CompetitionEdition extends EntityController {
 
         $allCompetitions   = $this->competitionModel->getAllCompetitions();
         $allSeasons        = $this->editionModel->getAllSeasons();
-        $statuses          = $this->editionModel->getAllStatuses();
         $parentCandidates  = [];
         $competitionIdUsed = $editionData['competition_id'] ?? $preselectedCompetitionId ?? 0;
         // Si parent_edition_id pré-sélectionné via GET, récupérer la compétition de cette édition parente
@@ -129,7 +128,6 @@ class CompetitionEdition extends EntityController {
             'subEditions'       => $subEditions,
             'allCompetitions'   => $allCompetitions,
             'allSeasons'        => $allSeasons,
-            'statuses'          => $statuses,
             'parentCandidates'  => $parentCandidates,
             'preselectedCompetitionId'  => $preselectedCompetitionId,
             'preselectedParentEditionId' => $preselectedParentEditionId ?? null,
@@ -161,8 +159,31 @@ class CompetitionEdition extends EntityController {
             $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_DELETED'] ?? 'COMPETITION_EDITION_MSG_DELETED';
         } else {
             $this->editionModel->softDeleteEdition((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_DEACTIVATED'] ?? 'COMPETITION_EDITION_MSG_DEACTIVATED';
+            $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $edition['name'] ?? '', $txt);
         }
+
+        $this->redirect($returnUrl);
+    }
+
+    /**
+     * Publie l'élément (statut valide). Appelé en POST depuis la liste.
+     */
+    public function activate($id = null) {
+        $txt     = $this->loadLanguages(['sport']);
+        $isAdmin = $this->isAdmin();
+
+        if (!$isAdmin || !$id) {
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+        }
+
+        $edition    = $this->editionModel->getEditionById((int)$id);
+        $returnUrl  = (isset($_GET['return']) && $_GET['return'] === 'list')
+            ? 'sport/competition-editions'
+            : ($edition ? 'sport/competition/' . $edition['competition_id'] : 'sport/competition-editions');
+
+        $userId = $_SESSION['user_id'] ?? null;
+        $this->editionModel->activateEdition((int)$id, $userId);
+        $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $edition['name'] ?? '', $txt);
 
         $this->redirect($returnUrl);
     }

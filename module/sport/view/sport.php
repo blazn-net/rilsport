@@ -67,14 +67,13 @@ $formConfig = [
             <small class="fg-gray d-block mt-1"><?php echo $data['txt']['SPORT_ICON_HELP'] ?? 'SPORT_ICON_HELP'; ?></small>
         </div>
 
-        <?php if ($mode === 'edit'): ?>
+        <!-- Statut (création et modification) -->
         <div class="form-group mt-3">
             <label class="text-bold"><?php echo $data['txt']['SPORT_STATUS_LABEL'] ?? 'SPORT_STATUS_LABEL'; ?></label>
             <select name="status_id" data-role="select">
                 <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
             </select>
         </div>
-        <?php endif; ?>
     <?php }
 ];
 

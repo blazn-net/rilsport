@@ -157,8 +157,10 @@ $listConfig = [
     'actions' => [
         'editUrl'        => URLROOT . '/sport/competition-edition/edit/{code}',
         'disableUrl'     => URLROOT . '/sport/competition-edition/delete/{id}?return=list',
+        'activateUrl'    => URLROOT . '/sport/competition-edition/activate/{id}?return=list',
         'deleteUrl'      => URLROOT . '/sport/competition-edition/delete/{id}?force=1&return=list',
         'disableConfirm' => $data['txt']['COMPETITION_EDITION_DELETE_CONFIRM'] ?? 'COMPETITION_EDITION_DELETE_CONFIRM',
+        'activateConfirm'=> $data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE',
         'deleteConfirm'  => $data['txt']['COMPETITION_EDITION_FORCE_DELETE_CONFIRM'] ?? 'COMPETITION_EDITION_FORCE_DELETE_CONFIRM',
     ],
 ];

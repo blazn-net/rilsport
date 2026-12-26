@@ -152,16 +152,6 @@ END $$;
 
 
 -- ============================================================
--- SCHÉMA : t_sport_club_status (Statuts des clubs et sections)
--- ============================================================
-
-CREATE TABLE IF NOT EXISTS t_sport_club_status (
-    id        SERIAL       PRIMARY KEY,
-    text_code VARCHAR(100) NOT NULL UNIQUE
-);
-
-
--- ============================================================
 -- SCHÉMA : t_sport_club (Clubs sportifs)
 -- ============================================================
 
@@ -184,12 +174,12 @@ CREATE TABLE IF NOT EXISTS t_sport_club (
     email           VARCHAR(100) DEFAULT NULL,
     phone           VARCHAR(30)  DEFAULT NULL,
     description     TEXT         DEFAULT NULL,
-    status_id       INT          NOT NULL DEFAULT 1,
+    status_id       INT          NOT NULL DEFAULT 0,
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by      INT          DEFAULT NULL,
     modified_at     TIMESTAMP    DEFAULT NULL,
     modified_by     INT          DEFAULT NULL,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_club_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_club_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)        ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)        ON DELETE SET NULL
 );
@@ -210,14 +200,14 @@ CREATE TABLE IF NOT EXISTS t_sport_section (
     name          VARCHAR(150) NOT NULL,
     logo          VARCHAR(255) DEFAULT NULL,
     creation_year INT          DEFAULT NULL,
-    status_id     INT          NOT NULL DEFAULT 1,
+    status_id     INT          NOT NULL DEFAULT 0,
     created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by    INT          DEFAULT NULL,
     modified_at   TIMESTAMP    DEFAULT NULL,
     modified_by   INT          DEFAULT NULL,
     FOREIGN KEY (club_id)     REFERENCES t_sport_club(id)        ON DELETE CASCADE,
     FOREIGN KEY (sport_id)    REFERENCES t_sport_sport(id)       ON DELETE RESTRICT,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_club_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_section_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)        ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)        ON DELETE SET NULL,
     CONSTRAINT uk_sport_section_club_sport UNIQUE (club_id, sport_id)
@@ -225,16 +215,6 @@ CREATE TABLE IF NOT EXISTS t_sport_section (
 
 CREATE INDEX IF NOT EXISTS idx_sport_section_club  ON t_sport_section(club_id);
 CREATE INDEX IF NOT EXISTS idx_sport_section_sport ON t_sport_section(sport_id);
-
-
--- ============================================================
--- SCHÉMA : t_sport_team_status (Statuts des équipes)
--- ============================================================
-
-CREATE TABLE IF NOT EXISTS t_sport_team_status (
-    id        SERIAL       PRIMARY KEY,
-    text_code VARCHAR(100) NOT NULL UNIQUE
-);
 
 
 -- ============================================================
@@ -250,13 +230,13 @@ CREATE TABLE IF NOT EXISTS t_sport_team (
     gender      VARCHAR(10)  DEFAULT 'M',
     category    VARCHAR(50)  DEFAULT 'Senior',
     level       VARCHAR(50)  DEFAULT 'National',
-    status_id   INT          NOT NULL DEFAULT 1,
+    status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by  INT          DEFAULT NULL,
     modified_at TIMESTAMP    DEFAULT NULL,
     modified_by INT          DEFAULT NULL,
     FOREIGN KEY (section_id)  REFERENCES t_sport_section(id)     ON DELETE CASCADE,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_team_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_team_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)         ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)         ON DELETE SET NULL
 );
@@ -464,10 +444,6 @@ SELECT m.id, o.id, 'club', 'form', '/sport/club' FROM t_system_module m JOIN t_s
 ON CONFLICT (module_id, code) DO UPDATE SET page_type = EXCLUDED.page_type, url_path = EXCLUDED.url_path;
 
 INSERT INTO t_sport_table (module_id, object_id, table_name)
-SELECT m.id, o.id, 't_sport_club_status' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'club'
-ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
-
-INSERT INTO t_sport_table (module_id, object_id, table_name)
 SELECT m.id, o.id, 't_sport_club' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'club'
 ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
 
@@ -490,10 +466,6 @@ ON CONFLICT (module_id, code) DO UPDATE SET page_type = EXCLUDED.page_type, url_
 INSERT INTO t_sport_page (module_id, object_id, code, page_type, url_path)
 SELECT m.id, o.id, 'team', 'form', '/sport/team' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'team'
 ON CONFLICT (module_id, code) DO UPDATE SET page_type = EXCLUDED.page_type, url_path = EXCLUDED.url_path;
-
-INSERT INTO t_sport_table (module_id, object_id, table_name)
-SELECT m.id, o.id, 't_sport_team_status' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'team'
-ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
 
 INSERT INTO t_sport_table (module_id, object_id, table_name)
 SELECT m.id, o.id, 't_sport_team' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'team'
@@ -564,18 +536,6 @@ ON CONFLICT (code) DO UPDATE SET
 
 
 -- ============================================================
--- DONNÉES : Statuts des clubs et sections
--- ============================================================
-
-INSERT INTO t_sport_club_status (id, text_code) VALUES
-(1, 'CLUB_STATUS_ACTIVE'),
-(2, 'CLUB_STATUS_PENDING'),
-(3, 'CLUB_STATUS_INACTIVE'),
-(4, 'CLUB_STATUS_DISSOLVED')
-ON CONFLICT (id) DO UPDATE SET text_code = EXCLUDED.text_code;
-
-
--- ============================================================
 -- DONNÉES : Clubs et Sections par défaut
 -- ============================================================
 
@@ -598,46 +558,34 @@ ON CONFLICT (code) DO UPDATE SET
     website         = EXCLUDED.website,
     email           = EXCLUDED.email,
     phone           = EXCLUDED.phone,
-    description     = EXCLUDED.description,
-    status_id       = EXCLUDED.status_id;
+    description     = EXCLUDED.description;
 
 -- Sections pour PSG : Football (sport code 'football') et Handball (sport code 'handball')
 INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
 SELECT c.id, s.id, 'psg-football', 'PSG Football', 1970, 1
 FROM t_sport_club c, t_sport_sport s
 WHERE c.code = 'psg' AND s.code = 'football'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
 SELECT c.id, s.id, 'psg-handball', 'PSG Handball', 1941, 1
 FROM t_sport_club c, t_sport_sport s
 WHERE c.code = 'psg' AND s.code = 'handball'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
 
 -- Section pour Real Madrid : Football
 INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
 SELECT c.id, s.id, 'real-madrid-football', 'Real Madrid Football', 1902, 1
 FROM t_sport_club c, t_sport_sport s
 WHERE c.code = 'real-madrid' AND s.code = 'football'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
 
 -- Section pour AS Rillieux : Rugby
 INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
 SELECT c.id, s.id, 'as-rillieux-rugby', 'AS Rillieux Rugby', 1985, 1
 FROM t_sport_club c, t_sport_sport s
 WHERE c.code = 'as-rillieux' AND s.code = 'rugby'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
-
-
--- ============================================================
--- DONNÉES : Statuts des équipes
--- ============================================================
-
-INSERT INTO t_sport_team_status (id, text_code) VALUES
-(1, 'TEAM_STATUS_ACTIVE'),
-(2, 'TEAM_STATUS_INACTIVE'),
-(3, 'TEAM_STATUS_DISSOLVED')
-ON CONFLICT (id) DO UPDATE SET text_code = EXCLUDED.text_code;
+ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
 
 
 -- ============================================================
@@ -647,32 +595,32 @@ ON CONFLICT (id) DO UPDATE SET text_code = EXCLUDED.text_code;
 INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
 SELECT id, 'psg-foot-pro', 'Équipe Première (Pro)', 'PSG Pro', 'M', 'Senior', 'Professionnel', 1
 FROM t_sport_section WHERE code = 'psg-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
 SELECT id, 'psg-foot-reserve', 'Équipe Réserve (National 3)', 'PSG Réserve', 'M', 'Senior', 'National', 1
 FROM t_sport_section WHERE code = 'psg-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
 SELECT id, 'psg-foot-u19', 'U19 National', 'PSG U19', 'M', 'U19', 'National', 1
 FROM t_sport_section WHERE code = 'psg-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
 SELECT id, 'psg-hand-pro', 'Équipe Pro Handball (StarLigue)', 'PSG Hand Pro', 'M', 'Senior', 'Professionnel', 1
 FROM t_sport_section WHERE code = 'psg-handball'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
 SELECT id, 'real-madrid-foot-pro', 'Primer Equipo (La Liga)', 'Real Madrid Pro', 'M', 'Senior', 'Professionnel', 1
 FROM t_sport_section WHERE code = 'real-madrid-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
 SELECT id, 'as-rillieux-rugby-seniors', 'Séniors A', 'AS Rillieux 1', 'M', 'Senior', 'Régional', 1
 FROM t_sport_section WHERE code = 'as-rillieux-rugby'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, status_id = EXCLUDED.status_id;
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 
 -- ============================================================
@@ -718,12 +666,8 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('TEAM_CATEGORY'),
 ('TEAM_LEVEL'),
 ('TEAM_STATUS'),
-('TEAM_STATUS_ACTIVE'),
-('TEAM_STATUS_INACTIVE'),
-('TEAM_STATUS_DISSOLVED'),
 ('TEAM_MSG_ADDED'),
 ('TEAM_MSG_UPDATED'),
-('TEAM_MSG_DEACTIVATED'),
 ('TEAM_MSG_DELETED'),
 ('TEAM_ERR_MISSING_FIELDS'),
 ('TEAM_ERR_CODE_EXISTS'),
@@ -760,13 +704,8 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('CLUB_FILTER_SPORT'),
 ('CLUB_PRIMARY_COLOR'),
 ('CLUB_SECONDARY_COLOR'),
-('CLUB_STATUS_ACTIVE'),
-('CLUB_STATUS_PENDING'),
-('CLUB_STATUS_INACTIVE'),
-('CLUB_STATUS_DISSOLVED'),
 ('CLUB_MSG_ADDED'),
 ('CLUB_MSG_UPDATED'),
-('CLUB_MSG_DEACTIVATED'),
 ('CLUB_MSG_DELETED'),
 ('CLUB_ERR_MISSING_FIELDS'),
 ('CLUB_ERR_CODE_EXISTS'),
@@ -823,15 +762,12 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('SPORT_PERSON_ROLE_STAFF'),
 ('SPORT_MSG_SPORT_ADDED'),
 ('SPORT_MSG_SPORT_UPDATED'),
-('SPORT_MSG_SPORT_DEACTIVATED'),
 ('SPORT_MSG_SPORT_DELETED'),
 ('SPORT_MSG_SEASON_ADDED'),
 ('SPORT_MSG_SEASON_UPDATED'),
-('SPORT_MSG_SEASON_DEACTIVATED'),
 ('SPORT_MSG_SEASON_DELETED'),
 ('SPORT_MSG_PERSON_ADDED'),
 ('SPORT_MSG_PERSON_UPDATED'),
-('SPORT_MSG_PERSON_DEACTIVATED'),
 ('SPORT_MSG_PERSON_DELETED'),
 ('SPORT_ERR_MISSING_FIELDS'),
 ('SPORT_ERR_CODE_EXISTS'),
@@ -1036,9 +972,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_MSG_PERSON_UPDATED',   'en', 'Person updated successfully.'),
 ('SPORT_MSG_PERSON_UPDATED',   'es', 'Persona actualizada con éxito.'),
 
-('SPORT_MSG_PERSON_DEACTIVATED','fr', 'Personne remise en brouillon.'),
-('SPORT_MSG_PERSON_DEACTIVATED','en', 'Person set back to draft.'),
-('SPORT_MSG_PERSON_DEACTIVATED','es', 'Persona vuelta a borrador.'),
 
 ('SPORT_MSG_PERSON_DELETED',   'fr', 'Personne supprimée.'),
 ('SPORT_MSG_PERSON_DELETED',   'en', 'Person deleted.'),
@@ -1173,21 +1106,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('CLUB_STATUS',                'en', 'Status'),
 ('CLUB_STATUS',                'es', 'Estado'),
 
-('CLUB_STATUS_ACTIVE',         'fr', 'Actif'),
-('CLUB_STATUS_ACTIVE',         'en', 'Active'),
-('CLUB_STATUS_ACTIVE',         'es', 'Activo'),
 
-('CLUB_STATUS_PENDING',        'fr', 'En attente'),
-('CLUB_STATUS_PENDING',        'en', 'Pending'),
-('CLUB_STATUS_PENDING',        'es', 'Pendiente'),
 
-('CLUB_STATUS_INACTIVE',       'fr', 'Inactif'),
-('CLUB_STATUS_INACTIVE',       'en', 'Inactive'),
-('CLUB_STATUS_INACTIVE',       'es', 'Inactivo'),
 
-('CLUB_STATUS_DISSOLVED',      'fr', 'Dissous / Radié'),
-('CLUB_STATUS_DISSOLVED',      'en', 'Dissolved'),
-('CLUB_STATUS_DISSOLVED',      'es', 'Disuelto'),
 
 ('CLUB_SECTIONS',              'fr', 'Sport'),
 ('CLUB_SECTIONS',              'en', 'Sport'),
@@ -1205,9 +1126,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('CLUB_MSG_UPDATED',           'en', 'Club updated successfully.'),
 ('CLUB_MSG_UPDATED',           'es', 'Club actualizado con éxito.'),
 
-('CLUB_MSG_DEACTIVATED',       'fr', 'Le club a été désactivé.'),
-('CLUB_MSG_DEACTIVATED',       'en', 'Club deactivated.'),
-('CLUB_MSG_DEACTIVATED',       'es', 'Club desactivado.'),
 
 ('CLUB_MSG_DELETED',           'fr', 'Le club a été supprimé.'),
 ('CLUB_MSG_DELETED',           'en', 'Club deleted.'),
@@ -1229,9 +1147,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('CLUB_ERR_INVALID_IMAGE',     'en', 'Invalid image format (accepted formats: PNG, JPG, JPEG, WEBP, SVG).'),
 ('CLUB_ERR_INVALID_IMAGE',     'es', 'Formato de imagen no válido (formatos acceptados: PNG, JPG, JPEG, WEBP, SVG).'),
 
-('CLUB_DELETE_CONFIRM',        'fr', 'Voulez-vous vraiment désactiver ce club ?'),
-('CLUB_DELETE_CONFIRM',        'en', 'Are you sure you want to deactivate this club?'),
-('CLUB_DELETE_CONFIRM',        'es', '¿Está seguro de que desea desactivar este club?'),
+('CLUB_DELETE_CONFIRM',        'fr', 'Remettre ce club en brouillon ? Seul l''administrateur le verra.'),
+('CLUB_DELETE_CONFIRM',        'en', 'Set this club back to draft? Only the administrator will see it.'),
+('CLUB_DELETE_CONFIRM',        'es', '¿Volver a poner este club en borrador? Solo el administrador lo verá.'),
 
 ('SECTION_LBL_SPORT',          'fr', 'Sport'),
 ('SECTION_LBL_SPORT',          'en', 'Sport'),
@@ -1334,17 +1252,8 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('TEAM_STATUS',                'en', 'Status'),
 ('TEAM_STATUS',                'es', 'Estado'),
 
-('TEAM_STATUS_ACTIVE',         'fr', 'Active'),
-('TEAM_STATUS_ACTIVE',         'en', 'Active'),
-('TEAM_STATUS_ACTIVE',         'es', 'Activo'),
 
-('TEAM_STATUS_INACTIVE',       'fr', 'Inactive'),
-('TEAM_STATUS_INACTIVE',       'en', 'Inactive'),
-('TEAM_STATUS_INACTIVE',       'es', 'Inactivo'),
 
-('TEAM_STATUS_DISSOLVED',      'fr', 'Dissoute'),
-('TEAM_STATUS_DISSOLVED',      'en', 'Dissolved'),
-('TEAM_STATUS_DISSOLVED',      'es', 'Disuelto'),
 
 ('TEAM_MSG_ADDED',             'fr', 'L''équipe a été créée avec succès.'),
 ('TEAM_MSG_ADDED',             'en', 'Team created successfully.'),
@@ -1354,9 +1263,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('TEAM_MSG_UPDATED',           'en', 'Team updated successfully.'),
 ('TEAM_MSG_UPDATED',           'es', 'Equipo actualizado con éxito.'),
 
-('TEAM_MSG_DEACTIVATED',       'fr', 'L''équipe a été désactivée.'),
-('TEAM_MSG_DEACTIVATED',       'en', 'Team deactivated.'),
-('TEAM_MSG_DEACTIVATED',       'es', 'Equipo desactivado.'),
 
 ('TEAM_MSG_DELETED',           'fr', 'L''équipe a été supprimée.'),
 ('TEAM_MSG_DELETED',           'en', 'Team deleted.'),
@@ -1370,9 +1276,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('TEAM_ERR_CODE_EXISTS',       'en', 'A team with this code already exists.'),
 ('TEAM_ERR_CODE_EXISTS',       'es', 'Ya existe un equipo con este código.'),
 
-('TEAM_DELETE_CONFIRM',        'fr', 'Voulez-vous vraiment désactiver cette équipe ?'),
-('TEAM_DELETE_CONFIRM',        'en', 'Are you sure you want to deactivate this team?'),
-('TEAM_DELETE_CONFIRM',        'es', '¿Está seguro de que desea desactivar este equipo?')
+('TEAM_DELETE_CONFIRM',        'fr', 'Remettre cette équipe en brouillon ? Seul l''administrateur la verra.'),
+('TEAM_DELETE_CONFIRM',        'en', 'Set this team back to draft? Only the administrator will see it.'),
+('TEAM_DELETE_CONFIRM',        'es', '¿Volver a poner este equipo en borrador? Solo el administrador lo verá.')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
@@ -1385,17 +1291,6 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 CREATE TABLE IF NOT EXISTS t_sport_competition_type (
     code       VARCHAR(20)  PRIMARY KEY,
     text_code  VARCHAR(100) UNIQUE NOT NULL,
-    FOREIGN KEY (text_code) REFERENCES t_sport_text_key(text_code) ON DELETE RESTRICT
-);
-
-
--- ============================================================
--- SCHÉMA : t_sport_competition_status (Statuts des compétitions)
--- ============================================================
-
-CREATE TABLE IF NOT EXISTS t_sport_competition_status (
-    id        SERIAL       PRIMARY KEY,
-    text_code VARCHAR(100) UNIQUE NOT NULL,
     FOREIGN KEY (text_code) REFERENCES t_sport_text_key(text_code) ON DELETE RESTRICT
 );
 
@@ -1415,14 +1310,14 @@ CREATE TABLE IF NOT EXISTS t_sport_competition (
     logo         VARCHAR(255) DEFAULT NULL,
     country_code VARCHAR(2)   DEFAULT NULL,
     description  TEXT         DEFAULT NULL,
-    status_id    INT          NOT NULL DEFAULT 1,
+    status_id    INT          NOT NULL DEFAULT 0,
     created_at   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by   INT          DEFAULT NULL,
     modified_at  TIMESTAMP    DEFAULT NULL,
     modified_by  INT          DEFAULT NULL,
     FOREIGN KEY (sport_id)    REFERENCES t_sport_sport(id)              ON DELETE RESTRICT,
     FOREIGN KEY (type_code)   REFERENCES t_sport_competition_type(code) ON DELETE RESTRICT,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_competition_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_competition_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)                ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)                ON DELETE SET NULL
 );
@@ -1463,7 +1358,7 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_edition (
     is_container      BOOLEAN      NOT NULL DEFAULT FALSE,
     date_start        DATE         DEFAULT NULL,
     date_end          DATE         DEFAULT NULL,
-    status_id         INT          NOT NULL DEFAULT 1,
+    status_id         INT          NOT NULL DEFAULT 0,
     created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by        INT          DEFAULT NULL,
     modified_at       TIMESTAMP    DEFAULT NULL,
@@ -1471,7 +1366,7 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_edition (
     FOREIGN KEY (competition_id)    REFERENCES t_sport_competition(id)         ON DELETE RESTRICT,
     FOREIGN KEY (parent_edition_id) REFERENCES t_sport_competition_edition(id) ON DELETE SET NULL,
     FOREIGN KEY (season_id)         REFERENCES t_sport_season(id)              ON DELETE SET NULL,
-    FOREIGN KEY (status_id)         REFERENCES t_sport_competition_status(id)  ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_competition_edition_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)        REFERENCES t_user_user(id)                 ON DELETE SET NULL,
     FOREIGN KEY (modified_by)       REFERENCES t_user_user(id)                 ON DELETE SET NULL
 );
@@ -1506,13 +1401,13 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_phase (
     phase_order  INT          NOT NULL DEFAULT 1,
     date_start   DATE         DEFAULT NULL,
     date_end     DATE         DEFAULT NULL,
-    status_id    INT          NOT NULL DEFAULT 1,
+    status_id    INT          NOT NULL DEFAULT 0,
     created_at   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by   INT          DEFAULT NULL,
     modified_at  TIMESTAMP    DEFAULT NULL,
     modified_by  INT          DEFAULT NULL,
     FOREIGN KEY (edition_id)  REFERENCES t_sport_competition_edition(id) ON DELETE CASCADE,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_competition_status(id)  ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_competition_phase_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)                 ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)                 ON DELETE SET NULL,
     CONSTRAINT uk_sport_competition_phase_edition_code UNIQUE (edition_id, code)
@@ -1532,14 +1427,14 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_group (
     code            VARCHAR(20)  NOT NULL,
     name            VARCHAR(100) NOT NULL,
     group_order     INT          NOT NULL DEFAULT 1,
-    status_id       INT          NOT NULL DEFAULT 1,
+    status_id       INT          NOT NULL DEFAULT 0,
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by      INT          DEFAULT NULL,
     modified_at     TIMESTAMP    DEFAULT NULL,
     modified_by     INT          DEFAULT NULL,
     FOREIGN KEY (phase_id)        REFERENCES t_sport_competition_phase(id)  ON DELETE CASCADE,
     FOREIGN KEY (parent_group_id) REFERENCES t_sport_competition_group(id)  ON DELETE SET NULL,
-    FOREIGN KEY (status_id)       REFERENCES t_sport_competition_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_competition_group_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)      REFERENCES t_user_user(id)                ON DELETE SET NULL,
     FOREIGN KEY (modified_by)     REFERENCES t_user_user(id)                ON DELETE SET NULL,
     CONSTRAINT uk_sport_competition_group_phase_code UNIQUE (phase_id, code)
@@ -1565,14 +1460,14 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_round (
     venue_id    INT          DEFAULT NULL,
     date_start  DATE         DEFAULT NULL,
     date_end    DATE         DEFAULT NULL,
-    status_id   INT          NOT NULL DEFAULT 1,
+    status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by  INT          DEFAULT NULL,
     modified_at TIMESTAMP    DEFAULT NULL,
     modified_by INT          DEFAULT NULL,
     FOREIGN KEY (phase_id)    REFERENCES t_sport_competition_phase(id)  ON DELETE CASCADE,
     FOREIGN KEY (group_id)    REFERENCES t_sport_competition_group(id)  ON DELETE SET NULL,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_competition_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_competition_round_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)                ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)                ON DELETE SET NULL
 );
@@ -1591,7 +1486,7 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_entry (
     group_id    INT       DEFAULT NULL,
     team_id     INT       NOT NULL,
     entry_order INT       DEFAULT NULL,
-    status_id   INT       NOT NULL DEFAULT 1,
+    status_id   INT       NOT NULL DEFAULT 0,
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     created_by  INT       DEFAULT NULL,
     modified_at TIMESTAMP DEFAULT NULL,
@@ -1599,7 +1494,7 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_entry (
     FOREIGN KEY (edition_id)  REFERENCES t_sport_competition_edition(id) ON DELETE CASCADE,
     FOREIGN KEY (group_id)    REFERENCES t_sport_competition_group(id)   ON DELETE SET NULL,
     FOREIGN KEY (team_id)     REFERENCES t_sport_team(id)                ON DELETE RESTRICT,
-    FOREIGN KEY (status_id)   REFERENCES t_sport_competition_status(id)  ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_competition_entry_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)                 ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)                 ON DELETE SET NULL,
     CONSTRAINT uk_sport_competition_entry_edition_team UNIQUE (edition_id, team_id)
@@ -1608,6 +1503,199 @@ CREATE TABLE IF NOT EXISTS t_sport_competition_entry (
 CREATE INDEX IF NOT EXISTS idx_sport_competition_entry_edition ON t_sport_competition_entry(edition_id);
 CREATE INDEX IF NOT EXISTS idx_sport_competition_entry_group   ON t_sport_competition_entry(group_id);
 CREATE INDEX IF NOT EXISTS idx_sport_competition_entry_team    ON t_sport_competition_entry(team_id);
+
+
+-- ============================================================
+-- MIGRATION : statut commun 0 / 1 (clubs, sections, équipes, compétitions)
+-- ============================================================
+
+-- Conversion vers t_system_status (module system). Chaque bloc est exécuté une seule fois :
+-- il est ignoré dès que la clé étrangère nommée existe. L'ancienne clé étrangère est retrouvée
+-- par la table qu'elle vise (son nom a été généré par PostgreSQL).
+
+-- t_sport_club : actif et dissous (1, 4) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_club_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_club'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_club_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_club DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_club SET status_id = CASE WHEN status_id IN (1, 4) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_club ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_club ADD CONSTRAINT fk_sport_club_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_section : actif et dissous (1, 4) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_section_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_section'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_club_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_section DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_section SET status_id = CASE WHEN status_id IN (1, 4) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_section ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_section ADD CONSTRAINT fk_sport_section_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_team : active et dissoute (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_team_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_team'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_team_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_team DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_team SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_team ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_team ADD CONSTRAINT fk_sport_team_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_competition : active et archivée (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_competition_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_competition'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_competition_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_competition DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_competition SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_competition ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_competition ADD CONSTRAINT fk_sport_competition_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_competition_edition : active et archivée (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_competition_edition_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_competition_edition'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_competition_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_competition_edition DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_competition_edition SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_competition_edition ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_competition_edition ADD CONSTRAINT fk_sport_competition_edition_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_competition_phase : active et archivée (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_competition_phase_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_competition_phase'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_competition_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_competition_phase DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_competition_phase SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_competition_phase ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_competition_phase ADD CONSTRAINT fk_sport_competition_phase_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_competition_group : active et archivée (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_competition_group_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_competition_group'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_competition_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_competition_group DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_competition_group SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_competition_group ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_competition_group ADD CONSTRAINT fk_sport_competition_group_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_competition_round : active et archivée (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_competition_round_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_competition_round'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_competition_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_competition_round DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_competition_round SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_competition_round ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_competition_round ADD CONSTRAINT fk_sport_competition_round_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_competition_entry : active et archivée (1, 3) deviennent valide (1), toute autre valeur devient brouillon (0).
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_competition_entry_status') THEN
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_competition_entry'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_competition_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_competition_entry DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_competition_entry SET status_id = CASE WHEN status_id IN (1, 3) THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_competition_entry ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_competition_entry ADD CONSTRAINT fk_sport_competition_entry_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- Anciennes tables de statuts : plus aucune clé étrangère ne pointe vers elles.
+DROP TABLE IF EXISTS t_sport_club_status, t_sport_team_status, t_sport_competition_status;
+DELETE FROM t_sport_table WHERE table_name IN ('t_sport_club_status', 't_sport_team_status', 't_sport_competition_status');
 
 
 -- ============================================================
@@ -1621,9 +1709,6 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_TYPE_TOURNAMENT'),
 ('COMPETITION_TYPE_RANKING'),
 ('COMPETITION_TYPE_OTHER'),
-('COMPETITION_STATUS_ACTIVE'),
-('COMPETITION_STATUS_INACTIVE'),
-('COMPETITION_STATUS_ARCHIVED'),
 ('COMPETITION_COMPETITIONS_MGT'),
 ('COMPETITION_EDITIONS_MGT'),
 ('COMPETITION_NAV_COMPETITIONS'),
@@ -1677,14 +1762,12 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_ENTRY_GROUP'),
 ('COMPETITION_MSG_ADDED'),
 ('COMPETITION_MSG_UPDATED'),
-('COMPETITION_MSG_DEACTIVATED'),
 ('COMPETITION_MSG_DELETED'),
 ('COMPETITION_ERR_MISSING_FIELDS'),
 ('COMPETITION_ERR_CODE_EXISTS'),
 ('COMPETITION_DELETE_CONFIRM'),
 ('COMPETITION_EDITION_MSG_ADDED'),
 ('COMPETITION_EDITION_MSG_UPDATED'),
-('COMPETITION_EDITION_MSG_DEACTIVATED'),
 ('COMPETITION_EDITION_MSG_DELETED'),
 ('COMPETITION_EDITION_ERR_MISSING_FIELDS'),
 ('COMPETITION_EDITION_ERR_CODE_EXISTS'),
@@ -1709,17 +1792,6 @@ INSERT INTO t_sport_competition_type (code, text_code) VALUES
 ('ranking',    'COMPETITION_TYPE_RANKING'),
 ('other',      'COMPETITION_TYPE_OTHER')
 ON CONFLICT (code) DO UPDATE SET text_code = EXCLUDED.text_code;
-
-
--- ============================================================
--- DONNÉES : Statuts des compétitions
--- ============================================================
-
-INSERT INTO t_sport_competition_status (id, text_code) VALUES
-(1, 'COMPETITION_STATUS_ACTIVE'),
-(2, 'COMPETITION_STATUS_INACTIVE'),
-(3, 'COMPETITION_STATUS_ARCHIVED')
-ON CONFLICT (id) DO UPDATE SET text_code = EXCLUDED.text_code;
 
 
 -- ============================================================
@@ -1804,12 +1876,6 @@ WHERE m.code = 'sport' AND o.code = 'competition'
 ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
 
 INSERT INTO t_sport_table (module_id, object_id, table_name)
-SELECT m.id, o.id, 't_sport_competition_status'
-FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id
-WHERE m.code = 'sport' AND o.code = 'competition'
-ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
-
-INSERT INTO t_sport_table (module_id, object_id, table_name)
 SELECT m.id, o.id, 't_sport_competition'
 FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id
 WHERE m.code = 'sport' AND o.code = 'competition'
@@ -1878,17 +1944,8 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_TYPE_OTHER',      'en', 'Other'),
 ('COMPETITION_TYPE_OTHER',      'es', 'Otro'),
 
-('COMPETITION_STATUS_ACTIVE',   'fr', 'Active'),
-('COMPETITION_STATUS_ACTIVE',   'en', 'Active'),
-('COMPETITION_STATUS_ACTIVE',   'es', 'Activa'),
 
-('COMPETITION_STATUS_INACTIVE', 'fr', 'Inactive'),
-('COMPETITION_STATUS_INACTIVE', 'en', 'Inactive'),
-('COMPETITION_STATUS_INACTIVE', 'es', 'Inactiva'),
 
-('COMPETITION_STATUS_ARCHIVED', 'fr', 'Archivée'),
-('COMPETITION_STATUS_ARCHIVED', 'en', 'Archived'),
-('COMPETITION_STATUS_ARCHIVED', 'es', 'Archivada'),
 
 ('COMPETITION_COMPETITIONS_MGT','fr', 'Compétitions'),
 ('COMPETITION_COMPETITIONS_MGT','en', 'Competitions'),
@@ -2102,9 +2159,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_MSG_UPDATED',      'en', 'Competition updated successfully.'),
 ('COMPETITION_MSG_UPDATED',      'es', 'Competición actualizada con éxito.'),
 
-('COMPETITION_MSG_DEACTIVATED',  'fr', 'Compétition désactivée.'),
-('COMPETITION_MSG_DEACTIVATED',  'en', 'Competition deactivated.'),
-('COMPETITION_MSG_DEACTIVATED',  'es', 'Competición desactivada.'),
 
 ('COMPETITION_MSG_DELETED',      'fr', 'Compétition supprimée.'),
 ('COMPETITION_MSG_DELETED',      'en', 'Competition deleted.'),
@@ -2118,9 +2172,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_ERR_CODE_EXISTS',  'en', 'A competition with this code already exists.'),
 ('COMPETITION_ERR_CODE_EXISTS',  'es', 'Ya existe una competición con este código.'),
 
-('COMPETITION_DELETE_CONFIRM',   'fr', 'Voulez-vous vraiment désactiver cette compétition ?'),
-('COMPETITION_DELETE_CONFIRM',   'en', 'Are you sure you want to deactivate this competition?'),
-('COMPETITION_DELETE_CONFIRM',   'es', '¿Está seguro de que desea desactivar esta competición?'),
+('COMPETITION_DELETE_CONFIRM',   'fr', 'Remettre cette compétition en brouillon ? Seul l''administrateur la verra.'),
+('COMPETITION_DELETE_CONFIRM',   'en', 'Set this competition back to draft? Only the administrator will see it.'),
+('COMPETITION_DELETE_CONFIRM',   'es', '¿Volver a poner esta competición en borrador? Solo el administrador la verá.'),
 
 ('COMPETITION_EDITION_MSG_ADDED',       'fr', 'Édition créée avec succès.'),
 ('COMPETITION_EDITION_MSG_ADDED',       'en', 'Edition created successfully.'),
@@ -2130,9 +2184,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_MSG_UPDATED',     'en', 'Edition updated successfully.'),
 ('COMPETITION_EDITION_MSG_UPDATED',     'es', 'Edición actualizada con éxito.'),
 
-('COMPETITION_EDITION_MSG_DEACTIVATED', 'fr', 'Édition désactivée.'),
-('COMPETITION_EDITION_MSG_DEACTIVATED', 'en', 'Edition deactivated.'),
-('COMPETITION_EDITION_MSG_DEACTIVATED', 'es', 'Edición desactivada.'),
 
 ('COMPETITION_EDITION_MSG_DELETED',     'fr', 'Édition supprimée.'),
 ('COMPETITION_EDITION_MSG_DELETED',     'en', 'Edition deleted.'),
@@ -2146,9 +2197,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_ERR_CODE_EXISTS', 'en', 'An edition with this code already exists.'),
 ('COMPETITION_EDITION_ERR_CODE_EXISTS', 'es', 'Ya existe una edición con este código.'),
 
-('COMPETITION_EDITION_DELETE_CONFIRM',  'fr', 'Voulez-vous vraiment désactiver cette édition ?'),
-('COMPETITION_EDITION_DELETE_CONFIRM',  'en', 'Are you sure you want to deactivate this edition?'),
-('COMPETITION_EDITION_DELETE_CONFIRM',  'es', '¿Está seguro de que desea desactivar esta edición?'),
+('COMPETITION_EDITION_DELETE_CONFIRM',  'fr', 'Remettre cette édition en brouillon ? Seul l''administrateur la verra.'),
+('COMPETITION_EDITION_DELETE_CONFIRM',  'en', 'Set this edition back to draft? Only the administrator will see it.'),
+('COMPETITION_EDITION_DELETE_CONFIRM',  'es', '¿Volver a poner esta edición en borrador? Solo el administrador la verá.'),
 
 ('COMPETITION_EDITION_TYPE',            'fr', 'Type d''édition'),
 ('COMPETITION_EDITION_TYPE',            'en', 'Edition type'),
@@ -2550,12 +2601,9 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 SELECT setval('t_sport_sport_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_sport), 1));
 SELECT setval('t_sport_season_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_season), 1));
 SELECT setval('t_sport_person_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_person), 1));
-SELECT setval('t_sport_club_status_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_club_status), 1));
 SELECT setval('t_sport_club_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_club), 1));
 SELECT setval('t_sport_section_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_section), 1));
-SELECT setval('t_sport_team_status_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_team_status), 1));
 SELECT setval('t_sport_team_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_team), 1));
-SELECT setval('t_sport_competition_status_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition_status), 1));
 SELECT setval('t_sport_competition_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition), 1));
 SELECT setval('t_sport_competition_edition_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition_edition), 1));
 SELECT setval('t_sport_competition_phase_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition_phase), 1));
@@ -2614,9 +2662,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_MSG_SPORT_UPDATED',           'fr', 'Sport mis à jour avec succès.'),
 ('SPORT_MSG_SPORT_UPDATED',           'en', 'Sport updated successfully.'),
 ('SPORT_MSG_SPORT_UPDATED',           'es', 'Deporte actualizado con éxito.'),
-('SPORT_MSG_SPORT_DEACTIVATED',       'fr', 'Sport remis en brouillon.'),
-('SPORT_MSG_SPORT_DEACTIVATED',       'en', 'Sport set back to draft.'),
-('SPORT_MSG_SPORT_DEACTIVATED',       'es', 'Deporte vuelto a borrador.'),
 ('SPORT_MSG_SPORT_DELETED',           'fr', 'Sport supprimé.'),
 ('SPORT_MSG_SPORT_DELETED',           'en', 'Sport deleted.'),
 ('SPORT_MSG_SPORT_DELETED',           'es', 'Deporte eliminado.'),
@@ -2644,9 +2689,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_MSG_SEASON_UPDATED',          'fr', 'Saison mise à jour avec succès.'),
 ('SPORT_MSG_SEASON_UPDATED',          'en', 'Season updated successfully.'),
 ('SPORT_MSG_SEASON_UPDATED',          'es', 'Temporada actualizada con éxito.'),
-('SPORT_MSG_SEASON_DEACTIVATED',      'fr', 'Saison remise en brouillon.'),
-('SPORT_MSG_SEASON_DEACTIVATED',      'en', 'Season set back to draft.'),
-('SPORT_MSG_SEASON_DEACTIVATED',      'es', 'Temporada vuelta a borrador.'),
 ('SPORT_MSG_SEASON_DELETED',          'fr', 'Saison supprimée.'),
 ('SPORT_MSG_SEASON_DELETED',          'en', 'Season deleted.'),
 ('SPORT_MSG_SEASON_DELETED',          'es', 'Temporada eliminada.')
@@ -2681,14 +2723,12 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_GROUP_ERR_MISSING'),
 ('COMPETITION_GROUP_MSG_ADDED'),
 ('COMPETITION_GROUP_MSG_UPDATED'),
-('COMPETITION_GROUP_MSG_DEACTIVATED'),
 ('COMPETITION_GROUP_MSG_DELETED'),
 ('COMPETITION_PHASE_VIEW_TITLE'),
 ('COMPETITION_PHASE_ADD_TITLE'),
 ('COMPETITION_PHASE_ERR_MISSING'),
 ('COMPETITION_PHASE_MSG_ADDED'),
 ('COMPETITION_PHASE_MSG_UPDATED'),
-('COMPETITION_PHASE_MSG_DEACTIVATED'),
 ('COMPETITION_PHASE_MSG_DELETED')
 ON CONFLICT (text_code) DO NOTHING;
 
@@ -2729,9 +2769,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_GROUP_MSG_UPDATED',              'fr', 'Groupe mis à jour.'),
 ('COMPETITION_GROUP_MSG_UPDATED',              'en', 'Group updated.'),
 ('COMPETITION_GROUP_MSG_UPDATED',              'es', 'Grupo actualizado.'),
-('COMPETITION_GROUP_MSG_DEACTIVATED',          'fr', 'Groupe désactivé.'),
-('COMPETITION_GROUP_MSG_DEACTIVATED',          'en', 'Group disabled.'),
-('COMPETITION_GROUP_MSG_DEACTIVATED',          'es', 'Grupo desactivado.'),
 ('COMPETITION_GROUP_MSG_DELETED',              'fr', 'Groupe supprimé.'),
 ('COMPETITION_GROUP_MSG_DELETED',              'en', 'Group deleted.'),
 ('COMPETITION_GROUP_MSG_DELETED',              'es', 'Grupo eliminado.'),
@@ -2750,9 +2787,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_PHASE_MSG_UPDATED',              'fr', 'Phase mise à jour.'),
 ('COMPETITION_PHASE_MSG_UPDATED',              'en', 'Phase updated.'),
 ('COMPETITION_PHASE_MSG_UPDATED',              'es', 'Fase actualizada.'),
-('COMPETITION_PHASE_MSG_DEACTIVATED',          'fr', 'Phase désactivée.'),
-('COMPETITION_PHASE_MSG_DEACTIVATED',          'en', 'Phase disabled.'),
-('COMPETITION_PHASE_MSG_DEACTIVATED',          'es', 'Fase desactivada.'),
 ('COMPETITION_PHASE_MSG_DELETED',              'fr', 'Phase supprimée.'),
 ('COMPETITION_PHASE_MSG_DELETED',              'en', 'Phase deleted.'),
 ('COMPETITION_PHASE_MSG_DELETED',              'es', 'Fase eliminada.')
@@ -2761,3 +2795,15 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 
 -- Nettoyage : libellés Actif / Inactif remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
 DELETE FROM t_sport_text_key WHERE text_code IN ('SPORT_ACTIVE', 'SPORT_INACTIVE');
+-- Messages « remis en brouillon » remplacés par SYS_MSG_SET_DRAFT (message avec le nom de l'objet).
+DELETE FROM t_sport_text_key WHERE text_code IN (
+    'SPORT_MSG_SPORT_DEACTIVATED', 'SPORT_MSG_SEASON_DEACTIVATED', 'SPORT_MSG_PERSON_DEACTIVATED',
+    'CLUB_MSG_DEACTIVATED', 'TEAM_MSG_DEACTIVATED', 'COMPETITION_MSG_DEACTIVATED',
+    'COMPETITION_EDITION_MSG_DEACTIVATED', 'COMPETITION_PHASE_MSG_DEACTIVATED', 'COMPETITION_GROUP_MSG_DEACTIVATED'
+);
+-- Statuts propres aux clubs, équipes et compétitions (tables supprimées plus haut).
+DELETE FROM t_sport_text_key WHERE text_code IN (
+    'CLUB_STATUS_ACTIVE', 'CLUB_STATUS_PENDING', 'CLUB_STATUS_INACTIVE', 'CLUB_STATUS_DISSOLVED',
+    'TEAM_STATUS_ACTIVE', 'TEAM_STATUS_INACTIVE', 'TEAM_STATUS_DISSOLVED',
+    'COMPETITION_STATUS_ACTIVE', 'COMPETITION_STATUS_INACTIVE', 'COMPETITION_STATUS_ARCHIVED'
+);

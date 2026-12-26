@@ -49,6 +49,15 @@ class Status {
     }
 
     /**
+     * Message affiché après un changement de statut, avec le nom de l'objet :
+     * « <nom> publié. » ou « <nom> mis en brouillon. » (clés SYS_MSG_PUBLISHED / SYS_MSG_SET_DRAFT).
+     */
+    public static function changedMessage(int $status, ?string $name, array $txt): string {
+        $key = $status === self::VAL ? 'SYS_MSG_PUBLISHED' : 'SYS_MSG_SET_DRAFT';
+        return sprintf($txt[$key] ?? $key, trim((string)$name));
+    }
+
+    /**
      * Balises <option> d'une liste déroulante de statut.
      * $current : statut de l'objet (null pour un nouvel objet => $default sélectionné).
      */

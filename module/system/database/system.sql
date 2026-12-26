@@ -277,7 +277,7 @@ INSERT INTO t_system_text_key (text_code) VALUES
 ('SYS_ERR_VIEW_NOT_FOUND'), ('SYS_ERR_CONTROLLER_NOT_FOUND'), ('SYS_BTN_EDIT'),
 ('SYS_BTN_DISABLE'), ('SYS_BTN_DELETE'), ('SYS_MENU'),
 ('SYS_MODULE_TITLE'), ('SYS_OBJECT_TITLE'), ('SYS_PAGE_TITLE'), ('SYS_TABLE_TITLE'), ('SYS_COLUMN_TITLE'),
-('SYS_BTN_ADD'), ('SYS_BTN_ACTIVATE'), ('SYS_MSG_ACTIVATED'), ('SYS_SEARCH_PLACEHOLDER'),
+('SYS_BTN_ADD'), ('SYS_BTN_ACTIVATE'), ('SYS_MSG_PUBLISHED'), ('SYS_MSG_SET_DRAFT'), ('SYS_SEARCH_PLACEHOLDER'),
 ('SYS_COL_CODE'), ('SYS_COL_NAME'), ('SYS_COL_STATUS'), ('SYS_COL_ACTIONS'),
 ('SYS_CONFIRM_ACTIVATE'), ('SYS_CONFIRM_DISABLE'), ('SYS_CONFIRM_DELETE'),
 ('SYS_ERR_CSRF'),
@@ -363,9 +363,12 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_BTN_ACTIVATE',            'fr', 'Publier'),
 ('SYS_BTN_ACTIVATE',            'en', 'Publish'),
 ('SYS_BTN_ACTIVATE',            'es', 'Publicar'),
-('SYS_MSG_ACTIVATED',           'fr', 'Élément publié.'),
-('SYS_MSG_ACTIVATED',           'en', 'Item published.'),
-('SYS_MSG_ACTIVATED',           'es', 'Elemento publicado.'),
+('SYS_MSG_PUBLISHED',           'fr', '%s publié.'),
+('SYS_MSG_PUBLISHED',           'en', '%s published.'),
+('SYS_MSG_PUBLISHED',           'es', '%s publicado.'),
+('SYS_MSG_SET_DRAFT',           'fr', '%s mis en brouillon.'),
+('SYS_MSG_SET_DRAFT',           'en', '%s set to draft.'),
+('SYS_MSG_SET_DRAFT',           'es', '%s pasado a borrador.'),
 ('SYS_SEARCH_PLACEHOLDER',      'fr', 'Rechercher...'),
 ('SYS_SEARCH_PLACEHOLDER',      'en', 'Search...'),
 ('SYS_SEARCH_PLACEHOLDER',      'es', 'Buscar...'),
@@ -515,3 +518,5 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 -- Nettoyage : libellés Actif / Inactif remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
 -- La suppression d'une clé supprime aussi ses traductions (ON DELETE CASCADE).
 DELETE FROM t_system_text_key WHERE text_code IN ('SYS_ACTIVE', 'SYS_INACTIVE');
+-- Remplacé par SYS_MSG_PUBLISHED (message avec le nom de l'objet).
+DELETE FROM t_system_text_key WHERE text_code IN ('SYS_MSG_ACTIVATED');

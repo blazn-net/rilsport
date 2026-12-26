@@ -86,7 +86,8 @@ class Lang extends Controller {
             try {
                 $user_id = $_SESSION['user_id'] ?? 1;
                 $this->langModel->softDeleteLang($lang_code, $user_id);
-                $_SESSION['flash_message'] = $txt['LANG_SUCCESS_DEACTIVATE_LANG'] ?? 'LANG_SUCCESS_DEACTIVATE_LANG';
+                $row = $this->langModel->getLangByCode($lang_code);
+                $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $row['lang_name'] ?? $lang_code, $txt);
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['LANG_ERR_DEACTIVATE_LANG'] ?? 'LANG_ERR_DEACTIVATE_LANG') . $e->getMessage();
             }
@@ -100,7 +101,8 @@ class Lang extends Controller {
             try {
                 $user_id = $_SESSION['user_id'] ?? 1;
                 $this->langModel->activateLang($lang_code, $user_id);
-                $_SESSION['flash_message'] = $txt['LANG_SUCCESS_ACTIVATE_LANG'] ?? 'LANG_SUCCESS_ACTIVATE_LANG';
+                $row = $this->langModel->getLangByCode($lang_code);
+                $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $row['lang_name'] ?? $lang_code, $txt);
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['LANG_ERR_ACTIVATE_LANG'] ?? 'LANG_ERR_ACTIVATE_LANG') . $e->getMessage();
             }

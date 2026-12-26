@@ -11,7 +11,6 @@ $subEditions = $data['subEditions'] ?? [];
 
 $allCompetitions = $data['allCompetitions'] ?? [];
 $allSeasons      = $data['allSeasons'] ?? [];
-$statuses        = $data['statuses'] ?? [];
 $parentCandidates = $data['parentCandidates'] ?? [];
 $preselectedCompetitionId  = $data['preselectedCompetitionId'] ?? null;
 $preselectedParentEditionId = $data['preselectedParentEditionId'] ?? null;
@@ -266,7 +265,7 @@ $formConfig = [
     <?php },
 
     // Contenu spécifique du mode Edit / Add (Formulaire interactif)
-    'formContent' => function($item, $data, $mode) use ($allCompetitions, $allSeasons, $statuses, $parentCandidates, $preselectedCompetitionId, $preselectedParentEditionId) { ?>
+    'formContent' => function($item, $data, $mode) use ($allCompetitions, $allSeasons, $parentCandidates, $preselectedCompetitionId, $preselectedParentEditionId) { ?>
         <div class="row">
             <div class="cell-md-8">
                 <!-- Compétition parente -->
@@ -386,18 +385,13 @@ $formConfig = [
 
             <!-- Colonne latérale : Statut -->
             <div class="cell-md-4">
-                <?php if ($mode === 'edit'): ?>
+                <!-- Statut (création et modification) -->
                 <div class="p-3 mb-3 border bd-default border-radius-4 bg-white">
                     <label class="text-bold mb-2 d-block"><?php echo $data['txt']['COMPETITION_EDITION_STATUS'] ?? 'COMPETITION_EDITION_STATUS'; ?></label>
                     <select name="status_id" data-role="select">
-                        <?php foreach ($statuses as $st): ?>
-                            <option value="<?php echo (int)$st['id']; ?>" <?php echo (isset($item->status_id) && (int)$item->status_id === (int)$st['id']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($data['txt'][$st['text_code']] ?? $st['text_code']); ?>
-                            </option>
-                        <?php endforeach; ?>
+                        <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
                     </select>
                 </div>
-                <?php endif; ?>
 
                 <!-- Aide contextuelle -->
                 <div class="p-3 border bd-default border-radius-4" style="background: #faf5ff;">

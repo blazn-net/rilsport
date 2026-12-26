@@ -81,11 +81,6 @@ class CompetitionGroup {
         return $row['next_order'] ?? 1;
     }
 
-    public function getAllStatuses() {
-        $this->db->query("SELECT * FROM t_sport_competition_status ORDER BY id ASC");
-        return $this->db->resultSet();
-    }
-
     public function addGroup($data) {
         $this->db->query("
             INSERT INTO t_sport_competition_group (
@@ -111,6 +106,7 @@ class CompetitionGroup {
                 modified_at     = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
+        unset($data['code']); // le code n'est pas modifiable : absent de la requête UPDATE
         $this->bindParams($data);
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
@@ -118,8 +114,9 @@ class CompetitionGroup {
     }
 
     public function softDeleteGroup($id, $userId) {
-        $this->db->query("UPDATE t_sport_competition_group SET status_id = 2, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE id = :id");
+        $this->db->query("UPDATE t_sport_competition_group SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE id = :id");
         $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::DRAFT);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
@@ -136,6 +133,6 @@ class CompetitionGroup {
         $this->db->bind(':parent_group_id', !empty($data['parent_group_id']) ? (int)$data['parent_group_id'] : null);
         $this->db->bind(':name',            trim($data['name']));
         $this->db->bind(':group_order',     !empty($data['group_order']) ? (int)$data['group_order'] : 1);
-        $this->db->bind(':status_id',       !empty($data['status_id'])   ? (int)$data['status_id']   : 1);
+        $this->db->bind(':status_id',       \Core\Status::fromInput($data['status_id'] ?? null, \Core\Status::VAL));
     }
 }

@@ -30,7 +30,7 @@ class Team {
             JOIN t_sport_section sec ON t.section_id = sec.id
             JOIN t_sport_club c ON sec.club_id = c.id
             JOIN t_sport_sport s ON sec.sport_id = s.id
-            LEFT JOIN t_sport_team_status ts ON t.status_id = ts.id
+            LEFT JOIN t_system_status     ts ON t.status_id = ts.id
             WHERE 1=1
         ";
 
@@ -91,7 +91,7 @@ class Team {
             JOIN t_sport_section sec ON t.section_id = sec.id
             JOIN t_sport_club c ON sec.club_id = c.id
             JOIN t_sport_sport s ON sec.sport_id = s.id
-            LEFT JOIN t_sport_team_status ts ON t.status_id = ts.id
+            LEFT JOIN t_system_status     ts ON t.status_id = ts.id
             LEFT JOIN t_user_user u_c ON t.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON t.modified_by = u_m.id
             WHERE t.id = :id
@@ -122,7 +122,7 @@ class Team {
             JOIN t_sport_section sec ON t.section_id = sec.id
             JOIN t_sport_club c ON sec.club_id = c.id
             JOIN t_sport_sport s ON sec.sport_id = s.id
-            LEFT JOIN t_sport_team_status ts ON t.status_id = ts.id
+            LEFT JOIN t_system_status     ts ON t.status_id = ts.id
             LEFT JOIN t_user_user u_c ON t.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON t.modified_by = u_m.id
             WHERE t.code = :code
@@ -149,14 +149,6 @@ class Team {
             JOIN t_sport_sport s ON sec.sport_id = s.id
             ORDER BY c.name ASC, s.name ASC
         ");
-        return $this->db->resultSet();
-    }
-
-    /**
-     * Récupère la liste des statuts d'équipe
-     */
-    public function getAllStatuses() {
-        $this->db->query("SELECT * FROM t_sport_team_status ORDER BY id ASC");
         return $this->db->resultSet();
     }
 
@@ -199,6 +191,7 @@ class Team {
             WHERE id = :id
         ");
 
+        unset($data['code']); // le code n'est pas modifiable : absent de la requête UPDATE
         $this->bindTeamParams($data);
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
@@ -212,12 +205,30 @@ class Team {
     public function softDeleteTeam($id, $userId) {
         $this->db->query("
             UPDATE t_sport_team
-            SET status_id = 2,
+            SET status_id = :status,
                 modified_by = :user,
                 modified_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
         $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::DRAFT);
+        $this->db->bind(':user', $userId);
+        return $this->db->execute();
+    }
+
+    /**
+     * Publie l'élément (statut valide)
+     */
+    public function activateTeam($id, $userId) {
+        $this->db->query("
+            UPDATE t_sport_team
+            SET status_id = :status,
+                modified_by = :user,
+                modified_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+        ");
+        $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::VAL);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
@@ -244,6 +255,6 @@ class Team {
         $this->db->bind(':gender', !empty($data['gender']) ? trim($data['gender']) : 'M');
         $this->db->bind(':category', !empty($data['category']) ? trim($data['category']) : 'Senior');
         $this->db->bind(':level', !empty($data['level']) ? trim($data['level']) : 'National');
-        $this->db->bind(':status_id', !empty($data['status_id']) ? (int)$data['status_id'] : 1);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
     }
 }

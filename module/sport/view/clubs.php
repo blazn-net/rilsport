@@ -138,8 +138,10 @@ $listConfig = [
     'actions' => [
         'editUrl'        => URLROOT . '/sport/club/edit/{code}',
         'disableUrl'     => URLROOT . '/sport/club/delete/{id}',
+        'activateUrl'    => URLROOT . '/sport/club/activate/{id}',
         'deleteUrl'      => URLROOT . '/sport/club/delete/{id}?force=1',
         'disableConfirm' => $data['txt']['CLUB_DELETE_CONFIRM'] ?? 'CLUB_DELETE_CONFIRM',
+        'activateConfirm'=> $data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE',
         'deleteConfirm'  => 'Voulez-vous supprimer définitivement ce club ?',
     ],
 ];

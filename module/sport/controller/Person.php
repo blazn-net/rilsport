@@ -112,7 +112,8 @@ class Person extends EntityController {
 
                 if ($targetId) {
                     $this->personModel->softDeletePerson($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SPORT_MSG_PERSON_DEACTIVATED'] ?? 'SPORT_MSG_PERSON_DEACTIVATED';
+                    $row = $this->personModel->getPersonById($targetId);
+                    $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, ($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''), $txt);
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
@@ -138,7 +139,8 @@ class Person extends EntityController {
 
                 if ($targetId) {
                     $this->personModel->activatePerson($targetId, $userId);
-                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'SYS_MSG_ACTIVATED';
+                    $row = $this->personModel->getPersonById($targetId);
+                    $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, ($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''), $txt);
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();

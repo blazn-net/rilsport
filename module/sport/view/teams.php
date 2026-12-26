@@ -170,10 +170,11 @@ $listConfig = [
     'actions' => [
         'editUrl'        => URLROOT . '/sport/team/edit/{code}',
         'disableUrl'     => URLROOT . '/sport/team/delete/{id}',
+        'activateUrl'    => URLROOT . '/sport/team/activate/{id}',
         'deleteUrl'      => URLROOT . '/sport/team/delete/{id}?force=1',
         'disableConfirm' => $data['txt']['TEAM_DELETE_CONFIRM'] ?? 'TEAM_DELETE_CONFIRM',
+        'activateConfirm'=> $data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE',
         'deleteConfirm'  => 'Voulez-vous vraiment supprimer définitivement cette équipe ?',
-        // Pas de activateUrl : comme dans l'original, aucune réactivation proposée depuis la liste.
     ],
 ];
 

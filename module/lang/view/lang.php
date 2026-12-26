@@ -53,14 +53,13 @@ $formConfig = [
             <small class="fg-gray d-block mt-1"><?php echo $data['txt']['LANG_FLAG_HELP'] ?? 'LANG_FLAG_HELP'; ?></small>
         </div>
 
-        <?php if ($mode === 'edit'): ?>
+        <!-- Statut (création et modification) -->
         <div class="form-group mb-3">
             <label class="text-bold"><?php echo $data['txt']['LANG_STATUS'] ?? 'LANG_STATUS'; ?></label>
             <select name="status_id" data-role="select">
                 <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
             </select>
         </div>
-        <?php endif; ?>
     <?php }
 ];
 

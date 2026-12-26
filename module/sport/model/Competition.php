@@ -27,7 +27,7 @@ class Competition
                    (SELECT COUNT(*) FROM t_sport_competition_edition e WHERE e.competition_id = c.id) AS editions_count
             FROM t_sport_competition c
             LEFT JOIN t_sport_competition_type   ct ON c.type_code  = ct.code
-            LEFT JOIN t_sport_competition_status cs ON c.status_id  = cs.id
+            LEFT JOIN t_system_status            cs ON c.status_id  = cs.id
             LEFT JOIN t_sport_sport              s  ON c.sport_id   = s.id
             LEFT JOIN t_zone_zone                z  ON z.country_code = c.country_code AND z.type_code = 'country'
             WHERE 1=1
@@ -76,7 +76,7 @@ class Competition
                    u_m.username AS modified_by_name
             FROM t_sport_competition c
             LEFT JOIN t_sport_competition_type   ct ON c.type_code  = ct.code
-            LEFT JOIN t_sport_competition_status cs ON c.status_id  = cs.id
+            LEFT JOIN t_system_status            cs ON c.status_id  = cs.id
             LEFT JOIN t_sport_sport              s  ON c.sport_id   = s.id
             LEFT JOIN t_zone_zone                z  ON z.country_code = c.country_code AND z.type_code = 'country'
             LEFT JOIN t_user_user               u_c ON c.created_by  = u_c.id
@@ -103,7 +103,7 @@ class Competition
                    u_m.username AS modified_by_name
             FROM t_sport_competition c
             LEFT JOIN t_sport_competition_type   ct ON c.type_code  = ct.code
-            LEFT JOIN t_sport_competition_status cs ON c.status_id  = cs.id
+            LEFT JOIN t_system_status            cs ON c.status_id  = cs.id
             LEFT JOIN t_sport_sport              s  ON c.sport_id   = s.id
             LEFT JOIN t_zone_zone                z  ON z.country_code = c.country_code AND z.type_code = 'country'
             LEFT JOIN t_user_user               u_c ON c.created_by  = u_c.id
@@ -125,7 +125,7 @@ class Competition
                    se.name      AS season_name,
                    (SELECT COUNT(*) FROM t_sport_competition_edition sub WHERE sub.parent_edition_id = e.id) AS sub_editions_count
             FROM t_sport_competition_edition e
-            LEFT JOIN t_sport_competition_status cs ON e.status_id = cs.id
+            LEFT JOIN t_system_status            cs ON e.status_id = cs.id
             LEFT JOIN t_sport_season             se ON e.season_id = se.id
             WHERE e.competition_id = :competition_id
               AND e.parent_edition_id IS NULL
@@ -141,15 +141,6 @@ class Competition
     public function getAllTypes()
     {
         $this->db->query("SELECT * FROM t_sport_competition_type ORDER BY code ASC");
-        return $this->db->resultSet();
-    }
-
-    /**
-     * Récupère tous les statuts
-     */
-    public function getAllStatuses()
-    {
-        $this->db->query("SELECT * FROM t_sport_competition_status ORDER BY id ASC");
         return $this->db->resultSet();
     }
 
@@ -239,10 +230,27 @@ class Competition
     {
         $this->db->query("
             UPDATE t_sport_competition
-            SET status_id = 2, modified_by = :user, modified_at = CURRENT_TIMESTAMP
+            SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
         $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::DRAFT);
+        $this->db->bind(':user', $userId);
+        return $this->db->execute();
+    }
+
+    /**
+     * Publie l'élément (statut valide)
+     */
+    public function activateCompetition($id, $userId)
+    {
+        $this->db->query("
+            UPDATE t_sport_competition
+            SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+        ");
+        $this->db->bind(':id', $id);
+        $this->db->bind(':status', \Core\Status::VAL);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
@@ -272,7 +280,7 @@ class Competition
         $this->db->bind(':type_code', trim($data['type_code']));
         $this->db->bind(':country_code', !empty($data['country_code']) ? strtoupper(trim($data['country_code'])) : null);
         $this->db->bind(':description', !empty($data['description']) ? trim($data['description']) : null);
-        $this->db->bind(':status_id', !empty($data['status_id']) ? (int) $data['status_id'] : 1);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
         if (array_key_exists('logo', $data)) {
             $this->db->bind(':logo', !empty($data['logo']) ? trim($data['logo']) : null);
         }

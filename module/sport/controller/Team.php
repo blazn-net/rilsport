@@ -64,7 +64,7 @@ class Team extends EntityController {
                 'gender'     => trim($_POST['gender'] ?? 'M'),
                 'category'   => trim($_POST['category'] ?? 'Senior'),
                 'level'      => trim($_POST['level'] ?? 'National'),
-                'status_id'  => isset($_POST['status_id']) ? (int)$_POST['status_id'] : 1,
+                'status_id'  => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by' => $_SESSION['user_id'] ?? null,
                 'modified_by'=> $_SESSION['user_id'] ?? null
             ];
@@ -88,7 +88,6 @@ class Team extends EntityController {
         }
 
         $allSections = $this->teamModel->getAllSections();
-        $statuses    = $this->teamModel->getAllStatuses();
 
         $title = $id
             ? ($isAdmin
@@ -101,7 +100,6 @@ class Team extends EntityController {
             'title'       => $title . ' - ' . SITENAME,
             'team'        => $teamData ? (object) $teamData : null,
             'allSections' => $allSections,
-            'statuses'    => $statuses,
             'mode'        => $mode,
             'isAdmin'     => $isAdmin,
             'error'       => $_SESSION['flash_error'] ?? '',
@@ -130,8 +128,28 @@ class Team extends EntityController {
             $_SESSION['flash_message'] = $txt['TEAM_MSG_DELETED'] ?? 'TEAM_MSG_DELETED';
         } else {
             $this->teamModel->softDeleteTeam((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['TEAM_MSG_DEACTIVATED'] ?? 'TEAM_MSG_DEACTIVATED';
+            $row = $this->teamModel->getTeamById((int)$id);
+            $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $row['name'] ?? '', $txt);
         }
+
+        $this->redirect('sport/teams');
+    }
+
+    /**
+     * Publie l'élément (statut valide). Appelé en POST depuis la liste.
+     */
+    public function activate($id = null) {
+        $txt     = $this->loadLanguages(['sport']);
+        $isAdmin = $this->isAdmin();
+
+        if (!$isAdmin || !$id) {
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+        }
+
+        $userId = $_SESSION['user_id'] ?? null;
+        $this->teamModel->activateTeam((int)$id, $userId);
+        $row = $this->teamModel->getTeamById((int)$id);
+        $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $row['name'] ?? '', $txt);
 
         $this->redirect('sport/teams');
     }

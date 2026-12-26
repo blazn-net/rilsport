@@ -104,7 +104,7 @@ class CompetitionEntry {
         $this->db->bind(':team_id',     (int)$data['team_id']);
         $this->db->bind(':group_id',    !empty($data['group_id'])    ? (int)$data['group_id']    : null);
         $this->db->bind(':entry_order', !empty($data['entry_order']) ? (int)$data['entry_order'] : 1);
-        $this->db->bind(':status_id',   !empty($data['status_id'])   ? (int)$data['status_id']   : 1);
+        $this->db->bind(':status_id',   \Core\Status::fromInput($data['status_id'] ?? null, \Core\Status::VAL));
         $this->db->bind(':created_by',  $data['created_by'] ?? null);
         $row = $this->db->single();
         return $row['id'] ?? false;
@@ -144,7 +144,7 @@ class CompetitionEntry {
                     'team_id'     => $teamId,
                     'group_id'    => $groupId,
                     'entry_order' => $nextOrder++,
-                    'status_id'   => 1,
+                    'status_id'   => \Core\Status::VAL,
                     'created_by'  => $userId,
                 ]);
                 $added++;

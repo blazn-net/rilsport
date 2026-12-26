@@ -152,11 +152,7 @@
                     <div class="p-3 border bd-default border-radius-4 mb-4">
                         <h5 class="mb-3">Statut</h5>
                         <select name="status_id" id="group-status" data-role="select">
-                            <?php foreach ($data['statuses'] as $st): ?>
-                            <option value="<?php echo (int)$st['id']; ?>" <?php echo (isset($data['group']->status_id) && $data['group']->status_id == $st['id']) ? 'selected' : (($st['id']==1)?'selected':''); ?>>
-                                <?php echo htmlspecialchars($data['txt'][$st['text_code']] ?? $st['text_code']); ?>
-                            </option>
-                            <?php endforeach; ?>
+                            <?php echo \Core\Status::options($data['group']->status_id ?? null, $data['txt'], \Core\Status::VAL); ?>
                         </select>
                     </div>
                 </div>

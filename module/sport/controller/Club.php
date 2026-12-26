@@ -132,7 +132,7 @@ class Club extends EntityController {
                 'email'           => trim($_POST['email'] ?? ''),
                 'phone'           => trim($_POST['phone'] ?? ''),
                 'description'     => trim($_POST['description'] ?? ''),
-                'status_id'       => isset($_POST['status_id']) ? (int)$_POST['status_id'] : 1,
+                'status_id'       => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by'      => $_SESSION['user_id'] ?? null,
                 'modified_by'     => $_SESSION['user_id'] ?? null
             ];
@@ -159,7 +159,6 @@ class Club extends EntityController {
 
         $allSports     = $this->sportModel->getAllSports();
         $allCountries  = $this->clubModel->getAllCountries();
-        $statuses      = $this->clubModel->getAllStatuses();
         $activeSectionSportIds = array_map(function($sec) {
             return (int)$sec['sport_id'];
         }, $sections);
@@ -178,7 +177,6 @@ class Club extends EntityController {
             'activeSportIds'  => $activeSectionSportIds,
             'allSports'       => $allSports,
             'allCountries'    => $allCountries,
-            'statuses'        => $statuses,
             'mode'            => $mode,
             'isAdmin'         => $isAdmin,
             'error'           => $_SESSION['flash_error'] ?? '',
@@ -207,8 +205,28 @@ class Club extends EntityController {
             $_SESSION['flash_message'] = $txt['CLUB_MSG_DELETED'] ?? 'CLUB_MSG_DELETED';
         } else {
             $this->clubModel->softDeleteClub((int)$id, $userId);
-            $_SESSION['flash_message'] = $txt['CLUB_MSG_DEACTIVATED'] ?? 'CLUB_MSG_DEACTIVATED';
+            $row = $this->clubModel->getClubById((int)$id);
+            $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::DRAFT, $row['name'] ?? '', $txt);
         }
+
+        $this->redirect('sport/clubs');
+    }
+
+    /**
+     * Publie l'élément (statut valide). Appelé en POST depuis la liste.
+     */
+    public function activate($id = null) {
+        $txt     = $this->loadLanguages(['sport']);
+        $isAdmin = $this->isAdmin();
+
+        if (!$isAdmin || !$id) {
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+        }
+
+        $userId = $_SESSION['user_id'] ?? null;
+        $this->clubModel->activateClub((int)$id, $userId);
+        $row = $this->clubModel->getClubById((int)$id);
+        $_SESSION['flash_message'] = \Core\Status::changedMessage(\Core\Status::VAL, $row['name'] ?? '', $txt);
 
         $this->redirect('sport/clubs');
     }

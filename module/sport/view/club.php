@@ -193,19 +193,13 @@ $formConfig = [
                         <?php endif; ?>
                     </div>
 
-                    <!-- Statut (en edit) -->
-                    <?php if ($mode === 'edit'): ?>
+                    <!-- Statut (création et modification) -->
                     <div class="form-group mb-3">
                         <label class="text-bold"><?php echo $data['txt']['CLUB_STATUS'] ?? 'CLUB_STATUS'; ?></label>
                         <select name="status_id" data-role="select">
-                            <?php foreach ($data['statuses'] as $st): ?>
-                                <option value="<?php echo htmlspecialchars($st['id']); ?>" <?php echo ($item && (int)$item->status_id === (int)$st['id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($data['txt'][$st['text_code']] ?? $st['text_code']); ?>
-                                </option>
-                            <?php endforeach; ?>
+                            <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
                         </select>
                     </div>
-                    <?php endif; ?>
                 </div>
             </div>
 
