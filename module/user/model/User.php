@@ -27,22 +27,6 @@ class User
         return $roles;
     }
 
-    // Récupérer tous les statuts d'utilisateurs disponibles
-    public function getUserStatuses()
-    {
-        $this->db->query('SELECT id, text_code FROM t_user_user_status');
-        $res      = $this->db->resultSet();
-        $statuses = [];
-        if ($res) {
-            foreach ($res as $s) {
-                $statusId          = is_object($s) ? $s->id : $s['id'];
-                $textCode          = is_object($s) ? $s->text_code : $s['text_code'];
-                $statuses[$statusId] = $textCode;
-            }
-        }
-        return $statuses;
-    }
-
     // Récupérer les rôles d'un utilisateur (seulement les IDs)
     public function getUserRoles($userId)
     {
@@ -153,7 +137,7 @@ class User
         $this->db->bind(':password', $data['password']);
         $this->db->bind(':nom', !empty($data['nom']) ? $data['nom'] : null);
         $this->db->bind(':prenom', !empty($data['prenom']) ? $data['prenom'] : null);
-        $this->db->bind(':status_id', $data['status_id'] ?? 2);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
 
         try {
             if ($this->db->execute()) {
@@ -184,7 +168,7 @@ class User
         $this->db->bind(':email', $data['email']);
         $this->db->bind(':nom', !empty($data['nom']) ? $data['nom'] : null);
         $this->db->bind(':prenom', !empty($data['prenom']) ? $data['prenom'] : null);
-        $this->db->bind(':status_id', $data['status_id'] ?? 2);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
         $this->db->bind(':id', $data['id']);
 
         if ($this->db->execute()) {
@@ -219,19 +203,19 @@ class User
         return false;
     }
 
-    // Désactiver un utilisateur (status_id = 2)
+    // Mettre un utilisateur en brouillon (Status::DRAFT) : il ne peut plus se connecter
     public function disableUser($id, $userId = null)
     {
-        $this->db->query('UPDATE t_user_user SET status_id = 2, modified_by = :userId, modified_at = CURRENT_TIMESTAMP WHERE id = :id');
+        $this->db->query('UPDATE t_user_user SET status_id = ' . \Core\Status::DRAFT . ', modified_by = :userId, modified_at = CURRENT_TIMESTAMP WHERE id = :id');
         $this->db->bind(':id', $id);
         $this->db->bind(':userId', $userId);
         return $this->db->execute();
     }
 
-    // Réactiver un utilisateur (status_id = 1)
+    // Publier un utilisateur (Status::VAL)
     public function activateUser($id, $userId = null)
     {
-        $this->db->query('UPDATE t_user_user SET status_id = 1, modified_by = :userId, modified_at = CURRENT_TIMESTAMP WHERE id = :id');
+        $this->db->query('UPDATE t_user_user SET status_id = ' . \Core\Status::VAL . ', modified_by = :userId, modified_at = CURRENT_TIMESTAMP WHERE id = :id');
         $this->db->bind(':id', $id);
         $this->db->bind(':userId', $userId);
         return $this->db->execute();

@@ -46,7 +46,7 @@ class Lang {
         $this->db->bind(':code', $data['lang_code']);
         $this->db->bind(':name', $data['lang_name']);
         $this->db->bind(':flag', $data['lang_flag']);
-        $this->db->bind(':status', $data['status_id']);
+        $this->db->bind(':status', \Core\Status::fromInput($data['status_id'] ?? null));
         $this->db->bind(':user', $data['user_id']);
         
         if ($this->db->execute()) {
@@ -78,20 +78,22 @@ class Lang {
         $this->db->bind(':code', $data['lang_code']);
         $this->db->bind(':name', $data['lang_name']);
         $this->db->bind(':flag', $data['lang_flag']);
-        $this->db->bind(':status', $data['status_id']);
+        $this->db->bind(':status', \Core\Status::fromInput($data['status_id'] ?? null));
         $this->db->bind(':user', $data['user_id']);
         return $this->db->execute();
     }
 
     public function softDeleteLang($code, $userId) {
-        $this->db->query("UPDATE t_lang_lang SET status_id = 2, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE lang_code = :code");
+        $this->db->query("UPDATE t_lang_lang SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE lang_code = :code");
+        $this->db->bind(':status', \Core\Status::DRAFT);
         $this->db->bind(':code', $code);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
 
     public function activateLang($code, $userId) {
-        $this->db->query("UPDATE t_lang_lang SET status_id = 1, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE lang_code = :code");
+        $this->db->query("UPDATE t_lang_lang SET status_id = :status, modified_by = :user, modified_at = CURRENT_TIMESTAMP WHERE lang_code = :code");
+        $this->db->bind(':status', \Core\Status::VAL);
         $this->db->bind(':code', $code);
         $this->db->bind(':user', $userId);
         return $this->db->execute();

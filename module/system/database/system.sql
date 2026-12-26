@@ -8,6 +8,7 @@
 --   4. Schéma : t_system_table, t_system_table_i18n
 --   5. Schéma : t_system_column, t_system_column_i18n
 --   6. Schéma : t_system_text_key, t_system_text (traductions UI fixes)
+--   6b. Schéma : t_system_status (statut commun 0 / 1) + conversion de t_lang_lang
 --   7. Données : métadonnées et leurs traductions i18n
 --   8. Données : traductions UI fixes (SYS_)
 --
@@ -148,6 +149,41 @@ CREATE TABLE IF NOT EXISTS t_system_text (
 
 
 -- ============================================================
+-- SCHÉMA : t_system_status (statut commun à tous les objets)
+--   0 = brouillon : visible par l'admin seul
+--   1 = valide    : visible par tout le monde
+-- Toutes les colonnes status_id des objets pointent vers cette table.
+-- Côté PHP : constantes Core\Status::DRAFT et Core\Status::VAL.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS t_system_status (
+    id        INT          PRIMARY KEY,
+    code      VARCHAR(20)  NOT NULL UNIQUE,
+    text_code VARCHAR(100) NOT NULL
+);
+
+INSERT INTO t_system_status (id, code, text_code) VALUES
+(0, 'DRAFT', 'SYS_STATUS_DRAFT'),
+(1, 'VAL',   'SYS_STATUS_VAL')
+ON CONFLICT (id) DO UPDATE SET
+    code      = EXCLUDED.code,
+    text_code = EXCLUDED.text_code;
+
+-- t_lang_lang est créée par lang.sql, exécuté avant system.sql : sa clé étrangère est ajoutée ici.
+-- t_lang_lang : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon)
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_lang_lang_status existe.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_lang_lang_status') THEN
+        UPDATE t_lang_lang SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_lang_lang ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_lang_lang ADD CONSTRAINT fk_lang_lang_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+
+-- ============================================================
 -- DONNÉES : métadonnées et traductions métier (_i18n)
 -- ============================================================
 
@@ -246,7 +282,8 @@ INSERT INTO t_system_text_key (text_code) VALUES
 ('SYS_CONFIRM_ACTIVATE'), ('SYS_CONFIRM_DISABLE'), ('SYS_CONFIRM_DELETE'),
 ('SYS_ERR_CSRF'),
 ('SYS_ERR_ADMIN_ONLY'), ('SYS_ERR_LOGIN_REQUIRED'), ('SYS_ERR_REGISTRATION_CLOSED'),
-('SYS_ERR_TITLE'), ('SYS_ERR_TITLE_403'), ('SYS_ERR_TITLE_404')
+('SYS_ERR_TITLE'), ('SYS_ERR_TITLE_403'), ('SYS_ERR_TITLE_404'),
+('SYS_STATUS_DRAFT'), ('SYS_STATUS_VAL')
 ON CONFLICT (text_code) DO NOTHING;
 
 INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
@@ -299,9 +336,9 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_BTN_EDIT',                'fr', 'Modifier'),
 ('SYS_BTN_EDIT',                'en', 'Edit'),
 ('SYS_BTN_EDIT',                'es', 'Editar'),
-('SYS_BTN_DISABLE',             'fr', 'Désactiver'),
-('SYS_BTN_DISABLE',             'en', 'Disable'),
-('SYS_BTN_DISABLE',             'es', 'Desactivar'),
+('SYS_BTN_DISABLE',             'fr', 'Mettre en brouillon'),
+('SYS_BTN_DISABLE',             'en', 'Set to draft'),
+('SYS_BTN_DISABLE',             'es', 'Pasar a borrador'),
 ('SYS_BTN_DELETE',              'fr', 'Supprimer'),
 ('SYS_BTN_DELETE',              'en', 'Delete'),
 ('SYS_BTN_DELETE',              'es', 'Eliminar'),
@@ -323,12 +360,12 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_BTN_ADD',                 'fr', 'Ajouter'),
 ('SYS_BTN_ADD',                 'en', 'Add'),
 ('SYS_BTN_ADD',                 'es', 'Añadir'),
-('SYS_BTN_ACTIVATE',            'fr', 'Réactiver'),
-('SYS_BTN_ACTIVATE',            'en', 'Activate'),
-('SYS_BTN_ACTIVATE',            'es', 'Reactivar'),
-('SYS_MSG_ACTIVATED',           'fr', 'Élément réactivé avec succès.'),
-('SYS_MSG_ACTIVATED',           'en', 'Item reactivated successfully.'),
-('SYS_MSG_ACTIVATED',           'es', 'Elemento reactivado con éxito.'),
+('SYS_BTN_ACTIVATE',            'fr', 'Publier'),
+('SYS_BTN_ACTIVATE',            'en', 'Publish'),
+('SYS_BTN_ACTIVATE',            'es', 'Publicar'),
+('SYS_MSG_ACTIVATED',           'fr', 'Élément publié.'),
+('SYS_MSG_ACTIVATED',           'en', 'Item published.'),
+('SYS_MSG_ACTIVATED',           'es', 'Elemento publicado.'),
 ('SYS_SEARCH_PLACEHOLDER',      'fr', 'Rechercher...'),
 ('SYS_SEARCH_PLACEHOLDER',      'en', 'Search...'),
 ('SYS_SEARCH_PLACEHOLDER',      'es', 'Buscar...'),
@@ -344,12 +381,12 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_COL_ACTIONS',             'fr', 'Actions'),
 ('SYS_COL_ACTIONS',             'en', 'Actions'),
 ('SYS_COL_ACTIONS',             'es', 'Acciones'),
-('SYS_CONFIRM_ACTIVATE',        'fr', 'Voulez-vous vraiment réactiver cet élément ?'),
-('SYS_CONFIRM_ACTIVATE',        'en', 'Do you really want to reactivate this item?'),
-('SYS_CONFIRM_ACTIVATE',        'es', '¿Realmente desea reactivar este elemento?'),
-('SYS_CONFIRM_DISABLE',         'fr', 'Voulez-vous vraiment désactiver cet élément ?'),
-('SYS_CONFIRM_DISABLE',         'en', 'Do you really want to disable this item?'),
-('SYS_CONFIRM_DISABLE',         'es', '¿Realmente desea desactivar este elemento?'),
+('SYS_CONFIRM_ACTIVATE',        'fr', 'Publier cet élément ? Il sera visible par tout le monde.'),
+('SYS_CONFIRM_ACTIVATE',        'en', 'Publish this item? It will be visible to everyone.'),
+('SYS_CONFIRM_ACTIVATE',        'es', '¿Publicar este elemento? Será visible para todos.'),
+('SYS_CONFIRM_DISABLE',         'fr', 'Remettre cet élément en brouillon ? Seul l''administrateur le verra.'),
+('SYS_CONFIRM_DISABLE',         'en', 'Set this item back to draft? Only the administrator will see it.'),
+('SYS_CONFIRM_DISABLE',         'es', '¿Volver a poner este elemento en borrador? Solo el administrador lo verá.'),
 ('SYS_CONFIRM_DELETE',          'fr', 'Voulez-vous vraiment supprimer définitivement cet élément ?'),
 ('SYS_CONFIRM_DELETE',          'en', 'Do you really want to permanently delete this item?'),
 ('SYS_CONFIRM_DELETE',          'es', '¿Realmente desea eliminar permanentemente este elemento?'),
@@ -373,7 +410,13 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_ERR_TITLE_403',            'es', 'Acceso denegado'),
 ('SYS_ERR_TITLE_404',            'fr', 'Page introuvable'),
 ('SYS_ERR_TITLE_404',            'en', 'Page not found'),
-('SYS_ERR_TITLE_404',            'es', 'Página no encontrada')
+('SYS_ERR_TITLE_404',            'es', 'Página no encontrada'),
+('SYS_STATUS_DRAFT',             'fr', 'Brouillon'),
+('SYS_STATUS_DRAFT',             'en', 'Draft'),
+('SYS_STATUS_DRAFT',             'es', 'Borrador'),
+('SYS_STATUS_VAL',               'fr', 'Valide'),
+('SYS_STATUS_VAL',               'en', 'Valid'),
+('SYS_STATUS_VAL',               'es', 'Válido')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
@@ -386,8 +429,6 @@ INSERT INTO t_system_text_key (text_code) VALUES
 ('SYS_ACCOUNT'),
 ('SYS_ADMINISTRATION'),
 ('SYS_NAV_SYSTEM'),
-('SYS_ACTIVE'),
-('SYS_INACTIVE'),
 ('SYS_ADD_TITLE'),
 ('SYS_EDIT_TITLE'),
 ('SYS_BTN_BACK'),
@@ -417,12 +458,6 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_NAV_SYSTEM',       'fr', 'Système'),
 ('SYS_NAV_SYSTEM',       'en', 'System'),
 ('SYS_NAV_SYSTEM',       'es', 'Sistema'),
-('SYS_ACTIVE',           'fr', 'Actif'),
-('SYS_ACTIVE',           'en', 'Active'),
-('SYS_ACTIVE',           'es', 'Activo'),
-('SYS_INACTIVE',         'fr', 'Inactif'),
-('SYS_INACTIVE',         'en', 'Inactive'),
-('SYS_INACTIVE',         'es', 'Inactivo'),
 ('SYS_ADD_TITLE',        'fr', 'Ajouter'),
 ('SYS_ADD_TITLE',        'en', 'Add'),
 ('SYS_ADD_TITLE',        'es', 'Añadir'),
@@ -476,3 +511,7 @@ INSERT INTO t_system_text (text_code, lang_code, text_label) VALUES
 ('SYS_MODIFIED_BY',      'es', 'Modificado por')
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
+
+-- Nettoyage : libellés Actif / Inactif remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
+-- La suppression d'une clé supprime aussi ses traductions (ON DELETE CASCADE).
+DELETE FROM t_system_text_key WHERE text_code IN ('SYS_ACTIVE', 'SYS_INACTIVE');

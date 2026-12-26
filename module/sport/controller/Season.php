@@ -55,7 +55,7 @@ class Season extends EntityController {
                 'name'        => trim($_POST['name'] ?? ''),
                 'date_start'  => trim($_POST['date_start'] ?? ''),
                 'date_end'    => trim($_POST['date_end'] ?? ''),
-                'status_id'   => isset($_POST['status_id']) ? (int)$_POST['status_id'] : 1,
+                'status_id'   => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by'  => $_SESSION['user_id'] ?? null,
                 'modified_by' => $_SESSION['user_id'] ?? null
             ];

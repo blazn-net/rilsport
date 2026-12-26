@@ -60,7 +60,6 @@ class Users extends ListController
             [
                 'users'              => $users,
                 'available_roles'    => $this->userModel->getAllRoles(),
-                'available_statuses' => $this->userModel->getUserStatuses(),
             ]
         );
 

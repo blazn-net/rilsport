@@ -86,7 +86,7 @@ class Zone extends Controller {
             $parentId    = !empty($_POST['parent_id']) ? (int) $_POST['parent_id'] : null;
             $countryCode = !empty($_POST['country_code']) ? strtoupper(trim($_POST['country_code'])) : null;
             $geonamesId  = !empty($_POST['geonames_id']) ? (int) $_POST['geonames_id'] : null;
-            $statusId    = isset($_POST['status_id']) ? (int) $_POST['status_id'] : 1;
+            $statusId    = \Core\Status::fromInput($_POST['status_id'] ?? null, \Core\Status::VAL);
             $namesI18n   = $_POST['name'] ?? [];
 
             // Si le nom par défaut est vide, utiliser la valeur dans la langue courante
@@ -183,7 +183,7 @@ class Zone extends Controller {
             $parentId    = !empty($_POST['parent_id']) ? (int) $_POST['parent_id'] : null;
             $countryCode = !empty($_POST['country_code']) ? strtoupper(trim($_POST['country_code'])) : null;
             $geonamesId  = !empty($_POST['geonames_id']) ? (int) $_POST['geonames_id'] : null;
-            $statusId    = isset($_POST['status_id']) ? (int) $_POST['status_id'] : 1;
+            $statusId    = \Core\Status::fromInput($_POST['status_id'] ?? null, \Core\Status::VAL);
             $namesI18n   = $_POST['name'] ?? [];
 
             if (empty($nameDefault) && !empty($namesI18n[$langCode])) {
@@ -263,7 +263,7 @@ class Zone extends Controller {
     }
 
     // -------------------------------------------------------
-    // disable($id) : désactiver une zone (status_id = 2)
+    // disable($id) : mettre une zone en brouillon (Status::DRAFT)
     // -------------------------------------------------------
 
     public function disable(int $id) {
@@ -292,7 +292,7 @@ class Zone extends Controller {
     }
 
     // -------------------------------------------------------
-    // activate($id) : réactiver une zone (status_id = 1)
+    // activate($id) : publier une zone (Status::VAL)
     // -------------------------------------------------------
 
     public function activate(int $id) {

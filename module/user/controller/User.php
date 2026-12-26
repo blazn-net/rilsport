@@ -63,8 +63,7 @@ class User extends EntityController
             'id'                 => $id,
             'isAdmin'            => $isAdmin,
             'is_admin'           => $isAdmin,
-            'available_roles'    => $this->userModel->getAllRoles(),
-            'available_statuses' => $this->userModel->getUserStatuses()
+            'available_roles'    => $this->userModel->getAllRoles()
         ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -81,14 +80,14 @@ class User extends EntityController
             
             if ($isAdmin) {
                 $postData['roles']     = isset($_POST['roles']) && is_array($_POST['roles']) ? $_POST['roles'] : [];
-                $postData['status_id'] = isset($_POST['status_id']) ? (int) $_POST['status_id'] : 2;
+                $postData['status_id'] = \Core\Status::fromInput($_POST['status_id'] ?? null);
             } else {
                 if ($id) {
                     $postData['roles']     = $userObj ? ($userObj->roles ?? ['user']) : ['user'];
-                    $postData['status_id'] = $userObj ? ($userObj->status_id ?? 1) : 1;
+                    $postData['status_id'] = \Core\Status::fromInput($userObj->status_id ?? null);
                 } else {
                     $postData['roles']     = ['user'];
-                    $postData['status_id'] = 2;
+                    $postData['status_id'] = \Core\Status::DRAFT;
                 }
             }
 

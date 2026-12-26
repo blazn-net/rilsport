@@ -44,7 +44,7 @@ class Lang extends Controller {
                 'lang_code' => $id ? $id : trim($_POST['lang_code'] ?? ''),
                 'lang_name' => trim($_POST['lang_name'] ?? ''),
                 'lang_flag' => trim($_POST['lang_flag'] ?? ''),
-                'status_id' => isset($_POST['status_id']) ? (int) $_POST['status_id'] : ($id ? $langData['status_id'] : 1),
+                'status_id' => \Core\Status::fromInput($_POST['status_id'] ?? ($id ? $langData['status_id'] : null)),
                 'user_id'   => $_SESSION['user_id'] ?? 1
             ];
 

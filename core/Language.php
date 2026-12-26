@@ -104,7 +104,7 @@ class Language {
 
         $langs = [];
         try {
-            self::db()->query("SELECT lang_code, lang_name, lang_flag FROM t_lang_lang WHERE status_id = 1 ORDER BY lang_code ASC");
+            self::db()->query("SELECT lang_code, lang_name, lang_flag FROM t_lang_lang WHERE status_id = " . Status::VAL . " ORDER BY lang_code ASC");
             foreach (self::db()->resultSet() ?: [] as $row) {
                 // Ensure array shape if resultSet returns objects depending on PDO mode
                 $langs[] = is_object($row) ? (array) $row : $row;

@@ -8,27 +8,21 @@ Ce document définit les règles impératives applicables à la conception, la s
 
 Toute table représentant une entité de données ou un objet métier (ex: utilisateur, club, sport, zone, ville, rôle, etc.) **doit obligatoirement comporter une gestion de statut**.
 
-### Spécifications techniques
-1. **Colonne `status_id` :**
-   - Nom de colonne : `status_id INT NOT NULL DEFAULT [valeur_par_defaut]`
-   - Clé étrangère : Référence vers la table de statuts correspondante avec clause `ON DELETE RESTRICT`.
-
-2. **Table de statuts dédiée :**
-   - Chaque entité principale doit posséder sa table de statuts nommée : `t_[module]_[objet]_status`.
-   - Schéma standard d'une table de statuts :
-     ```sql
-     CREATE TABLE IF NOT EXISTS t_[module]_[objet]_status (
-         id        SERIAL       PRIMARY KEY,
-         text_code VARCHAR(100) NOT NULL UNIQUE
-     );
-     ```
-   - Le champ `text_code` pointe vers la clé de traduction UI correspondante dans `t_[module]_text_key` (ex: `USER_STATUS_ACTIVE`, `SPORT_STATUS_ARCHIVED`).
-
-3. **Statuts standards recommandés :**
-   - `1` : Actif / Active
-   - `2` : En attente / Pending
-   - `3` : Inactif / Suspendu / Disabled
-   - `4` : Archivé / Archived
+### Spécifications techniques (statut commun, décision du 26/12/2026)
+1. **Une seule table de statuts pour tous les objets : `t_system_status`** (module system).
+   - `0` = `DRAFT` (brouillon) : visible par l'admin seul.
+   - `1` = `VAL` (valide) : visible par tout le monde.
+   - Libellés : `SYS_STATUS_DRAFT` et `SYS_STATUS_VAL` (`t_system_text`).
+2. **Colonne `status_id` de chaque table d'objet :**
+   ```sql
+   status_id INT NOT NULL DEFAULT 0,
+   CONSTRAINT fk_[module]_[objet]_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT
+   ```
+   - Un nouvel objet est créé en brouillon (`0`) ; l'admin le publie (`1`).
+   - Les données de référence insérées par les scripts (langues, sports, zones…) précisent `status_id = 1`.
+   - La contrainte est **nommée** : un bloc de migration `DO $$ ... IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_...')` convertit une base existante une seule fois.
+3. **Côté PHP :** constantes `Core\Status::DRAFT` / `Core\Status::VAL`, jamais de `0` ou `1` en dur. `Status::fromInput()` pour lire une valeur reçue, `Status::options()` pour la liste déroulante, `Status::label()` pour le libellé.
+4. **Statuts propres à un objet** (match joué, club dissous, compétition archivée…) : pas pour l'instant ; ils seront ajoutés plus tard.
 
 ---
 
@@ -62,7 +56,7 @@ CREATE TABLE IF NOT EXISTS t_[module]_text (
   - `{OBJET}_BTN_...` : Bouton ou action (ex: `USER_BTN_INVITE`, `ZONE_BTN_IMPORT`).
   - `{OBJET}_ERR_...` : Message d'erreur (ex: `USER_ERR_NOT_FOUND`, `AUTH_ERR_PASSWORD`).
   - `{OBJET}_MSG_...` : Message d'information ou confirmation.
-  - `{OBJET}_STATUS_...` : Libellé de statut (ex: `USER_STATUS_ACTIVE`).
+  - `SYS_STATUS_...` : Libellé du statut commun (`SYS_STATUS_DRAFT`, `SYS_STATUS_VAL`).
 
 ### B. Traductions des Données Métiers Dynamiques (`_i18n`)
 Pour les objets dont le contenu textuel est éditable par les utilisateurs et traduisible dans plusieurs langues (ex: nom et description d'un sport, désignation d'un continent, titre d'une règle) :

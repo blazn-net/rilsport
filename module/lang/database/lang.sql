@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS t_lang_lang (
     lang_code   VARCHAR(5)  PRIMARY KEY,
     lang_name   VARCHAR(50) NOT NULL,
     lang_flag   VARCHAR(20) DEFAULT '',
-    status_id   INT         NOT NULL DEFAULT 1,
+    -- Statut commun (0 brouillon / 1 valide) : clé étrangère vers t_system_status ajoutée par system.sql
+    status_id   INT         NOT NULL DEFAULT 0,
     created_at  TIMESTAMP   DEFAULT CURRENT_TIMESTAMP,
     created_by  INT         DEFAULT NULL,
     modified_at TIMESTAMP   DEFAULT NULL,
@@ -138,10 +139,10 @@ CREATE TABLE IF NOT EXISTS t_lang_column_i18n (
 -- DONNÉES : langues initiales
 -- ============================================================
 
-INSERT INTO t_lang_lang (lang_code, lang_name, lang_flag) VALUES
-('fr', 'Français', 'fi-fr'),
-('en', 'English',  'fi-gb'),
-('es', 'Español',  'fi-es')
+INSERT INTO t_lang_lang (lang_code, lang_name, lang_flag, status_id) VALUES
+('fr', 'Français', 'fi-fr', 1),
+('en', 'English',  'fi-gb', 1),
+('es', 'Español',  'fi-es', 1)
 ON CONFLICT (lang_code) DO NOTHING;
 
 
@@ -206,8 +207,6 @@ INSERT INTO t_lang_text_key (text_code) VALUES
 ('LANG_FLAG_HELP'),
 ('LANG_NO_FLAG'),
 ('LANG_STATUS'),
-('LANG_ACTIVE'),
-('LANG_DRAFT'),
 ('LANG_UNKNOWN'),
 ('LANG_INFO_PANEL'),
 ('LANG_CREATED_AT'),
@@ -303,14 +302,6 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 ('LANG_STATUS',                  'en', 'Status'),
 ('LANG_STATUS',                  'es', 'Estado'),
 
-('LANG_ACTIVE',                  'fr', 'Actif'),
-('LANG_ACTIVE',                  'en', 'Active'),
-('LANG_ACTIVE',                  'es', 'Activo'),
-
-('LANG_DRAFT',                   'fr', 'Brouillon'),
-('LANG_DRAFT',                   'en', 'Draft'),
-('LANG_DRAFT',                   'es', 'Borrador'),
-
 ('LANG_UNKNOWN',                 'fr', 'Inconnu'),
 ('LANG_UNKNOWN',                 'en', 'Unknown'),
 ('LANG_UNKNOWN',                 'es', 'Desconocido'),
@@ -347,9 +338,9 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 ('LANG_MSG_LANG_ADDED',          'en', 'Language added successfully.'),
 ('LANG_MSG_LANG_ADDED',          'es', 'Idioma añadido con éxito.'),
 
-('LANG_SUCCESS_DEACTIVATE_LANG', 'fr', 'Langue désactivée avec succès.'),
-('LANG_SUCCESS_DEACTIVATE_LANG', 'en', 'Language deactivated successfully.'),
-('LANG_SUCCESS_DEACTIVATE_LANG', 'es', 'Idioma desactivado con éxito.'),
+('LANG_SUCCESS_DEACTIVATE_LANG', 'fr', 'Langue remise en brouillon.'),
+('LANG_SUCCESS_DEACTIVATE_LANG', 'en', 'Language set back to draft.'),
+('LANG_SUCCESS_DEACTIVATE_LANG', 'es', 'Idioma vuelto a borrador.'),
 
 ('LANG_ERR_DEACTIVATE_LANG',     'fr', 'Erreur lors de la désactivation de la langue : '),
 ('LANG_ERR_DEACTIVATE_LANG',     'en', 'Error deactivating the language: '),
@@ -363,25 +354,25 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 ('LANG_ERR_DELETE_LANG',         'en', 'Error permanently deleting the language: '),
 ('LANG_ERR_DELETE_LANG',         'es', 'Error al eliminar permanentemente el idioma: '),
 
-('LANG_DELETE_LANG_CONFIRM',     'fr', 'Êtes-vous sûr de vouloir désactiver cette langue ?'),
-('LANG_DELETE_LANG_CONFIRM',     'en', 'Are you sure you want to deactivate this language?'),
-('LANG_DELETE_LANG_CONFIRM',     'es', '¿Está seguro de que desea desactivar este idioma?'),
+('LANG_DELETE_LANG_CONFIRM',     'fr', 'Remettre cette langue en brouillon ? Elle ne sera plus proposée aux visiteurs.'),
+('LANG_DELETE_LANG_CONFIRM',     'en', 'Set this language back to draft? It will no longer be offered to visitors.'),
+('LANG_DELETE_LANG_CONFIRM',     'es', '¿Volver a poner este idioma en borrador? Ya no se ofrecerá a los visitantes.'),
 
 ('LANG_FORCE_DELETE_LANG_CONFIRM','fr', 'Êtes-vous sûr de vouloir supprimer définitivement cette langue ? Cette action est irréversible.'),
 ('LANG_FORCE_DELETE_LANG_CONFIRM','en', 'Are you sure you want to permanently delete this language? This action cannot be undone.'),
 ('LANG_FORCE_DELETE_LANG_CONFIRM','es', '¿Está seguro de que desea eliminar permanentemente este idioma? Esta acción es irreversible.'),
 
-('LANG_SUCCESS_ACTIVATE_LANG',    'fr', 'Langue réactivée avec succès.'),
-('LANG_SUCCESS_ACTIVATE_LANG',    'en', 'Language reactivated successfully.'),
-('LANG_SUCCESS_ACTIVATE_LANG',    'es', 'Idioma reactivado con éxito.'),
+('LANG_SUCCESS_ACTIVATE_LANG',    'fr', 'Langue publiée.'),
+('LANG_SUCCESS_ACTIVATE_LANG',    'en', 'Language published.'),
+('LANG_SUCCESS_ACTIVATE_LANG',    'es', 'Idioma publicado.'),
 
 ('LANG_ERR_ACTIVATE_LANG',        'fr', 'Erreur lors de la réactivation de la langue : '),
 ('LANG_ERR_ACTIVATE_LANG',        'en', 'Error reactivating the language: '),
 ('LANG_ERR_ACTIVATE_LANG',        'es', 'Error al reactivar el idioma: '),
 
-('LANG_ACTIVATE_LANG_CONFIRM',    'fr', 'Êtes-vous sûr de vouloir réactiver cette langue ?'),
-('LANG_ACTIVATE_LANG_CONFIRM',    'en', 'Are you sure you want to reactivate this language?'),
-('LANG_ACTIVATE_LANG_CONFIRM',    'es', '¿Está seguro de que desea reactivar este idioma?')
+('LANG_ACTIVATE_LANG_CONFIRM',    'fr', 'Publier cette langue ? Elle sera proposée aux visiteurs.'),
+('LANG_ACTIVATE_LANG_CONFIRM',    'en', 'Publish this language? It will be offered to visitors.'),
+('LANG_ACTIVATE_LANG_CONFIRM',    'es', '¿Publicar este idioma? Se ofrecerá a los visitantes.')
 
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
@@ -396,3 +387,6 @@ INSERT INTO t_lang_text (text_code, lang_code, text_label) VALUES
 ('LANG_ADD_LANG_TITLE',               'es', 'Añadir un idioma')
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
+
+-- Nettoyage : libellés de statut remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
+DELETE FROM t_lang_text_key WHERE text_code IN ('LANG_ACTIVE', 'LANG_DRAFT');

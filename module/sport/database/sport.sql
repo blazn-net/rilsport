@@ -48,11 +48,12 @@ CREATE TABLE IF NOT EXISTS t_sport_sport (
     name        VARCHAR(100) NOT NULL,
     description TEXT         DEFAULT NULL,
     icon        VARCHAR(50)  DEFAULT 'mif-trophy',
-    status_id   INT          NOT NULL DEFAULT 1,
+    status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by  INT          DEFAULT NULL,
     modified_at TIMESTAMP    DEFAULT NULL,
     modified_by INT          DEFAULT NULL,
+    CONSTRAINT fk_sport_sport_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id) ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id) ON DELETE SET NULL
 );
@@ -68,11 +69,12 @@ CREATE TABLE IF NOT EXISTS t_sport_season (
     name        VARCHAR(100) NOT NULL,
     date_start  DATE         NOT NULL,
     date_end    DATE         NOT NULL,
-    status_id   INT          NOT NULL DEFAULT 1,
+    status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by  INT          DEFAULT NULL,
     modified_at TIMESTAMP    DEFAULT NULL,
     modified_by INT          DEFAULT NULL,
+    CONSTRAINT fk_sport_season_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id) ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id) ON DELETE SET NULL
 );
@@ -96,15 +98,57 @@ CREATE TABLE IF NOT EXISTS t_sport_person (
     birth_date  DATE         DEFAULT NULL,
     nationality VARCHAR(50)  DEFAULT NULL,
     role_code   VARCHAR(50)  NOT NULL DEFAULT 'player',
-    status_id   INT          NOT NULL DEFAULT 1,
+    status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by  INT          DEFAULT NULL,
     modified_at TIMESTAMP    DEFAULT NULL,
     modified_by INT          DEFAULT NULL,
     FOREIGN KEY (role_code)   REFERENCES t_sport_person_role(code) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_person_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id) ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id) ON DELETE SET NULL
 );
+
+
+-- ============================================================
+-- MIGRATION : statut commun 0 / 1 (t_system_status, module system)
+-- ============================================================
+
+-- t_sport_sport : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon)
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_sport_sport_status existe.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_sport_status') THEN
+        UPDATE t_sport_sport SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_sport ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_sport ADD CONSTRAINT fk_sport_sport_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_season : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon)
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_sport_season_status existe.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_season_status') THEN
+        UPDATE t_sport_season SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_season ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_season ADD CONSTRAINT fk_sport_season_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_sport_person : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon)
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_sport_person_status existe.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_sport_person_status') THEN
+        UPDATE t_sport_person SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_sport_person ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_person ADD CONSTRAINT fk_sport_person_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
 
 
 -- ============================================================
@@ -483,8 +527,7 @@ INSERT INTO t_sport_sport (code, name, description, icon, status_id) VALUES
 ON CONFLICT (code) DO UPDATE SET
     name        = EXCLUDED.name,
     description = EXCLUDED.description,
-    icon        = EXCLUDED.icon,
-    status_id   = EXCLUDED.status_id;
+    icon        = EXCLUDED.icon;
 
 
 -- ============================================================
@@ -499,8 +542,7 @@ INSERT INTO t_sport_season (code, name, date_start, date_end, status_id) VALUES
 ON CONFLICT (code) DO UPDATE SET
     name       = EXCLUDED.name,
     date_start = EXCLUDED.date_start,
-    date_end   = EXCLUDED.date_end,
-    status_id  = EXCLUDED.status_id;
+    date_end   = EXCLUDED.date_end;
 
 
 -- ============================================================
@@ -518,8 +560,7 @@ ON CONFLICT (code) DO UPDATE SET
     gender      = EXCLUDED.gender,
     birth_date  = EXCLUDED.birth_date,
     nationality = EXCLUDED.nationality,
-    role_code   = EXCLUDED.role_code,
-    status_id   = EXCLUDED.status_id;
+    role_code   = EXCLUDED.role_code;
 
 
 -- ============================================================
@@ -743,8 +784,6 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('SPORT_DESCRIPTION'),
 ('SPORT_ICON'),
 ('SPORT_STATUS'),
-('SPORT_ACTIVE'),
-('SPORT_INACTIVE'),
 ('SPORT_CODE_LABEL'),
 ('SPORT_NAME_LABEL'),
 ('SPORT_DESCRIPTION_LABEL'),
@@ -881,14 +920,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_STATUS',              'en', 'Status'),
 ('SPORT_STATUS',              'es', 'Estado'),
 
-('SPORT_ACTIVE',              'fr', 'Actif'),
-('SPORT_ACTIVE',              'en', 'Active'),
-('SPORT_ACTIVE',              'es', 'Activo'),
-
-('SPORT_INACTIVE',            'fr', 'Inactif'),
-('SPORT_INACTIVE',            'en', 'Inactive'),
-('SPORT_INACTIVE',            'es', 'Inactivo'),
-
 ('SPORT_SEASON_DATE_START',    'fr', 'Début'),
 ('SPORT_SEASON_DATE_START',    'en', 'Start'),
 ('SPORT_SEASON_DATE_START',    'es', 'Inicio'),
@@ -1005,9 +1036,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_MSG_PERSON_UPDATED',   'en', 'Person updated successfully.'),
 ('SPORT_MSG_PERSON_UPDATED',   'es', 'Persona actualizada con éxito.'),
 
-('SPORT_MSG_PERSON_DEACTIVATED','fr', 'Personne désactivée.'),
-('SPORT_MSG_PERSON_DEACTIVATED','en', 'Person deactivated.'),
-('SPORT_MSG_PERSON_DEACTIVATED','es', 'Persona desactivada.'),
+('SPORT_MSG_PERSON_DEACTIVATED','fr', 'Personne remise en brouillon.'),
+('SPORT_MSG_PERSON_DEACTIVATED','en', 'Person set back to draft.'),
+('SPORT_MSG_PERSON_DEACTIVATED','es', 'Persona vuelta a borrador.'),
 
 ('SPORT_MSG_PERSON_DELETED',   'fr', 'Personne supprimée.'),
 ('SPORT_MSG_PERSON_DELETED',   'en', 'Person deleted.'),
@@ -1021,9 +1052,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_ERR_PERSON_CODE_EXISTS', 'en', 'A person with this code already exists.'),
 ('SPORT_ERR_PERSON_CODE_EXISTS', 'es', 'Ya existe una persona con este código.'),
 
-('SPORT_DELETE_PERSON_CONFIRM','fr', 'Voulez-vous vraiment désactiver cette personne ?'),
-('SPORT_DELETE_PERSON_CONFIRM','en', 'Are you sure you want to deactivate this person?'),
-('SPORT_DELETE_PERSON_CONFIRM','es', '¿Está seguro de que desea desactivar esta persona?'),
+('SPORT_DELETE_PERSON_CONFIRM','fr', 'Remettre cette personne en brouillon ? Seul l''administrateur la verra.'),
+('SPORT_DELETE_PERSON_CONFIRM','en', 'Set this person back to draft? Only the administrator will see them.'),
+('SPORT_DELETE_PERSON_CONFIRM','es', '¿Volver a poner esta persona en borrador? Solo el administrador la verá.'),
 
 -- Traductions Clubs & Sections
 ('SPORT_CLUBS_MGT',            'fr', 'Clubs'),
@@ -2562,12 +2593,12 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_STATUS_LABEL',                'fr', 'Statut'),
 ('SPORT_STATUS_LABEL',                'en', 'Status'),
 ('SPORT_STATUS_LABEL',                'es', 'Estado'),
-('SPORT_DELETE_SPORT_CONFIRM',        'fr', 'Voulez-vous vraiment désactiver ce sport ?'),
-('SPORT_DELETE_SPORT_CONFIRM',        'en', 'Do you really want to disable this sport?'),
-('SPORT_DELETE_SPORT_CONFIRM',        'es', '¿Realmente desea desactivar este deporte?'),
-('SPORT_DELETE_SEASON_CONFIRM',       'fr', 'Voulez-vous vraiment désactiver cette saison ?'),
-('SPORT_DELETE_SEASON_CONFIRM',       'en', 'Do you really want to disable this season?'),
-('SPORT_DELETE_SEASON_CONFIRM',       'es', '¿Realmente desea desactivar esta temporada?'),
+('SPORT_DELETE_SPORT_CONFIRM',        'fr', 'Remettre ce sport en brouillon ? Seul l''administrateur le verra.'),
+('SPORT_DELETE_SPORT_CONFIRM',        'en', 'Set this sport back to draft? Only the administrator will see it.'),
+('SPORT_DELETE_SPORT_CONFIRM',        'es', '¿Volver a poner este deporte en borrador? Solo el administrador lo verá.'),
+('SPORT_DELETE_SEASON_CONFIRM',       'fr', 'Remettre cette saison en brouillon ? Seul l''administrateur la verra.'),
+('SPORT_DELETE_SEASON_CONFIRM',       'en', 'Set this season back to draft? Only the administrator will see it.'),
+('SPORT_DELETE_SEASON_CONFIRM',       'es', '¿Volver a poner esta temporada en borrador? Solo el administrador la verá.'),
 ('SPORT_FORCE_DELETE_CONFIRM',        'fr', 'Voulez-vous vraiment supprimer définitivement cet élément ?'),
 ('SPORT_FORCE_DELETE_CONFIRM',        'en', 'Do you really want to permanently delete this item?'),
 ('SPORT_FORCE_DELETE_CONFIRM',        'es', '¿Realmente desea eliminar permanentemente este elemento?'),
@@ -2583,9 +2614,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_MSG_SPORT_UPDATED',           'fr', 'Sport mis à jour avec succès.'),
 ('SPORT_MSG_SPORT_UPDATED',           'en', 'Sport updated successfully.'),
 ('SPORT_MSG_SPORT_UPDATED',           'es', 'Deporte actualizado con éxito.'),
-('SPORT_MSG_SPORT_DEACTIVATED',       'fr', 'Sport désactivé.'),
-('SPORT_MSG_SPORT_DEACTIVATED',       'en', 'Sport disabled.'),
-('SPORT_MSG_SPORT_DEACTIVATED',       'es', 'Deporte desactivado.'),
+('SPORT_MSG_SPORT_DEACTIVATED',       'fr', 'Sport remis en brouillon.'),
+('SPORT_MSG_SPORT_DEACTIVATED',       'en', 'Sport set back to draft.'),
+('SPORT_MSG_SPORT_DEACTIVATED',       'es', 'Deporte vuelto a borrador.'),
 ('SPORT_MSG_SPORT_DELETED',           'fr', 'Sport supprimé.'),
 ('SPORT_MSG_SPORT_DELETED',           'en', 'Sport deleted.'),
 ('SPORT_MSG_SPORT_DELETED',           'es', 'Deporte eliminado.'),
@@ -2613,9 +2644,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_MSG_SEASON_UPDATED',          'fr', 'Saison mise à jour avec succès.'),
 ('SPORT_MSG_SEASON_UPDATED',          'en', 'Season updated successfully.'),
 ('SPORT_MSG_SEASON_UPDATED',          'es', 'Temporada actualizada con éxito.'),
-('SPORT_MSG_SEASON_DEACTIVATED',      'fr', 'Saison désactivée.'),
-('SPORT_MSG_SEASON_DEACTIVATED',      'en', 'Season disabled.'),
-('SPORT_MSG_SEASON_DEACTIVATED',      'es', 'Temporada desactivada.'),
+('SPORT_MSG_SEASON_DEACTIVATED',      'fr', 'Saison remise en brouillon.'),
+('SPORT_MSG_SEASON_DEACTIVATED',      'en', 'Season set back to draft.'),
+('SPORT_MSG_SEASON_DEACTIVATED',      'es', 'Temporada vuelta a borrador.'),
 ('SPORT_MSG_SEASON_DELETED',          'fr', 'Saison supprimée.'),
 ('SPORT_MSG_SEASON_DELETED',          'en', 'Season deleted.'),
 ('SPORT_MSG_SEASON_DELETED',          'es', 'Temporada eliminada.')
@@ -2727,3 +2758,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_PHASE_MSG_DELETED',              'es', 'Fase eliminada.')
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
+
+-- Nettoyage : libellés Actif / Inactif remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
+DELETE FROM t_sport_text_key WHERE text_code IN ('SPORT_ACTIVE', 'SPORT_INACTIVE');

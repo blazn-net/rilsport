@@ -152,17 +152,9 @@ $formConfig = [
             </div>
 
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['STATUS'] ?? 'STATUS'; ?></label>
+                <label class="text-bold"><?php echo $data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'; ?></label>
                 <select name="status_id" data-role="select">
-                    <?php foreach ($data['available_statuses'] as $status_id => $text_code): ?>
-                        <?php 
-                        $statusValue = isset($item->status_id) ? (int)$item->status_id : 1;
-                        $selected = ($statusValue === (int)$status_id) ? 'selected' : ''; 
-                        ?>
-                        <option value="<?php echo htmlspecialchars($status_id); ?>" <?php echo $selected; ?>>
-                            <?php echo htmlspecialchars($data['txt'][$text_code] ?? $text_code); ?>
-                        </option>
-                    <?php endforeach; ?>
+                    <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
                 </select>
             </div>
         <?php endif; ?>

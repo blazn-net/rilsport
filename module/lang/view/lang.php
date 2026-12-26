@@ -57,12 +57,7 @@ $formConfig = [
         <div class="form-group mb-3">
             <label class="text-bold"><?php echo $data['txt']['LANG_STATUS'] ?? 'LANG_STATUS'; ?></label>
             <select name="status_id" data-role="select">
-                <option value="1" <?php echo (isset($item->status_id) && (int)$item->status_id === 1) ? 'selected' : ''; ?>>
-                    <?php echo $data['txt']['LANG_ACTIVE'] ?? 'LANG_ACTIVE'; ?>
-                </option>
-                <option value="2" <?php echo (isset($item->status_id) && (int)$item->status_id === 2) ? 'selected' : ''; ?>>
-                    <?php echo $data['txt']['LANG_DRAFT'] ?? 'LANG_DRAFT'; ?>
-                </option>
+                <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
             </select>
         </div>
         <?php endif; ?>

@@ -173,9 +173,9 @@ ob_start();
                     $row = is_object($item) ? (array)$item : $item;
                     $id = $row[$config['idField'] ?? 'id'] ?? '';
                     $code = !empty($row[$config['codeField'] ?? 'code']) ? $row[$config['codeField'] ?? 'code'] : $id;
-                    $statusId = isset($row[$config['statusField'] ?? 'status_id']) ? (int)$row[$config['statusField'] ?? 'status_id'] : 1;
-                    $isActive = ($statusId === 1);
-                    $statusText = $isActive ? ($data['txt']['SYS_ACTIVE'] ?? 'SYS_ACTIVE') : ($data['txt']['SYS_INACTIVE'] ?? 'SYS_INACTIVE');
+                    $statusId = $row[$config['statusField'] ?? 'status_id'] ?? \Core\Status::VAL; // champ absent : considéré valide
+                    $isActive = \Core\Status::isValid($statusId);
+                    $statusText = \Core\Status::label($statusId, $data['txt']);
                     $badgeClass = $isActive ? 'success' : 'secondary';
                 ?>
                     <tr>
@@ -229,7 +229,7 @@ ob_start();
                                     <?php endif; ?>
 
                                     <?php 
-                                    // 2. Désactiver (si actif, Admin)
+                                    // 2. Mettre en brouillon (si valide, Admin)
                                     if ($isActive && !empty($actions['disableUrl'])): 
                                         $disableUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['disableUrl']);
                                         $confirmMsg = $actions['disableConfirm'] ?? ($data['txt']['SYS_CONFIRM_DISABLE'] ?? 'SYS_CONFIRM_DISABLE');
@@ -244,7 +244,7 @@ ob_start();
                                     <?php endif; ?>
 
                                     <?php 
-                                    // 3. Réactiver (si inactif, Admin)
+                                    // 3. Publier (si brouillon, Admin)
                                     if (!$isActive && !empty($actions['activateUrl'])): 
                                         $activateUrl = str_replace(['{code}', '{id}'], [rawurlencode((string)$code), rawurlencode((string)$id)], $actions['activateUrl']);
                                         $confirmMsg = $actions['activateConfirm'] ?? ($data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE');

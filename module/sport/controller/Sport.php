@@ -54,7 +54,7 @@ class Sport extends EntityController {
                 'name'        => trim($_POST['name'] ?? ''),
                 'description' => trim($_POST['description'] ?? ''),
                 'icon'        => (!empty($_POST['icon']) && $_POST['icon'] !== 'mif-dribbble') ? trim($_POST['icon']) : 'mif-trophy',
-                'status_id'   => isset($_POST['status_id']) ? (int)$_POST['status_id'] : 1,
+                'status_id'   => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by'  => $_SESSION['user_id'] ?? null,
                 'modified_by' => $_SESSION['user_id'] ?? null
             ];
@@ -113,6 +113,32 @@ class Sport extends EntityController {
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
+            }
+        }
+        return $this->redirect('sport/sports');
+    }
+
+    /**
+     * Publie l'objet (statut 1)
+     */
+    public function activate($id = null) {
+        $txt = $this->loadLanguages(['sport']);
+
+        if (!empty($id)) {
+            try {
+                $userId   = $_SESSION['user_id'] ?? null;
+                $targetId = is_numeric($id) ? (int)$id : null;
+                if (!$targetId) {
+                    $s        = $this->sportModel->getSportByCode($id);
+                    $targetId = $s ? $s['id'] : null;
+                }
+
+                if ($targetId) {
+                    $this->sportModel->activateSport($targetId, $userId);
+                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'SYS_MSG_ACTIVATED';
+                }
+            } catch (\Exception $e) {
+                $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/sports');

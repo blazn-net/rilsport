@@ -2,6 +2,7 @@
 namespace Module\Zone\Model;
 
 use Core\Database;
+use Core\Status;
 
 class Zone {
     private $db;
@@ -22,7 +23,7 @@ class Zone {
             FROM t_zone_zone z
             LEFT JOIN t_zone_zone_i18n i ON i.zone_id = z.id AND i.lang_code = :lang
             WHERE z.parent_id = :parent_id
-              AND z.status_id = 1
+              AND z.status_id = " . Status::VAL . "
             ORDER BY name ASC
         ");
         $this->db->bind(':lang',      $langCode);
@@ -42,7 +43,7 @@ class Zone {
             FROM t_zone_zone z
             LEFT JOIN t_zone_zone_i18n i ON i.zone_id = z.id AND i.lang_code = :lang
             WHERE z.parent_id IS NULL
-              AND z.status_id = 1
+              AND z.status_id = " . Status::VAL . "
             LIMIT 1
         ");
         $this->db->bind(':lang', $langCode);
@@ -78,9 +79,9 @@ class Zone {
         if ($geonamesId !== null) {
             $this->db->query("
                 INSERT INTO t_zone_zone
-                    (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, created_by)
+                    (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id, created_by)
                 VALUES
-                    (:geonames_id, :type_code, :parent_id, :name_default, :country_code, FALSE, :created_by)
+                    (:geonames_id, :type_code, :parent_id, :name_default, :country_code, FALSE, :status_id, :created_by)
                 ON CONFLICT (geonames_id) DO UPDATE SET
                     type_code    = EXCLUDED.type_code,
                     parent_id    = EXCLUDED.parent_id,
@@ -92,9 +93,9 @@ class Zone {
         } else {
             $this->db->query("
                 INSERT INTO t_zone_zone
-                    (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, created_by)
+                    (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id, created_by)
                 VALUES
-                    (NULL, :type_code, :parent_id, :name_default, :country_code, FALSE, :created_by)
+                    (NULL, :type_code, :parent_id, :name_default, :country_code, FALSE, :status_id, :created_by)
                 RETURNING id
             ");
         }
@@ -103,6 +104,8 @@ class Zone {
         $this->db->bind(':parent_id',    !empty($data['parent_id']) ? (int)$data['parent_id'] : null);
         $this->db->bind(':name_default', $data['name_default']);
         $this->db->bind(':country_code', !empty($data['country_code']) ? strtoupper(trim($data['country_code'])) : null);
+        // Statut absent (import GeoNames) : zone valide
+        $this->db->bind(':status_id',    Status::fromInput($data['status_id'] ?? null, Status::VAL));
         $this->db->bind(':created_by',   $data['created_by'] ?? null);
         $row = $this->db->single();
         return (int) ($row['id'] ?? 0);
@@ -131,7 +134,7 @@ class Zone {
         $this->db->bind(':name_default', $data['name_default']);
         $this->db->bind(':country_code', !empty($data['country_code']) ? strtoupper(trim($data['country_code'])) : null);
         $this->db->bind(':geonames_id',  !empty($data['geonames_id']) ? (int)$data['geonames_id'] : null);
-        $this->db->bind(':status_id',    isset($data['status_id']) ? (int)$data['status_id'] : 1);
+        $this->db->bind(':status_id',    Status::fromInput($data['status_id'] ?? null, Status::VAL));
         $this->db->bind(':modified_by',  $data['modified_by'] ?? null);
         return $this->db->execute();
     }
@@ -161,11 +164,11 @@ class Zone {
     }
 
     // -------------------------------------------------------
-    // Vérifier si une zone possède des sous-zones enfants
+    // Vérifier si une zone possède des sous-zones enfants (tous statuts)
     // -------------------------------------------------------
 
     public function hasChildren(int $zoneId): int {
-        $this->db->query("SELECT COUNT(*) AS total FROM t_zone_zone WHERE parent_id = :id AND status_id = 1");
+        $this->db->query("SELECT COUNT(*) AS total FROM t_zone_zone WHERE parent_id = :id");
         $this->db->bind(':id', $zoneId);
         $row = $this->db->single();
         return (int) ($row['total'] ?? 0);
@@ -179,29 +182,29 @@ class Zone {
         if ($hardDelete) {
             $this->db->query("DELETE FROM t_zone_zone WHERE id = :id");
         } else {
-            $this->db->query("UPDATE t_zone_zone SET status_id = 0, modified_at = CURRENT_TIMESTAMP WHERE id = :id");
+            $this->db->query("UPDATE t_zone_zone SET status_id = " . Status::DRAFT . ", modified_at = CURRENT_TIMESTAMP WHERE id = :id");
         }
         $this->db->bind(':id', $zoneId);
         return $this->db->execute();
     }
 
     // -------------------------------------------------------
-    // Désactiver une zone (status_id = 2)
+    // Mettre une zone en brouillon (Status::DRAFT)
     // -------------------------------------------------------
 
     public function disableZone(int $zoneId, ?int $modifiedBy = null): bool {
-        $this->db->query("UPDATE t_zone_zone SET status_id = 2, modified_at = CURRENT_TIMESTAMP, modified_by = :modified_by WHERE id = :id");
+        $this->db->query("UPDATE t_zone_zone SET status_id = " . Status::DRAFT . ", modified_at = CURRENT_TIMESTAMP, modified_by = :modified_by WHERE id = :id");
         $this->db->bind(':id',          $zoneId);
         $this->db->bind(':modified_by', $modifiedBy);
         return $this->db->execute();
     }
 
     // -------------------------------------------------------
-    // Réactiver une zone (status_id = 1)
+    // Publier une zone (Status::VAL)
     // -------------------------------------------------------
 
     public function activateZone(int $zoneId, ?int $modifiedBy = null): bool {
-        $this->db->query("UPDATE t_zone_zone SET status_id = 1, modified_at = CURRENT_TIMESTAMP, modified_by = :modified_by WHERE id = :id");
+        $this->db->query("UPDATE t_zone_zone SET status_id = " . Status::VAL . ", modified_at = CURRENT_TIMESTAMP, modified_by = :modified_by WHERE id = :id");
         $this->db->bind(':id',          $zoneId);
         $this->db->bind(':modified_by', $modifiedBy);
         return $this->db->execute();
@@ -217,7 +220,7 @@ class Zone {
                    COALESCE(i.name, z.name_default) AS name
             FROM t_zone_zone z
             LEFT JOIN t_zone_zone_i18n i ON i.zone_id = z.id AND i.lang_code = :lang
-            WHERE z.status_id = 1
+            WHERE z.status_id = " . Status::VAL . "
               AND z.type_code IN ('world', 'continent', 'country', 'admin1')
         ";
         if ($excludeId !== null) {
@@ -268,7 +271,7 @@ class Zone {
     // -------------------------------------------------------
 
     public function getActiveLangs(): array {
-        $this->db->query("SELECT lang_code FROM t_lang_lang WHERE status_id = 1 ORDER BY lang_code");
+        $this->db->query("SELECT lang_code FROM t_lang_lang WHERE status_id = " . Status::VAL . " ORDER BY lang_code");
         return $this->db->resultSet();
     }
 

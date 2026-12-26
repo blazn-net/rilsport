@@ -69,7 +69,7 @@ class Season {
         $this->db->bind(':name', $data['name']);
         $this->db->bind(':date_start', $data['date_start']);
         $this->db->bind(':date_end', $data['date_end']);
-        $this->db->bind(':status_id', $data['status_id'] ?? 1);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
         $this->db->bind(':created_by', $data['created_by'] ?? null);
         return $this->db->execute();
     }
@@ -89,32 +89,40 @@ class Season {
         $this->db->bind(':name', $data['name']);
         $this->db->bind(':date_start', $data['date_start']);
         $this->db->bind(':date_end', $data['date_end']);
-        $this->db->bind(':status_id', $data['status_id'] ?? 1);
+        $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
         return $this->db->execute();
     }
 
+    /**
+     * Met en brouillon (statut 0)
+     */
     public function softDeleteSeason($id, $userId) {
         $this->db->query("
-            UPDATE t_sport_season 
-            SET status_id = 2, 
-                modified_by = :user, 
-                modified_at = CURRENT_TIMESTAMP 
+            UPDATE t_sport_season
+            SET status_id = :status,
+                modified_by = :user,
+                modified_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
+        $this->db->bind(':status', \Core\Status::DRAFT);
         $this->db->bind(':id', $id);
         $this->db->bind(':user', $userId);
         return $this->db->execute();
     }
 
+    /**
+     * Publie (statut 1)
+     */
     public function activateSeason($id, $userId) {
         $this->db->query("
-            UPDATE t_sport_season 
-            SET status_id = 1, 
-                modified_by = :user, 
-                modified_at = CURRENT_TIMESTAMP 
+            UPDATE t_sport_season
+            SET status_id = :status,
+                modified_by = :user,
+                modified_at = CURRENT_TIMESTAMP
             WHERE id = :id
         ");
+        $this->db->bind(':status', \Core\Status::VAL);
         $this->db->bind(':id', $id);
         $this->db->bind(':user', $userId);
         return $this->db->execute();

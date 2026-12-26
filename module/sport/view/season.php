@@ -89,12 +89,7 @@ $formConfig = [
         <div class="form-group mt-3">
             <label class="text-bold"><?php echo $data['txt']['SPORT_STATUS_LABEL'] ?? 'SPORT_STATUS_LABEL'; ?></label>
             <select name="status_id" data-role="select">
-                <option value="1" <?php echo (isset($item->status_id) && (int)$item->status_id === 1) ? 'selected' : ''; ?>>
-                    <?php echo $data['txt']['SPORT_ACTIVE'] ?? 'SPORT_ACTIVE'; ?>
-                </option>
-                <option value="2" <?php echo (isset($item->status_id) && (int)$item->status_id === 2) ? 'selected' : ''; ?>>
-                    <?php echo $data['txt']['SPORT_INACTIVE'] ?? 'SPORT_INACTIVE'; ?>
-                </option>
+                <?php echo \Core\Status::options($item->status_id ?? null, $data['txt']); ?>
             </select>
         </div>
         <?php endif; ?>

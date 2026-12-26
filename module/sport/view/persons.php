@@ -86,8 +86,10 @@ $listConfig = [
     'actions' => [
         'editUrl'         => URLROOT . '/sport/person/edit/{code}',
         'disableUrl'      => URLROOT . '/sport/person/delete/{id}',
+        'activateUrl'     => URLROOT . '/sport/person/activate/{id}',
         'deleteUrl'       => URLROOT . '/sport/person/forcedelete/{id}',
         'disableConfirm'  => $data['txt']['SPORT_DELETE_PERSON_CONFIRM'] ?? 'SPORT_DELETE_PERSON_CONFIRM',
+        'activateConfirm' => $data['txt']['SYS_CONFIRM_ACTIVATE'] ?? 'SYS_CONFIRM_ACTIVATE',
         'deleteConfirm'   => $data['txt']['SPORT_FORCE_DELETE_CONFIRM'] ?? 'SPORT_FORCE_DELETE_CONFIRM',
     ],
 ];

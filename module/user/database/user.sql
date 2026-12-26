@@ -2,24 +2,19 @@
 -- Module : user
 -- ============================================================
 -- Ordre d'exécution :
---   1. Schéma : t_user_user_status, t_user_role, t_user_user, t_user_user_role
+--   1. Schéma : t_user_role, t_user_user, t_user_user_role (+ migration du statut vers t_system_status)
 --   2. Schéma : t_user_text_key, t_user_text
---   3. Données : t_user_user_status, t_user_role
+--   3. Données : t_user_role
 --   4. Données : t_user_user (admin par défaut), t_user_user_role
 --   5. Données : t_user_text_key, t_user_text (traductions)
 --
--- Dépendances : lang.sql (t_lang_lang)
+-- Dépendances : lang.sql (t_lang_lang), system.sql (t_system_status)
 -- ============================================================
 
 
 -- ============================================================
 -- SCHÉMA : user (tables métier)
 -- ============================================================
-
-CREATE TABLE IF NOT EXISTS t_user_user_status (
-    id        SERIAL       PRIMARY KEY,
-    text_code VARCHAR(100) NOT NULL
-);
 
 CREATE TABLE IF NOT EXISTS t_user_role (
     role_id    VARCHAR(50)  PRIMARY KEY,
@@ -34,15 +29,40 @@ CREATE TABLE IF NOT EXISTS t_user_user (
     password_hash VARCHAR(255) NOT NULL,
     nom           VARCHAR(100) DEFAULT NULL,
     prenom        VARCHAR(100) DEFAULT NULL,
-    status_id     INT          NOT NULL DEFAULT 2,
+    status_id     INT          NOT NULL DEFAULT 0,
     created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by    INT          DEFAULT NULL,
     modified_at   TIMESTAMP    DEFAULT NULL,
     modified_by   INT          DEFAULT NULL,
-    FOREIGN KEY (status_id)   REFERENCES t_user_user_status(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_user_user_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)        ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)        ON DELETE SET NULL
 );
+
+-- t_user_user : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon) : un utilisateur en brouillon ne peut pas se connecter
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_user_user_status existe.
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_user_user_status') THEN
+        -- Ancienne clé étrangère vers t_user_user_status (nom généré par PostgreSQL)
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_user_user'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_user_user_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_user_user DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_user_user SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_user_user ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_user_user ADD CONSTRAINT fk_user_user_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- Ancienne table des statuts utilisateur, remplacée par t_system_status
+DROP TABLE IF EXISTS t_user_user_status;
 
 CREATE TABLE IF NOT EXISTS t_user_user_role (
     user_id INT         NOT NULL,
@@ -163,13 +183,8 @@ CREATE TABLE IF NOT EXISTS t_user_column_i18n (
 
 
 -- ============================================================
--- DONNÉES : statuts et rôles
+-- DONNÉES : rôles
 -- ============================================================
-
-INSERT INTO t_user_user_status (id, text_code) VALUES
-(1, 'USER_STATUS_ACTIVE'),
-(2, 'USER_STATUS_PENDING')
-ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO t_user_role (role_id, text_code, badge_code) VALUES
 ('admin', 'USER_ROLE_ADMIN', 'alert'),
@@ -204,7 +219,6 @@ ON CONFLICT (module_id, code) DO UPDATE SET
 
 INSERT INTO t_user_table (id, module_id, object_id, table_name) VALUES
 (11, 3, 7, 't_user_user'),
-(12, 3, 7, 't_user_user_status'),
 (13, 3, 8, 't_user_role'),
 (14, 3, 8, 't_user_user_role'),
 (15, 3, NULL, 't_user_text_key'),
@@ -285,13 +299,10 @@ INSERT INTO t_user_text_key (text_code) VALUES
 ('USER_ROLE_ADMIN'),
 ('USER_ROLE_USER'),
 ('USER_DELETE_USER_CONFIRM'),
-('USER_STATUS_ACTIVE'),
-('USER_STATUS_PENDING'),
 ('USER_MY_PROFILE'),
 ('USER_SUCCESS_UPDATE_USER'),
 ('ERR_ACCOUNT_NOT_VALIDATED'),
 ('MAIN'),
-('STATUS'),
 ('INFO')
 ON CONFLICT (text_code) DO NOTHING;
 
@@ -422,14 +433,6 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 ('USER_DELETE_USER_CONFIRM',   'en', 'Are you sure you want to delete this user?'),
 ('USER_DELETE_USER_CONFIRM',   'es', '¿Está seguro de que desea eliminar este usuario?'),
 
-('USER_STATUS_ACTIVE',         'fr', 'Actif'),
-('USER_STATUS_ACTIVE',         'en', 'Active'),
-('USER_STATUS_ACTIVE',         'es', 'Activo'),
-
-('USER_STATUS_PENDING',        'fr', 'En attente'),
-('USER_STATUS_PENDING',        'en', 'Pending'),
-('USER_STATUS_PENDING',        'es', 'Pendiente'),
-
 ('USER_MY_PROFILE',            'fr', 'Mon profil'),
 ('USER_MY_PROFILE',            'en', 'My profile'),
 ('USER_MY_PROFILE',            'es', 'Mi perfil'),
@@ -445,10 +448,6 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 ('MAIN',                       'fr', 'Accueil'),
 ('MAIN',                       'en', 'Home'),
 ('MAIN',                       'es', 'Inicio'),
-
-('STATUS',                     'fr', 'Statut'),
-('STATUS',                     'en', 'Status'),
-('STATUS',                     'es', 'Estado'),
 
 ('INFO',                       'fr', 'Informations'),
 ('INFO',                       'en', 'Information'),
@@ -509,3 +508,9 @@ INSERT INTO t_user_text (text_code, lang_code, text_label) VALUES
 ('USER_MSG_USER_DISABLED',       'es', 'Usuario desactivado con éxito.')
 ON CONFLICT (text_code, lang_code) DO UPDATE
     SET text_label = EXCLUDED.text_label;
+
+-- Nettoyage : statuts utilisateur remplacés par le statut commun (SYS_STATUS_VAL / SYS_STATUS_DRAFT).
+DELETE FROM t_user_text_key WHERE text_code IN ('USER_STATUS_ACTIVE', 'USER_STATUS_PENDING', 'STATUS');
+
+-- Métadonnées : la table t_user_user_status n'existe plus
+DELETE FROM t_user_table WHERE table_name = 't_user_user_status';

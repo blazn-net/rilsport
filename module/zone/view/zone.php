@@ -145,12 +145,7 @@ $formConfig = [
                     <?php echo $data['txt']['ZONE_LABEL_STATUS'] ?? 'ZONE_LABEL_STATUS'; ?>
                 </label>
                 <select name="status_id" class="metro-input" data-role="select">
-                    <option value="1" <?php echo (!isset($item->status_id) || (int)$item->status_id === 1) ? 'selected' : ''; ?>>
-                        Actif
-                    </option>
-                    <option value="0" <?php echo (isset($item->status_id) && (int)$item->status_id === 0) ? 'selected' : ''; ?>>
-                        Inactif
-                    </option>
+                    <?php echo \Core\Status::options($item->status_id ?? null, $data['txt'], \Core\Status::VAL); ?>
                 </select>
             </div>
         </div>

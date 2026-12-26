@@ -70,13 +70,14 @@ CREATE TABLE IF NOT EXISTS t_zone_zone (
     name_default    VARCHAR(200) NOT NULL,
     country_code    VARCHAR(2)   DEFAULT NULL,
     children_loaded BOOLEAN      NOT NULL DEFAULT FALSE,
-    status_id       INT          NOT NULL DEFAULT 1,
+    status_id       INT          NOT NULL DEFAULT 0,
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by      INT          DEFAULT NULL,
     modified_at     TIMESTAMP    DEFAULT NULL,
     modified_by     INT          DEFAULT NULL,
     FOREIGN KEY (type_code)   REFERENCES t_zone_type(code)     ON DELETE RESTRICT,
     FOREIGN KEY (parent_id)   REFERENCES t_zone_zone(id)       ON DELETE SET NULL,
+    CONSTRAINT fk_zone_zone_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)  REFERENCES t_user_user(id)       ON DELETE SET NULL,
     FOREIGN KEY (modified_by) REFERENCES t_user_user(id)       ON DELETE SET NULL
 );
@@ -113,15 +114,45 @@ CREATE TABLE IF NOT EXISTS t_zone_city (
     zone_id      INT          DEFAULT NULL,
     name_default VARCHAR(200) NOT NULL,
     country_code VARCHAR(2)   DEFAULT NULL,
-    status_id    INT          NOT NULL DEFAULT 1,
+    status_id    INT          NOT NULL DEFAULT 0,
     created_at   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by   INT          DEFAULT NULL,
     FOREIGN KEY (zone_id)    REFERENCES t_zone_zone(id) ON DELETE SET NULL,
+    CONSTRAINT fk_zone_city_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by) REFERENCES t_user_user(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_zone_city_zone    ON t_zone_city(zone_id);
 CREATE INDEX IF NOT EXISTS idx_zone_city_country ON t_zone_city(country_code);
+
+
+-- ============================================================
+-- MIGRATION : statut commun 0 / 1 (t_system_status, module system)
+-- ============================================================
+
+-- t_zone_zone : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon) (0 et 2 deviennent brouillon)
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_zone_zone_status existe.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_zone_zone_status') THEN
+        UPDATE t_zone_zone SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_zone_zone ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_zone_zone ADD CONSTRAINT fk_zone_zone_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- t_zone_city : conversion vers 0 / 1 (1 reste valide, toute autre valeur devient brouillon)
+-- et clé étrangère vers t_system_status. Exécuté une seule fois : ignoré dès que fk_zone_city_status existe.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_zone_city_status') THEN
+        UPDATE t_zone_city SET status_id = CASE WHEN status_id = 1 THEN 1 ELSE 0 END;
+        ALTER TABLE t_zone_city ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_zone_city ADD CONSTRAINT fk_zone_city_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+    END IF;
+END $$;
 
 
 -- ============================================================
@@ -160,8 +191,8 @@ ON CONFLICT (code) DO UPDATE SET level = EXCLUDED.level, name = EXCLUDED.name;
 -- children_loaded = TRUE car les continents sont pré-seedés
 -- ============================================================
 
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, children_loaded)
-VALUES (6295630, 'world', NULL, 'Earth', TRUE)
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, children_loaded, status_id)
+VALUES (6295630, 'world', NULL, 'Earth', TRUE, 1)
 ON CONFLICT (geonames_id) DO UPDATE SET
     children_loaded = TRUE,
     name_default    = EXCLUDED.name_default;
@@ -174,8 +205,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 
 DELETE FROM t_zone_zone WHERE type_code = 'continent' AND geonames_id IS NULL;
 
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, children_loaded)
-SELECT c.geonames_id, 'continent', w.id, c.name_default, TRUE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, children_loaded, status_id)
+SELECT c.geonames_id, 'continent', w.id, c.name_default, TRUE, 1
 FROM t_zone_zone w,
 (VALUES
     (6255146, 'Africa'),
@@ -200,8 +231,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 -- ============================================================
 
 -- ---- AFRIQUE (54) -----------------------------------------
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
 FROM t_zone_zone c,
 (VALUES
     (2589581, 'Algeria',                            'DZ'),
@@ -267,8 +298,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
     country_code = EXCLUDED.country_code;
 
 -- ---- AMÉRIQUE DU NORD (23) --------------------------------
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
 FROM t_zone_zone c,
 (VALUES
     (3576396, 'Antigua and Barbuda',                      'AG'),
@@ -303,8 +334,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
     country_code = EXCLUDED.country_code;
 
 -- ---- AMÉRIQUE DU SUD (12) ---------------------------------
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
 FROM t_zone_zone c,
 (VALUES
     (3865483, 'Argentina',                                'AR'),
@@ -331,8 +362,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 DELETE FROM t_zone_zone WHERE type_code = 'continent' AND geonames_id IS NULL;
 
 -- ---- ASIE (47) --------------------------------------------
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
 FROM t_zone_zone c,
 (VALUES
     (1149361, 'Afghanistan',          'AF'),
@@ -391,8 +422,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
     country_code = EXCLUDED.country_code;
 
 -- ---- EUROPE (43) ------------------------------------------
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
 FROM t_zone_zone c,
 (VALUES
     (783754,  'Albania',                'AL'),
@@ -447,8 +478,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
     country_code = EXCLUDED.country_code;
 
 -- ---- OCÉANIE (14) -----------------------------------------
-INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
 FROM t_zone_zone c,
 (VALUES
     (2077456, 'Australia',        'AU'),

@@ -38,7 +38,7 @@ class Auth extends Controller {
 
             if ($user && password_verify($data['password'], is_array($user) ? $user['password_hash'] : $user->password_hash)) {
                 $status_id = is_array($user) ? $user['status_id'] : $user->status_id;
-                if ($status_id == 1) {
+                if (\Core\Status::isValid($status_id)) {
                     $_SESSION['user_id']  = is_array($user) ? $user['id'] : $user->id;
                     $_SESSION['username'] = is_array($user) ? $user['username'] : $user->username;
                     $_SESSION['roles']    = is_array($user) ? $user['roles'] : $user->roles;

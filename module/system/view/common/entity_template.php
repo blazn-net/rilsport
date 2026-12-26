@@ -46,7 +46,7 @@ $statusField = $cfg['statusField'] ?? 'status_id';
 $itemId     = $row[$idField]     ?? null;
 $itemCode   = $row[$codeField]   ?? '';
 $itemName   = $row[$nameField]   ?? '';
-$itemStatus = isset($row[$statusField]) ? (int)$row[$statusField] : 1;
+$itemStatus = $row[$statusField] ?? \Core\Status::VAL; // champ absent : considéré valide
 
 // Titres
 if ($mode === 'edit') {
@@ -78,10 +78,9 @@ if (empty($listTitle) && !empty($backUrl) && $backUrl !== '#') {
 }
 
 // Statut (view)
-$isActive   = ($itemStatus === 1);
+$isActive   = \Core\Status::isValid($itemStatus);
 $badgeClass = $isActive ? 'success' : 'secondary';
-$statusText = $isActive ? ($data['txt']['SYS_ACTIVE'] ?? 'SYS_ACTIVE')
-                        : ($data['txt']['SYS_INACTIVE'] ?? 'SYS_INACTIVE');
+$statusText = \Core\Status::label($itemStatus, $data['txt']);
 
 // Audit
 $showAudit  = $cfg['showAudit'] ?? true;

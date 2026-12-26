@@ -57,7 +57,7 @@ class Person extends EntityController {
                 'birth_date'  => trim($_POST['birth_date'] ?? ''),
                 'nationality' => trim($_POST['nationality'] ?? ''),
                 'role_code'   => trim($_POST['role_code'] ?? 'player'),
-                'status_id'   => isset($_POST['status_id']) ? (int)$_POST['status_id'] : 1,
+                'status_id'   => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by'  => $_SESSION['user_id'] ?? null,
                 'modified_by' => $_SESSION['user_id'] ?? null
             ];
@@ -116,6 +116,32 @@ class Person extends EntityController {
                 }
             } catch (\Exception $e) {
                 $_SESSION['flash_error'] = ($txt['USER_ERR_DELETE_FAIL'] ?? 'USER_ERR_DELETE_FAIL') . $e->getMessage();
+            }
+        }
+        return $this->redirect('sport/persons');
+    }
+
+    /**
+     * Publie l'objet (statut 1)
+     */
+    public function activate($id = null) {
+        $txt = $this->loadLanguages(['sport']);
+
+        if (!empty($id)) {
+            try {
+                $userId   = $_SESSION['user_id'] ?? null;
+                $targetId = is_numeric($id) ? (int)$id : null;
+                if (!$targetId) {
+                    $p        = $this->personModel->getPersonByCode($id);
+                    $targetId = $p ? $p['id'] : null;
+                }
+
+                if ($targetId) {
+                    $this->personModel->activatePerson($targetId, $userId);
+                    $_SESSION['flash_message'] = $txt['SYS_MSG_ACTIVATED'] ?? 'SYS_MSG_ACTIVATED';
+                }
+            } catch (\Exception $e) {
+                $_SESSION['flash_error'] = ($txt['USER_ERR_UPDATE_FAIL'] ?? 'USER_ERR_UPDATE_FAIL') . $e->getMessage();
             }
         }
         return $this->redirect('sport/persons');

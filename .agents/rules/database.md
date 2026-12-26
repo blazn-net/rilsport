@@ -3,13 +3,14 @@
 Ces règles sont strictement obligatoires pour toute création, modification ou vérification de base de données PostgreSQL dans le projet.
 
 ## 1. Statut Obligatoire par Entité
-- **Toute table métier/données DOIT posséder une colonne `status_id`** :
+- **Toute table métier/données DOIT posséder une colonne `status_id`** vers la table commune `t_system_status` (0 = brouillon, visible par l'admin seul ; 1 = valide, visible par tout le monde) :
   ```sql
-  status_id INT NOT NULL DEFAULT 1,
-  FOREIGN KEY (status_id) REFERENCES t_[module]_[objet]_status(id) ON DELETE RESTRICT
+  status_id INT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_[module]_[objet]_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT
   ```
-- **Chaque objet métier DOIT avoir sa table de statuts** `t_[module]_[objet]_status` avec `(id SERIAL PRIMARY KEY, text_code VARCHAR(100) NOT NULL UNIQUE)`.
-- Les libellés de statut sont traduits dans les tables de traductions fixes via `text_code`.
+- Pas de table de statuts par objet (pour l'instant). Libellés : `SYS_STATUS_DRAFT`, `SYS_STATUS_VAL`.
+- Données de référence des scripts : `status_id = 1` explicite. Base existante : bloc `DO $$` gardé par l'existence de la contrainte nommée.
+- PHP : `Core\Status::DRAFT` / `Core\Status::VAL`, jamais de chiffre en dur.
 
 ## 2. Traductions Fixes d'Interface UI
 - Chaque module DOIT posséder sa paire de tables UI :
@@ -17,7 +18,7 @@ Ces règles sont strictement obligatoires pour toute création, modification ou 
   - `t_[module]_text (text_code VARCHAR(100), lang_code VARCHAR(5), text_label TEXT, PRIMARY KEY(text_code, lang_code))`
 - Tout libellé de l'interface (boutons, colonnes, messages d'erreur, statuts, infobulles) DOIT être inséré dans `t_[module]_text` pour chaque langue active (`fr`, `en`, `es`).
 - Aucun texte utilisateur ne doit être codé en dur dans les fichiers PHP/HTML. Si une clé manque dans le dictionnaire, afficher son code (`$data['txt']['CLE'] ?? 'CLE'`), jamais un texte de secours en dur.
-- Le format des codes de traduction est impérativement : `{OBJET}_{TYPE}_{NOM}` en majuscules (ex: `USER_LBL_NAME`, `USER_STATUS_ACTIVE`).
+- Le format des codes de traduction est impérativement : `{OBJET}_{TYPE}_{NOM}` en majuscules (ex: `USER_LBL_NAME`, `USER_BTN_INVITE`).
 
 ## 3. Données Traduisibles Métier (`_i18n`)
 - Pour les champs textuels dynamiques saisis par l'utilisateur (nom, description, bio...) :
