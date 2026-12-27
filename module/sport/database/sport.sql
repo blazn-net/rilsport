@@ -495,7 +495,8 @@ INSERT INTO t_sport_sport (code, name, description, icon, status_id) VALUES
 ('tennis',     'Tennis',     'Sport de raquette qui oppose soit deux joueurs soit quatre joueurs.', 'mif-trophy', 1),
 ('rugby',      'Rugby',      'Sport d''équipe qui se joue avec un ballon ovale.', 'mif-trophy', 1),
 ('handball',   'Handball',   'Sport collectif où deux équipes de sept joueurs s''affrontent avec un ballon.', 'mif-trophy', 1),
-('volleyball', 'Volleyball', 'Sport collectif opposant deux équipes de six joueurs séparées par un filet.', 'mif-trophy', 1)
+('volleyball', 'Volleyball', 'Sport collectif opposant deux équipes de six joueurs séparées par un filet.', 'mif-trophy', 1),
+('horseball',  'HorseBall',  'Sport collectif équestre opposant deux équipes de quatre cavaliers qui se disputent un ballon muni d''anses pour le lancer dans un panier.', 'mif-trophy', 1)
 ON CONFLICT (code) DO UPDATE SET
     name        = EXCLUDED.name,
     description = EXCLUDED.description,
