@@ -43,7 +43,7 @@ $listConfig = [
     'listUrl'        => URLROOT . '/sport/persons',
     'searchValue'    => $data['search'] ?? '',
     'searchPlaceholder' => 'Code, prénom, nom, rôle...',
-    'searchFields'   => 'code,first_name,last_name,role_name,nationality',
+    'searchFields'   => 'code,first_name,last_name,role_name,country_name',
     'items'          => $data['persons'] ?? [],
     'idField'        => 'id',
     'statusField'    => 'status_id',
@@ -78,7 +78,7 @@ $listConfig = [
             'render' => $renderRole,
         ],
         [
-            'field' => 'nationality',
+            'field' => 'country_name',
             'label' => $data['txt']['SPORT_PERSON_NATIONALITY'] ?? 'SPORT_PERSON_NATIONALITY',
             'type'  => 'text',
         ],

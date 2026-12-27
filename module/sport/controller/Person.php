@@ -29,6 +29,7 @@ class Person extends EntityController {
         );
 
         $roles  = $this->personModel->getAllRoles();
+        $countries = $this->personModel->getAllCountries();
         $isPost = ($_SERVER['REQUEST_METHOD'] === 'POST');
         $mode   = $this->resolveMode($id, $action, $isPost);
 
@@ -37,6 +38,7 @@ class Person extends EntityController {
             'title'   => ($id ? ($mode === 'edit' ? ($txt['SPORT_EDIT_PERSON_TITLE'] ?? 'SPORT_EDIT_PERSON_TITLE') : 'Fiche de la personne : ' . (($personData['first_name'] ?? '') . ' ' . ($personData['last_name'] ?? ''))) : ($txt['SPORT_ADD_PERSON_TITLE'] ?? 'SPORT_ADD_PERSON_TITLE')) . ' - ' . SITENAME,
             'person'  => $personData ? (object) $personData : null,
             'roles'   => $roles,
+            'countries' => $countries,
             'mode'    => $mode,
             'isAdmin' => $isAdmin,
             'error'   => $_SESSION['flash_error'] ?? '',
@@ -53,7 +55,7 @@ class Person extends EntityController {
                 'code'        => $personData ? $personData['code'] : strtolower(trim($_POST['code'] ?? '')),
                 'first_name'  => trim($_POST['first_name'] ?? ''),
                 'last_name'   => trim($_POST['last_name'] ?? ''),
-                'gender'      => trim($_POST['gender'] ?? 'M'),
+                'gender'      => \Module\Sport\Model\Person::normalizeGender(trim($_POST['gender'] ?? '')),
                 'birth_date'  => trim($_POST['birth_date'] ?? ''),
                 'nationality' => trim($_POST['nationality'] ?? ''),
                 'role_code'   => trim($_POST['role_code'] ?? 'player'),

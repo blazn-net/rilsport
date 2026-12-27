@@ -94,9 +94,9 @@ CREATE TABLE IF NOT EXISTS t_sport_person (
     code        VARCHAR(50)  NOT NULL UNIQUE,
     first_name  VARCHAR(100) NOT NULL,
     last_name   VARCHAR(100) NOT NULL,
-    gender      VARCHAR(10)  DEFAULT 'M',
+    gender      VARCHAR(10)  DEFAULT NULL,    -- 'M', 'F' ou NULL (non renseigné)
     birth_date  DATE         DEFAULT NULL,
-    nationality VARCHAR(50)  DEFAULT NULL,
+    nationality VARCHAR(50)  DEFAULT NULL,    -- code pays ISO 3166-1 alpha-2 (t_zone_zone.country_code)
     role_code   VARCHAR(50)  NOT NULL DEFAULT 'player',
     status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
@@ -149,6 +149,11 @@ BEGIN
             FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
     END IF;
 END $$;
+
+-- t_sport_person : genre non renseigné par défaut (NULL) au lieu de 'M'. Ré-exécutable.
+ALTER TABLE t_sport_person ALTER COLUMN gender SET DEFAULT NULL;
+-- t_sport_person : nationalité stockée en code pays (ancienne valeur texte des exemples).
+UPDATE t_sport_person SET nationality = 'FR' WHERE nationality = 'Française';
 
 
 -- ============================================================
@@ -523,10 +528,10 @@ ON CONFLICT (code) DO UPDATE SET
 -- ============================================================
 
 INSERT INTO t_sport_person (code, first_name, last_name, gender, birth_date, nationality, role_code, status_id) VALUES
-('p-mbappe',     'Kylian',    'Mbappé',    'M', '1998-12-20', 'Française', 'player',   1),
-('p-wembanyama', 'Victor',    'Wembanyama','M', '2004-01-04', 'Française', 'player',   1),
-('p-deschamps',  'Didier',    'Deschamps', 'M', '1968-10-15', 'Française', 'coach',    1),
-('p-turpin',     'Clément',   'Turpin',    'M', '1982-03-16', 'Française', 'referee',  1)
+('p-mbappe',     'Kylian',    'Mbappé',    'M', '1998-12-20', 'FR',        'player',   1),
+('p-wembanyama', 'Victor',    'Wembanyama','M', '2004-01-04', 'FR',        'player',   1),
+('p-deschamps',  'Didier',    'Deschamps', 'M', '1968-10-15', 'FR',        'coach',    1),
+('p-turpin',     'Clément',   'Turpin',    'M', '1982-03-16', 'FR',        'referee',  1)
 ON CONFLICT (code) DO UPDATE SET
     first_name  = EXCLUDED.first_name,
     last_name   = EXCLUDED.last_name,
@@ -751,6 +756,9 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('SPORT_PERSON_FIRSTNAME_LABEL'),
 ('SPORT_PERSON_LASTNAME_LABEL'),
 ('SPORT_PERSON_GENDER_LABEL'),
+('SPORT_PERSON_GENDER_M'),
+('SPORT_PERSON_GENDER_F'),
+('SPORT_NOT_SPECIFIED'),
 ('SPORT_PERSON_BIRTHDATE_LABEL'),
 ('SPORT_PERSON_NATIONALITY_LABEL'),
 ('SPORT_PERSON_ROLE_LABEL'),
@@ -921,9 +929,18 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_PERSON_LASTNAME_LABEL',  'en', 'Last name'),
 ('SPORT_PERSON_LASTNAME_LABEL',  'es', 'Apellido'),
 
-('SPORT_PERSON_GENDER_LABEL',    'fr', 'Genre (M: Masculin, F: Féminin)'),
-('SPORT_PERSON_GENDER_LABEL',    'en', 'Gender (M: Male, F: Female)'),
-('SPORT_PERSON_GENDER_LABEL',    'es', 'Género (M: Masculino, F: Femenino)'),
+('SPORT_PERSON_GENDER_LABEL',    'fr', 'Genre'),
+('SPORT_PERSON_GENDER_LABEL',    'en', 'Gender'),
+('SPORT_PERSON_GENDER_LABEL',    'es', 'Género'),
+('SPORT_PERSON_GENDER_M',        'fr', 'Masculin (M)'),
+('SPORT_PERSON_GENDER_M',        'en', 'Male (M)'),
+('SPORT_PERSON_GENDER_M',        'es', 'Masculino (M)'),
+('SPORT_PERSON_GENDER_F',        'fr', 'Féminin (F)'),
+('SPORT_PERSON_GENDER_F',        'en', 'Female (F)'),
+('SPORT_PERSON_GENDER_F',        'es', 'Femenino (F)'),
+('SPORT_NOT_SPECIFIED',          'fr', '— Non renseigné —'),
+('SPORT_NOT_SPECIFIED',          'en', '— Not specified —'),
+('SPORT_NOT_SPECIFIED',          'es', '— No indicado —'),
 
 ('SPORT_PERSON_BIRTHDATE_LABEL', 'fr', 'Date de naissance'),
 ('SPORT_PERSON_BIRTHDATE_LABEL', 'en', 'Birth date'),

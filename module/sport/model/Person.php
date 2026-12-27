@@ -14,11 +14,12 @@ class Person {
         if ($search !== '') {
             $like = '%' . $search . '%';
             $this->db->query("
-                SELECT p.*, pr.name AS role_name
+                SELECT p.*, pr.name AS role_name, COALESCE(z.name_default, p.nationality) AS country_name
                 FROM t_sport_person p
                 LEFT JOIN t_sport_person_role pr ON p.role_code = pr.code
+                LEFT JOIN t_zone_zone z ON z.country_code = p.nationality AND z.type_code = 'country'
                 WHERE p.code LIKE :s1 OR p.first_name LIKE :s2 OR p.last_name LIKE :s3
-                   OR pr.name LIKE :s4 OR p.nationality LIKE :s5
+                   OR pr.name LIKE :s4 OR p.nationality LIKE :s5 OR z.name_default LIKE :s6
                 ORDER BY p.last_name ASC, p.first_name ASC
             ");
             $this->db->bind(':s1', $like);
@@ -26,15 +27,37 @@ class Person {
             $this->db->bind(':s3', $like);
             $this->db->bind(':s4', $like);
             $this->db->bind(':s5', $like);
+            $this->db->bind(':s6', $like);
         } else {
             $this->db->query("
-                SELECT p.*, pr.name AS role_name
+                SELECT p.*, pr.name AS role_name, COALESCE(z.name_default, p.nationality) AS country_name
                 FROM t_sport_person p
                 LEFT JOIN t_sport_person_role pr ON p.role_code = pr.code
+                LEFT JOIN t_zone_zone z ON z.country_code = p.nationality AND z.type_code = 'country'
                 ORDER BY p.last_name ASC, p.first_name ASC
             ");
         }
         return $this->db->resultSet();
+    }
+
+    /**
+     * Pays disponibles pour la nationalité (code ISO 2 lettres + nom de référence)
+     */
+    public function getAllCountries() {
+        $this->db->query("
+            SELECT DISTINCT country_code, name_default AS name
+            FROM t_zone_zone
+            WHERE type_code = 'country' AND country_code IS NOT NULL
+            ORDER BY name_default ASC
+        ");
+        return $this->db->resultSet();
+    }
+
+    /**
+     * Genre : 'M', 'F' ou null (non renseigné)
+     */
+    public static function normalizeGender($gender) {
+        return in_array($gender, ['M', 'F'], true) ? $gender : null;
     }
 
     public function getAllRoles() {
@@ -46,10 +69,12 @@ class Person {
         $this->db->query("
             SELECT p.*, 
                    pr.name AS role_name,
+                   COALESCE(z.name_default, p.nationality) AS country_name,
                    u_c.username AS created_by_name, 
                    u_m.username AS modified_by_name 
             FROM t_sport_person p
             LEFT JOIN t_sport_person_role pr ON p.role_code = pr.code
+            LEFT JOIN t_zone_zone z ON z.country_code = p.nationality AND z.type_code = 'country'
             LEFT JOIN t_user_user u_c ON p.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON p.modified_by = u_m.id
             WHERE p.id = :id
@@ -62,10 +87,12 @@ class Person {
         $this->db->query("
             SELECT p.*, 
                    pr.name AS role_name,
+                   COALESCE(z.name_default, p.nationality) AS country_name,
                    u_c.username AS created_by_name, 
                    u_m.username AS modified_by_name 
             FROM t_sport_person p
             LEFT JOIN t_sport_person_role pr ON p.role_code = pr.code
+            LEFT JOIN t_zone_zone z ON z.country_code = p.nationality AND z.type_code = 'country'
             LEFT JOIN t_user_user u_c ON p.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON p.modified_by = u_m.id
             WHERE p.code = :code
@@ -82,7 +109,7 @@ class Person {
         $this->db->bind(':code', $data['code']);
         $this->db->bind(':first_name', $data['first_name']);
         $this->db->bind(':last_name', $data['last_name']);
-        $this->db->bind(':gender', $data['gender'] ?? 'M');
+        $this->db->bind(':gender', self::normalizeGender($data['gender'] ?? null));
         $this->db->bind(':birth_date', !empty($data['birth_date']) ? $data['birth_date'] : null);
         $this->db->bind(':nationality', !empty($data['nationality']) ? $data['nationality'] : null);
         $this->db->bind(':role_code', $data['role_code'] ?? 'player');
@@ -108,7 +135,7 @@ class Person {
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':first_name', $data['first_name']);
         $this->db->bind(':last_name', $data['last_name']);
-        $this->db->bind(':gender', $data['gender'] ?? 'M');
+        $this->db->bind(':gender', self::normalizeGender($data['gender'] ?? null));
         $this->db->bind(':birth_date', !empty($data['birth_date']) ? $data['birth_date'] : null);
         $this->db->bind(':nationality', !empty($data['nationality']) ? $data['nationality'] : null);
         $this->db->bind(':role_code', $data['role_code'] ?? 'player');

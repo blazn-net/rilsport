@@ -73,7 +73,7 @@ $renderClubName = function ($val, $row, $data) {
 $renderLocation = function ($val, $row) {
     return '<span class="mif-location fg-crimson mr-1"></span>'
          . '<strong>' . htmlspecialchars($row['city_name']) . '</strong> '
-         . '<span class="fg-gray">(' . htmlspecialchars($row['country_code']) . ')</span>';
+         . '<span class="fg-gray">(' . htmlspecialchars($row['country_name'] ?? $row['country_code']) . ')</span>';
 };
 
 // ── Render Sports ─────────────────────────────────────────────────────────────

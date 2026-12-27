@@ -48,7 +48,10 @@ $formConfig = [
                         <span class="mif-user mr-1"></span> <?php echo $data['txt']['SPORT_PERSON_GENDER'] ?? 'SPORT_PERSON_GENDER'; ?>
                     </div>
                     <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
-                        <?php echo (isset($item->gender) && $item->gender === 'F') ? 'Féminin (F)' : 'Masculin (M)'; ?>
+                        <?php
+                        $genderKey = ['M' => 'SPORT_PERSON_GENDER_M', 'F' => 'SPORT_PERSON_GENDER_F'][$item->gender ?? ''] ?? null;
+                        echo $genderKey ? htmlspecialchars($data['txt'][$genderKey] ?? $genderKey) : '—';
+                        ?>
                     </div>
                 </div>
             </div>
@@ -72,7 +75,7 @@ $formConfig = [
                         <span class="mif-earth fg-orange mr-1"></span> <?php echo $data['txt']['SPORT_PERSON_NATIONALITY'] ?? 'SPORT_PERSON_NATIONALITY'; ?>
                     </div>
                     <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
-                        <?php echo !empty($item->nationality) ? htmlspecialchars($item->nationality) : '—'; ?>
+                        <?php echo !empty($item->nationality) ? htmlspecialchars($item->country_name ?? $item->nationality) : '—'; ?>
                     </div>
                 </div>
             </div>
@@ -129,8 +132,10 @@ $formConfig = [
                 <div class="form-group">
                     <label class="text-bold"><?php echo $data['txt']['SPORT_PERSON_GENDER_LABEL'] ?? 'SPORT_PERSON_GENDER_LABEL'; ?></label>
                     <select name="gender" data-role="select">
-                        <option value="M" <?php echo (!isset($item->gender) || $item->gender === 'M') ? 'selected' : ''; ?>>Masculin (M)</option>
-                        <option value="F" <?php echo (isset($item->gender) && $item->gender === 'F') ? 'selected' : ''; ?>>Féminin (F)</option>
+                        <?php $gender = $item->gender ?? ''; ?>
+                        <option value="" <?php echo ($gender !== 'M' && $gender !== 'F') ? 'selected' : ''; ?>><?php echo htmlspecialchars($data['txt']['SPORT_NOT_SPECIFIED'] ?? 'SPORT_NOT_SPECIFIED'); ?></option>
+                        <option value="M" <?php echo $gender === 'M' ? 'selected' : ''; ?>><?php echo htmlspecialchars($data['txt']['SPORT_PERSON_GENDER_M'] ?? 'SPORT_PERSON_GENDER_M'); ?></option>
+                        <option value="F" <?php echo $gender === 'F' ? 'selected' : ''; ?>><?php echo htmlspecialchars($data['txt']['SPORT_PERSON_GENDER_F'] ?? 'SPORT_PERSON_GENDER_F'); ?></option>
                     </select>
                 </div>
             </div>
@@ -146,8 +151,22 @@ $formConfig = [
             <div class="cell-md-6">
                 <div class="form-group">
                     <label class="text-bold"><?php echo $data['txt']['SPORT_PERSON_NATIONALITY_LABEL'] ?? 'SPORT_PERSON_NATIONALITY_LABEL'; ?></label>
-                    <input type="text" name="nationality" data-role="input" placeholder="ex: Française" maxlength="50"
-                           value="<?php echo htmlspecialchars($item->nationality ?? ''); ?>">
+                    <select name="nationality" data-role="select">
+                        <?php
+                        $nationality = $item->nationality ?? '';
+                        $codes       = array_column($data['countries'] ?? [], 'country_code');
+                        ?>
+                        <option value=""><?php echo htmlspecialchars($data['txt']['SPORT_NOT_SPECIFIED'] ?? 'SPORT_NOT_SPECIFIED'); ?></option>
+                        <?php if ($nationality !== '' && !in_array($nationality, $codes, true)): ?>
+                            <!-- Ancienne valeur texte, conservée tant qu'elle n'est pas remplacée par un pays -->
+                            <option value="<?php echo htmlspecialchars($nationality); ?>" selected><?php echo htmlspecialchars($nationality); ?></option>
+                        <?php endif; ?>
+                        <?php foreach ($data['countries'] ?? [] as $country): ?>
+                            <option value="<?php echo htmlspecialchars($country['country_code']); ?>" <?php echo $nationality === $country['country_code'] ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($country['name']); ?> (<?php echo htmlspecialchars($country['country_code']); ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
             </div>
         </div>

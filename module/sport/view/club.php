@@ -49,7 +49,7 @@ $formConfig = [
                         <span class="mif-location fg-crimson mr-1"></span> Coordonnées & Localisation
                     </h5>
                     
-                    <p class="mb-2"><strong>Ville :</strong> <?php echo htmlspecialchars($item->city_name ?? ''); ?> (<?php echo htmlspecialchars($item->country_code ?? ''); ?>)</p>
+                    <p class="mb-2"><strong>Ville :</strong> <?php echo htmlspecialchars($item->city_name ?? ''); ?> (<?php echo htmlspecialchars($item->country_name ?? $item->country_code ?? ''); ?>)</p>
                     <?php if (!empty($item->postal_code)): ?>
                         <p class="mb-2"><strong>Code postal :</strong> <?php echo htmlspecialchars($item->postal_code); ?></p>
                     <?php endif; ?>
