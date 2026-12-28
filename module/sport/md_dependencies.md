@@ -18,7 +18,7 @@
 | Table               | Description                                        |
 |---------------------|----------------------------------------------------|-
 | `t_sport_sport`       | Liste des disciplines sportives (id, code, name, description, icon, status_id, audit) |
-| `t_sport_season`      | Saisons sportives (id, code, name, date_start, date_end, status_id, audit) |
+| `t_sport_season`      | Saisons sportives (id, code, name, date_start, date_end, closed_at, events_purged_at, status_id, audit) |
 | `t_sport_person_role` | Rôles / Fonctions des personnes (code, name)       |
 | `t_sport_person`      | Personnes / Acteurs du sport (id, code, first_name, last_name, gender, birth_date, nationality, role_code, sport_id, status_id, audit) |
 | `t_sport_club`        | Clubs sportifs (id, code, name, short_name, acronym, foundation_year, logo, colors, country_code, city_name, city_id, postal_code, address, website, email, phone, description, status_id, audit) |
@@ -30,14 +30,32 @@
 | `t_sport_competition_edition` | Édition / Saison d'une compétition (id, competition_id, parent_edition_id, season_id, code, name, edition_number, is_container, date_start, date_end, status_id, audit) |
 | `t_sport_competition_phase`   | Phases d'une édition (id, edition_id, code, name, phase_type, phase_order, date_start, date_end, status_id, audit) |
 | `t_sport_competition_group`   | Groupes / Poules / Conférences / Divisions (id, phase_id, parent_group_id, code, name, group_order, status_id, audit) |
-| `t_sport_competition_round`   | Journées / Tours / Étapes (id, phase_id, group_id, code, name, round_order, round_type, venue_name, venue_id, date_start, date_end, status_id, audit) |
+| `t_sport_competition_round`   | Journées / Tours / Étapes (id, phase_id, group_id, code, name, round_order, round_type, place_from, venue_name, venue_id, date_start, date_end, status_id, audit) |
 | `t_sport_competition_entry`   | Inscriptions des équipes à une édition (id, edition_id, group_id, team_id, entry_order, status_id, audit) |
-| `t_sport_match_status`        | Statuts des matchs (programmé, en cours, joué, reporté, annulé, forfait) |
-| `t_sport_match`               | Matchs / Rencontres (id, round_id, home_team_id, away_team_id, match_order, match_date, venue_name, score_home, score_away, score_detail, note, status_id, audit) |
+| `t_sport_match`               | Matchs / Rencontres (id, round_id, match_order, match_date, venue_name, note, status_id, audit) |
+| `t_sport_match_team`          | Équipes d'un match, 2 ou 3 (match_id, team_id, team_order, points_for, points_against, result W/D/L, rank, standing_points, is_forced, forced_reason) |
+| `t_sport_match_role`          | Rôles dans un match : composition (joueur, capitaine, entraîneur, staff) et arbitres (chaise, zone 1, zone 2) |
+| `t_sport_match_player`        | Composition (match_team_id, person_id, role_code, jersey_number, horse_name) |
+| `t_sport_match_referee`       | Arbitres d'un match (match_id, person_id, role_code) |
+| `t_sport_stat_type`           | Types de statistique par sport (sport_id, code, category score / card / other, points) |
+| `t_sport_match_event`         | Détail : un but ou un carton par ligne (match_team_id, period, event_seconds, stat_type_id, value, match_player_id) ; purgé en fin de vie |
+| `t_sport_match_player_stat`   | Compteur : totaux par joueur et par match |
+| `t_sport_match_team_period`   | Compteur : présence et score d'une équipe par période (`P` = prolongation) |
+| `t_sport_match_team_stat`     | Compteur : totaux par équipe, période et type |
 | `t_sport_standing_rule`       | Règles de calcul de classement par édition/phase (pts_win, pts_draw, pts_loss, tri_criteria) |
 | `t_sport_standing`            | Classements d'équipes par groupe (id, group_id, team_id, rank, played, won, drawn, lost, goals_for, goals_against, goal_diff, points, is_manual, note, audit) |
 | `t_sport_text_key`            | Clés de traduction du module sport                 |
 | `t_sport_text`                | Traductions (fr / en / es) du module sport         |
+
+### Fonctions SQL (compteurs et purge des matchs)
+| Fonction | Rôle |
+|----------|------|
+| `f_sport_match_recount(match_id)` | Recalcule compteurs, score et résultat. **À appeler après toute écriture sur un match**, dans la même transaction |
+| `f_sport_match_init_periods(match_id)` | Crée les périodes d'un match sans score (2 équipes, ou triangulaire) |
+| `f_sport_round_is_locked(round_id)` | Vrai si la saison de la journée est purgée : ses matchs sont en lecture seule |
+| `f_sport_edition_season_id(edition_id)` | Saison d'une édition, à défaut celle de l'édition parente |
+| `f_sport_season_check_events(season_id)` | Liste les matchs dont les compteurs ne correspondent pas aux événements |
+| `f_sport_season_purge_events(season_id, user_id)` | Contrôle, supprime les événements de la saison, la passe en lecture seule |
 
 ### 2. Métadonnées locales du module sport
 | Table                 | Description                                        |

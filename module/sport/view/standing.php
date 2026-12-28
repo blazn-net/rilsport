@@ -14,7 +14,7 @@ if (!empty($groupName)) {
     $viewTitle .= ' (' . $groupName . ')';
 }
 
-$backUrl = URLROOT . '/sport/standings' . (!empty($item->group_id) ? '?group=' . (int)$item->group_id : '');
+$backUrl = URLROOT . (!empty($item->group_id) ? '/sport/competition-group/' . (int)$item->group_id : '/sport/competitions');
 
 $formConfig = [
     'mode'       => $data['mode'] ?? 'view',
@@ -23,6 +23,7 @@ $formConfig = [
     'viewTitle'  => $viewTitle,
     'editTitle'  => $data['txt']['STANDING_BTN_EDIT'] ?? 'STANDING_BTN_EDIT',
     'addTitle'   => 'Ajouter une entrée de classement',
+    'listTitle'  => $data['txt']['STANDING_LBL_STANDINGS'] ?? 'STANDING_LBL_STANDINGS',
     'backUrl'    => $backUrl,
     'editUrl'    => isset($item->id) ? URLROOT . '/sport/standing/edit/' . (int)$item->id : null,
     'cancelUrl'  => isset($item->id) ? URLROOT . '/sport/standing/' . (int)$item->id : $backUrl,

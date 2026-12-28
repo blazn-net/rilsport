@@ -68,31 +68,97 @@
             </div>
         </div>
 
-        <!-- Equipes du groupe -->
+        <!-- Classement du groupe -->
+        <div class="row">
+            <div class="cell-12">
+                <div class="p-3 border bd-default border-radius-4 mb-4">
+                    <div class="d-flex flex-justify-between flex-align-center flex-wrap mb-3" style="gap: 8px;">
+                        <h5 class="mb-0"><span class="mif-table mr-1"></span><?php echo htmlspecialchars($data['txt']['STANDING_LBL_STANDINGS'] ?? 'STANDING_LBL_STANDINGS'); ?></h5>
+                        <?php if (!empty($data['isAdmin']) && !empty($data['standings'])): ?>
+                        <?php $label = htmlspecialchars($data['txt']['STANDING_BTN_RECALCULATE'] ?? 'STANDING_BTN_RECALCULATE'); ?>
+                        <button type="button" class="button small success" title="<?php echo $label; ?>"
+                                data-post-url="<?php echo URLROOT; ?>/sport/standing/recalculate/<?php echo (int)$data['groupId']; ?>">
+                            <span class="mif-calculator2"></span> <span class="btn-text"><?php echo $label; ?></span>
+                        </button>
+                        <?php endif; ?>
+                    </div>
+                    <?php require 'module/sport/view/common/standing_table.php'; ?>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matchs par journee -->
+        <?php
+        require 'module/sport/view/common/match_render.php';
+        $txt = fn($key) => htmlspecialchars($data['txt'][$key] ?? $key);
+        ?>
         <div class="row">
             <div class="cell-12">
                 <div class="p-3 border bd-default border-radius-4">
-                    <h5 class="mb-3"><span class="mif-groups mr-1"></span>Equipes dans ce groupe</h5>
-                    <?php if (empty($data['entries'])): ?>
-                        <p class="text-muted text-center">
-                            Aucune equipe dans ce groupe.
-                            <?php if (!empty($data['isAdmin'])): ?>
-                            <a href="<?php echo URLROOT; ?>/sport/competition-entry/<?php echo (int)$data['group']->edition_id; ?>">Gerer les inscriptions</a>
-                            <?php endif; ?>
-                        </p>
-                    <?php else: ?>
-                    <table class="table striped compact w-100">
-                        <thead><tr><th>#</th><th>Equipe</th></tr></thead>
-                        <tbody>
-                            <?php foreach ($data['entries'] as $e): ?>
-                            <tr>
-                                <td><?php echo !empty($e['entry_order']) ? (int)$e['entry_order'] : '—'; ?></td>
-                                <td><?php echo htmlspecialchars($e['team_name'] ?? ''); ?></td>
-                            </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                    <h5 class="mb-3"><span class="mif-calendar mr-1"></span><?php echo $txt('MATCH_LBL_MATCHES'); ?></h5>
+                    <?php if (empty($data['rounds'])): ?>
+                        <p class="text-muted text-center"><?php echo $txt('COMPETITION_GROUP_MSG_NO_ROUND'); ?></p>
                     <?php endif; ?>
+
+                    <?php foreach ($data['rounds'] as $round): ?>
+                    <div class="group-round mb-4">
+                        <div class="d-flex flex-justify-between flex-align-center flex-wrap mb-2" style="gap: 8px;">
+                            <div>
+                                <span class="text-bold"><?php echo htmlspecialchars($round['name']); ?></span>
+                                <?php $details = array_filter([!empty($round['date_start']) ? date('d/m/Y', strtotime($round['date_start'])) : '', $round['venue_name'] ?? '']); ?>
+                                <small class="text-muted ml-1"><?php echo htmlspecialchars(implode(' — ', $details)); ?></small>
+                            </div>
+                            <?php if (!empty($data['isAdmin']) && empty($round['is_locked'])): ?>
+                            <a href="<?php echo URLROOT; ?>/sport/match?round=<?php echo (int)$round['id']; ?>" class="button small success" title="<?php echo $txt('MATCH_BTN_ADD'); ?>">
+                                <span class="mif-plus"></span> <span class="btn-text"><?php echo $txt('MATCH_BTN_ADD'); ?></span>
+                            </a>
+                            <?php endif; ?>
+                        </div>
+
+                        <?php if (empty($round['matches'])): ?>
+                            <p class="text-muted"><?php echo $txt('MATCH_MSG_NONE_IN_ROUND'); ?></p>
+                        <?php else: ?>
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="table striped compact w-100" data-horizontal-scroll="true" style="margin-bottom: 0;">
+                                <thead><tr>
+                                    <th style="width: 140px;"><?php echo $txt('MATCH_LBL_DATE'); ?></th>
+                                    <th><?php echo $txt('MATCH_LBL_ENCOUNTER'); ?></th>
+                                    <th class="text-center" style="width: 110px;"><?php echo $txt('MATCH_LBL_SCORE'); ?></th>
+                                    <th><?php echo $txt('MATCH_LBL_VENUE'); ?></th>
+                                    <?php if (!empty($data['isAdmin'])): ?>
+                                    <th style="width: 90px;"><?php echo $txt('SYS_COL_STATUS'); ?></th>
+                                    <th class="text-center" style="width: 130px;"><?php echo $txt('SYS_COL_ACTIONS'); ?></th>
+                                    <?php endif; ?>
+                                </tr></thead>
+                                <tbody>
+                                    <?php foreach ($round['matches'] as $m): $isValid = \Core\Status::isValid($m['status_id']); ?>
+                                    <tr>
+                                        <td style="white-space: nowrap;"><?php echo !empty($m['match_date']) ? date('d/m/Y H:i', strtotime($m['match_date'])) : '—'; ?></td>
+                                        <td><?php echo $renderMatchTeams(null, $m, $data); ?></td>
+                                        <td class="text-center"><?php echo $renderScore(null, $m, $data); ?></td>
+                                        <td><?php echo htmlspecialchars($m['venue_name'] ?? '—'); ?></td>
+                                        <?php if (!empty($data['isAdmin'])): ?>
+                                        <td><span class="badge <?php echo $isValid ? 'success' : 'secondary'; ?>"><?php echo htmlspecialchars(\Core\Status::label($m['status_id'], $data['txt'])); ?></span></td>
+                                        <td class="text-center" style="white-space: nowrap;">
+                                            <?php if (empty($m['season_locked'])): $matchUrl = URLROOT . '/sport/match/'; $mid = (int)$m['id']; ?>
+                                            <a href="<?php echo $matchUrl . 'edit/' . $mid; ?>" class="button small info" title="<?php echo $txt('SYS_BTN_EDIT'); ?>"><span class="mif-pencil"></span></a>
+                                            <?php if ($isValid): ?>
+                                            <button type="button" class="button small warning" title="<?php echo $txt('SYS_BTN_DISABLE'); ?>" data-post-url="<?php echo $matchUrl . 'delete/' . $mid; ?>" data-confirm="<?php echo $txt('SYS_CONFIRM_DISABLE'); ?>"><span class="mif-cancel"></span></button>
+                                            <?php else: ?>
+                                            <button type="button" class="button small success" title="<?php echo $txt('SYS_BTN_ACTIVATE'); ?>" data-post-url="<?php echo $matchUrl . 'activate/' . $mid; ?>" data-confirm="<?php echo $txt('SYS_CONFIRM_ACTIVATE'); ?>"><span class="mif-checkmark"></span></button>
+                                            <?php endif; ?>
+                                            <button type="button" class="button small alert" title="<?php echo $txt('SYS_BTN_DELETE'); ?>" data-post-url="<?php echo $matchUrl . 'delete/' . $mid; ?>?force=1" data-confirm="<?php echo $txt('SYS_CONFIRM_DELETE'); ?>"><span class="mif-bin"></span></button>
+                                            <?php endif; ?>
+                                        </td>
+                                        <?php endif; ?>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>

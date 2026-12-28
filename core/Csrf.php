@@ -17,7 +17,7 @@ class Csrf {
     /**
      * Méthodes de contrôleur qui modifient des données : POST obligatoire.
      */
-    public const POST_ONLY_METHODS = ['delete', 'forcedelete', 'activate', 'disable', 'reset', 'recalculate', 'logout'];
+    public const POST_ONLY_METHODS = ['delete', 'forcedelete', 'activate', 'disable', 'reset', 'recalculate', 'close', 'purge', 'logout'];
 
     /**
      * Retourne le jeton de la session (le crée au premier appel).

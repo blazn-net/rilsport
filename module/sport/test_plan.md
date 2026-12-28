@@ -140,8 +140,12 @@ Ces 4 règles fondamentales s'appliquent à **toutes les entités du module Spor
 | **CPT-02** | Arborescence Métier | Tous | Naviguer : Compétition → Éditions → Phases → Groupes / Poules. | Enchaînement fluide sans perte de contexte ni erreur 404. | [ ] |
 | **CPT-03** | Inscriptions (`Entries`) | P3 | Inscrire une équipe dans un groupe/poule. | Données enregistrées dans `t_sport_competition_entry`, visibilité immédiate dans l'édition. | [ ] |
 | **CPT-04** | Responsive Poules | Mobile | Consulter une édition / phase sur mobile. | Affichage lisible des classements et poules sans débordement horizontal tronqué. | [ ] |
-| **CPT-05** | Matchs (`SportMatch`) | Tous / P3 | Créer un match, saisir le score, consulter la fiche view et vérifier les badges. | Calcul des scores, statuts mis à jour (programmé, joué), consultation pure sans input pour tous. | [ ] |
-| **CPT-06** | Classements (`Standings`) | Tous / P3 | Recalculer le classement d'un groupe à partir des matchs joués, modifier une ligne manuellement. | Points et différence calculés selon les règles de tri, marquage `is_manual` préservé lors des recalculs. | [ ] |
+| **CPT-05** | Matchs (`SportMatch`) | Tous / P3 | Créer un match sans événement, saisir le score (avec et sans prolongation), consulter la fiche. | Score et mention « a.p. » en liste et sur la fiche, consultation pure sans input pour les visiteurs. | [ ] |
+| **CPT-06** | Classements (page du groupe) | Tous / P3 | Sur la page du groupe, recalculer le classement à partir des matchs joués, modifier une ligne manuellement. | Points et différence calculés selon les règles de tri, marquage `is_manual` préservé lors des recalculs. | [ ] |
+| **CPT-07** | Match avec événements | P3 | Ouvrir un match des données de test HorseBall, puis le modifier. | Score calculé, non modifiable ; changement d'équipe refusé. | [ ] |
+| **CPT-08** | Triangulaire et forfait | P3 | Ajouter une troisième équipe ; imposer un vainqueur avec un motif. | 3 lignes d'équipe sur la fiche ; badge « Résultat imposé : motif ». | [ ] |
+| **CPT-09** | Purge du détail | P3 | Sur une base de test, fiche de la saison > « Purger le détail des matchs ». | Événements à 0, scores conservés, matchs en lecture seule. **Irréversible.** | [ ] |
+| **CPT-10** | Page du groupe | Tous / P3 | Compétition → édition → phase → groupe. | Classement puis matchs par journée, sans la liste « Équipes dans ce groupe ». Admin : ajouter un match dans une journée, modifier, mettre en brouillon, publier, supprimer ; retour sur le groupe. Visiteur : aucun bouton, brouillons absents. « Matchs » et « Classement » absents du menu. | [ ] |
 
 ---
 
@@ -161,7 +165,7 @@ Ces 4 règles fondamentales s'appliquent à **toutes les entités du module Spor
 - **Date de la recette :** `____ / ____ / 2026`
 - **Testeur(s) :** `________________________`
 - **Résultat global :** 
-  - Total des tests : `32`
+  - Total des tests : `36`
   - Tests réussis : `____`
   - Tests en échec / anomalies : `____`
 - **Commentaires et anomalies constatées :**  

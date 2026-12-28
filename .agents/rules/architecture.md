@@ -7,7 +7,7 @@ Ces règles sont strictement obligatoires pour la structure du code et des inter
 - **1 objet = 1 page List + 1 page Entity**.
   - Page List : `view/[objet]/list.php` ou `view/[objets].php` (tableau récapitulatif).
   - Page Entity : `view/[objet]/[objet].php` (fiche unifiée View / Edit / Add s'appuyant sur `module/system/view/common/entity_template.php`).
-- **1 page List = 1 lien obligatoire dans `module/system/view/navview.php`**.
+- **1 page List = 1 lien obligatoire dans `module/system/view/navview.php`**. Exception : les matchs et les classements n'ont ni page List ni lien dans le menu ; ils s'affichent dans la page de leur groupe (compétition → édition → phase → groupe).
 
 ## 2. Structure Standard d'un Module
 Tout module sous `module/[nom]/` comprend :
@@ -59,7 +59,7 @@ Tout module sous `module/[nom]/` comprend :
 
 ## 7. Sécurité : protection CSRF
 - **Tout `<form method="POST">` contient `<?php echo \Core\Csrf::field(); ?>`** (déjà inclus dans `entity_template.php`). Sans jeton valide, le routeur (`Core\App`) refuse la requête (HTTP 403).
-- **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
+- **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate`, `close`, `purge` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
 - **Bouton ou lien d'action** : utiliser `data-post-url="URL"` (et `data-confirm="Message"` si besoin) à la place de `href` ou `location.href`. Le script de `footer.php` envoie alors un POST avec le jeton.
 - **Appels AJAX en POST** : envoyer le jeton dans l'en-tête `X-CSRF-Token`, lu depuis `<meta name="csrf-token">`.
 ## 8. Sécurité : droits d'écriture réservés à l'admin

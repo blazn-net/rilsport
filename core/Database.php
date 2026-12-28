@@ -86,4 +86,17 @@ class Database {
     public function rowCount() {
         return $this->stmt->rowCount();
     }
+
+    // Exécute $callback dans une transaction : tout est enregistré, ou rien en cas d'exception
+    public function transaction(callable $callback) {
+        $this->dbh->beginTransaction();
+        try {
+            $result = $callback();
+            $this->dbh->commit();
+            return $result;
+        } catch (\Throwable $e) {
+            $this->dbh->rollBack();
+            throw $e;
+        }
+    }
 }

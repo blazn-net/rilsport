@@ -20,12 +20,12 @@ class Standing extends Controller {
         $isAdmin = \Core\Auth::isAdmin();
 
         if (!$id) {
-            return $this->redirect('sport/standings');
+            return $this->redirect('sport/competitions');
         }
 
         $standingData = $this->standingModel->getStandingById((int)$id);
         if (!$standingData) {
-            return $this->redirect('sport/standings');
+            return $this->redirect('sport/competitions');
         }
 
         $isPost = ($_SERVER['REQUEST_METHOD'] === 'POST');
@@ -78,6 +78,33 @@ class Standing extends Controller {
         return $this->index($id, 'edit');
     }
 
+    /**
+     * Recalcule le classement d'un groupe (bouton de la page du groupe)
+     */
+    public function recalculate($groupId = null) {
+        $txt = array_merge(
+            $this->loadLanguage('system'),
+            $this->loadLanguage('user'),
+            $this->loadLanguage('sport')
+        );
+
+        if (!\Core\Auth::isAdmin()) {
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+        }
+
+        $groupId = (int)$groupId;
+        if ($groupId <= 0) {
+            return $this->redirect('sport/competitions');
+        }
+
+        if ($this->standingModel->recalculateGroupStandings($groupId, $_SESSION['user_id'] ?? null)) {
+            $_SESSION['flash_message'] = $txt['STANDING_MSG_RECALCULATED'] ?? 'STANDING_MSG_RECALCULATED';
+        } else {
+            $_SESSION['flash_error'] = $txt['STANDING_MSG_EMPTY'] ?? 'STANDING_MSG_EMPTY';
+        }
+        return $this->redirect('sport/competition-group/' . $groupId);
+    }
+
     public function reset($id = null) {
         $txt = array_merge(
             $this->loadLanguage('system'),
@@ -97,9 +124,9 @@ class Standing extends Controller {
                 $this->standingModel->recalculateGroupStandings((int)$row['group_id'], $_SESSION['user_id'] ?? null);
             }
             $_SESSION['flash_message'] = $txt['STANDING_MSG_RECALCULATED'] ?? 'STANDING_MSG_RECALCULATED';
-            return $this->redirect('sport/standings?group=' . $row['group_id']);
+            return $this->redirect('sport/competition-group/' . (int)$row['group_id']);
         }
 
-        return $this->redirect('sport/standings');
+        return $this->redirect('sport/competitions');
     }
 }

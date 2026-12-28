@@ -137,18 +137,14 @@ class Standing {
             WHERE t.id IN (
                 SELECT team_id FROM t_sport_competition_entry WHERE group_id = :g1
                 UNION
-                SELECT home_team_id FROM t_sport_match m
+                SELECT mt.team_id FROM t_sport_match_team mt
+                JOIN t_sport_match m ON m.id = mt.match_id
                 JOIN t_sport_competition_round r ON m.round_id = r.id
-                WHERE r.group_id = :g2 AND home_team_id IS NOT NULL
-                UNION
-                SELECT away_team_id FROM t_sport_match m
-                JOIN t_sport_competition_round r ON m.round_id = r.id
-                WHERE r.group_id = :g3 AND away_team_id IS NOT NULL
+                WHERE r.group_id = :g2 AND mt.team_id IS NOT NULL
             )
         ");
         $this->db->bind(':g1', $groupId);
         $this->db->bind(':g2', $groupId);
-        $this->db->bind(':g3', $groupId);
         $teams = $this->db->resultSet();
 
         if (empty($teams)) {
@@ -173,63 +169,31 @@ class Standing {
             ];
         }
 
-        // 4. Récupère tous les matchs joués (status_id = 3 = MATCH_STATUS_PLAYED) pour les rounds de ce groupe
+        // 4. Résultats des matchs valides et joués du groupe : une ligne par équipe et par match
+        //    (une triangulaire compte pour 1 match). Barème par rang, prolongation : backlog point 23.
         $this->db->query("
-            SELECT m.home_team_id, m.away_team_id, m.score_home, m.score_away
-            FROM t_sport_match m
+            SELECT mt.team_id, mt.points_for, mt.points_against, mt.result
+            FROM t_sport_match_team mt
+            JOIN t_sport_match m ON m.id = mt.match_id
             JOIN t_sport_competition_round r ON m.round_id = r.id
             WHERE r.group_id = :group_id
-              AND m.status_id = 3
-              AND m.score_home IS NOT NULL
-              AND m.score_away IS NOT NULL
-              AND m.home_team_id IS NOT NULL
-              AND m.away_team_id IS NOT NULL
+              AND m.status_id = :status_id
+              AND mt.result IS NOT NULL
+              AND mt.team_id IS NOT NULL
         ");
         $this->db->bind(':group_id', $groupId);
-        $matches = $this->db->resultSet();
+        $this->db->bind(':status_id', \Core\Status::VAL);
 
-        foreach ($matches as $m) {
-            $hId = (int)$m['home_team_id'];
-            $aId = (int)$m['away_team_id'];
-            $sh  = (int)$m['score_home'];
-            $sa  = (int)$m['score_away'];
+        $resultColumns = ['W' => ['won', $ptsWin], 'D' => ['drawn', $ptsDraw], 'L' => ['lost', $ptsLoss]];
+        foreach ($this->db->resultSet() as $row) {
+            $tId = (int)$row['team_id'];
+            [$column, $points] = $resultColumns[$row['result']];
 
-            if (!isset($stats[$hId]) || !isset($stats[$aId])) {
-                continue;
-            }
-
-            // Domicile
-            $stats[$hId]['played']++;
-            $stats[$hId]['goals_for']     += $sh;
-            $stats[$hId]['goals_against'] += $sa;
-
-            // Extérieur
-            $stats[$aId]['played']++;
-            $stats[$aId]['goals_for']     += $sa;
-            $stats[$aId]['goals_against'] += $sh;
-
-            if ($sh > $sa) {
-                // Victoire domicile
-                $stats[$hId]['won']++;
-                $stats[$hId]['points'] += $ptsWin;
-
-                $stats[$aId]['lost']++;
-                $stats[$aId]['points'] += $ptsLoss;
-            } elseif ($sh < $sa) {
-                // Victoire extérieur
-                $stats[$aId]['won']++;
-                $stats[$aId]['points'] += $ptsWin;
-
-                $stats[$hId]['lost']++;
-                $stats[$hId]['points'] += $ptsLoss;
-            } else {
-                // Match nul
-                $stats[$hId]['drawn']++;
-                $stats[$hId]['points'] += $ptsDraw;
-
-                $stats[$aId]['drawn']++;
-                $stats[$aId]['points'] += $ptsDraw;
-            }
+            $stats[$tId]['played']++;
+            $stats[$tId][$column]++;
+            $stats[$tId]['points']        += $points;
+            $stats[$tId]['goals_for']     += (int)$row['points_for'];
+            $stats[$tId]['goals_against'] += (int)$row['points_against'];
         }
 
         // Différence de buts
@@ -345,25 +309,5 @@ class Standing {
         $this->db->query("UPDATE t_sport_standing SET is_manual = FALSE, modified_at = CURRENT_TIMESTAMP WHERE id = :id");
         $this->db->bind(':id', $id);
         return $this->db->execute();
-    }
-
-    /**
-     * Liste des groupes avec hiérarchie pour le sélecteur
-     */
-    public function getGroupsList(): array {
-        $this->db->query("
-            SELECT g.id, g.name,
-                   ph.name   AS phase_name,
-                   ed.id     AS edition_id,
-                   ed.name   AS edition_name,
-                   comp.id   AS competition_id,
-                   comp.name AS competition_name
-            FROM t_sport_competition_group g
-            LEFT JOIN t_sport_competition_phase   ph   ON g.phase_id  = ph.id
-            LEFT JOIN t_sport_competition_edition ed   ON ph.edition_id = ed.id
-            LEFT JOIN t_sport_competition         comp ON ed.competition_id = comp.id
-            ORDER BY comp.name ASC, ed.name ASC, ph.phase_order ASC, g.group_order ASC, g.name ASC
-        ");
-        return $this->db->resultSet();
     }
 }

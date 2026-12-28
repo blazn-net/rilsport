@@ -133,4 +133,73 @@ class Season {
         $this->db->bind(':id', $id);
         return $this->db->execute();
     }
+
+    /**
+     * Nombre d'événements de match conservés pour une saison
+     */
+    public function countEvents(int $id): int {
+        $this->db->query("
+            SELECT COUNT(*) AS nb
+            FROM t_sport_match_event e
+            JOIN t_sport_match_team mt        ON mt.id = e.match_team_id
+            JOIN t_sport_match m              ON m.id = mt.match_id
+            JOIN t_sport_competition_round r  ON r.id = m.round_id
+            JOIN t_sport_competition_phase ph ON ph.id = r.phase_id
+            WHERE f_sport_edition_season_id(ph.edition_id) = :id
+        ");
+        $this->db->bind(':id', $id);
+        return (int)$this->db->single()['nb'];
+    }
+
+    /**
+     * Matchs dont les compteurs ne correspondent pas aux événements (vide = purge possible)
+     */
+    public function getInconsistentMatchIds(int $id): array {
+        $this->db->query("SELECT DISTINCT match_id FROM f_sport_season_check_events(:id) ORDER BY match_id");
+        $this->db->bind(':id', $id);
+        return array_column($this->db->resultSet(), 'match_id');
+    }
+
+    /**
+     * Saisons terminées avant le début de celle-ci et dont le détail n'est pas encore purgé
+     */
+    public function getPreviousUnpurgedSeasons(int $id): array {
+        $this->db->query("
+            SELECT prev.id, prev.name
+            FROM t_sport_season se
+            JOIN t_sport_season prev ON prev.date_end < se.date_start
+            WHERE se.id = :id AND prev.events_purged_at IS NULL
+            ORDER BY prev.date_start
+        ");
+        $this->db->bind(':id', $id);
+        return $this->db->resultSet();
+    }
+
+    /**
+     * Purge le détail des matchs des saisons données, puis clôture $closeId s'il est renseigné.
+     * Tout ou rien. Retourne le nombre d'événements supprimés.
+     */
+    public function purgeSeasons(array $ids, ?int $userId, ?int $closeId = null): int {
+        return $this->db->transaction(function () use ($ids, $userId, $closeId) {
+            $deleted = 0;
+            foreach ($ids as $id) {
+                $this->db->query("SELECT f_sport_season_purge_events(:id, :user_id) AS nb");
+                $this->db->bind(':id', (int)$id);
+                $this->db->bind(':user_id', $userId);
+                $deleted += (int)$this->db->single()['nb'];
+            }
+
+            if ($closeId) {
+                $this->db->query("
+                    UPDATE t_sport_season
+                    SET closed_at = CURRENT_TIMESTAMP, modified_at = CURRENT_TIMESTAMP, modified_by = :user_id
+                    WHERE id = :id AND closed_at IS NULL
+                ");
+                $this->db->bind(':user_id', $userId);
+                $this->db->bind(':id', $closeId);
+                $this->db->execute();
+            }
+            return $deleted;
+        });
+    }
 }

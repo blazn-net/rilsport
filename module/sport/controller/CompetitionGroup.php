@@ -6,10 +6,14 @@ use Core\Controller;
 class CompetitionGroup extends Controller {
     private $groupModel;
     private $phaseModel;
+    private $matchModel;
+    private $standingModel;
 
     public function __construct() {
         $this->groupModel = $this->model('sport/CompetitionGroup');
         $this->phaseModel = $this->model('sport/CompetitionPhase');
+        $this->matchModel = $this->model('sport/SportMatch');
+        $this->standingModel = $this->model('sport/Standing');
     }
 
     public function index($id = null, $action = null) {
@@ -77,11 +81,26 @@ class CompetitionGroup extends Controller {
         $nextOrder        = $phaseId ? $this->groupModel->getNextOrder($phaseId) : 1;
         $parentCandidates = $phaseId ? $this->groupModel->getParentGroupCandidates($phaseId, $groupData ? $groupData['id'] : null) : [];
 
+        // Fiche : classement et matchs par journée (brouillons visibles par l'admin seulement)
+        $standings = [];
+        $rounds    = [];
+        if ($mode === 'view') {
+            $standings = $this->standingModel->getStandingsByGroup((int)$groupData['id']);
+            $matches   = $this->matchModel->getMatchesByGroup((int)$groupData['id'], $isAdmin ? null : \Core\Status::VAL);
+            foreach ($this->groupModel->getRoundsByGroup($groupData['id']) as $round) {
+                $round['matches'] = array_filter($matches, fn($m) => (int)$m['round_id'] === (int)$round['id']);
+                $rounds[] = $round;
+            }
+        }
+
         $data = [
             'txt'              => $txt,
             'title'            => ($groupData ? ($txt['COMPETITION_GROUP_VIEW_TITLE'] ?? 'COMPETITION_GROUP_VIEW_TITLE') : ($txt['COMPETITION_GROUP_ADD_TITLE'] ?? 'COMPETITION_GROUP_ADD_TITLE')) . ' - ' . SITENAME,
             'group'            => $groupData ? (object)$groupData : null,
+            'groupId'          => (int)($groupData['id'] ?? 0),
             'entries'          => $entries,
+            'standings'        => $standings,
+            'rounds'           => $rounds,
             'phaseData'        => $phaseData,
             'nextOrder'        => $nextOrder,
             'parentCandidates' => $parentCandidates,

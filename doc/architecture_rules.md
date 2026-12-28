@@ -8,7 +8,7 @@ Ce document définit les règles architecturales impératives relatives à la d�
 
 > **1 module = N objets**  
 > **1 objet = 1 page List + 1 page Entity**  
-> **1 page List = 1 lien obligatoire dans `module/system/view/navview.php`**
+> **1 page List = 1 lien obligatoire dans `module/system/view/navview.php`**. Exception : les matchs et les classements n'ont ni page List ni lien dans le menu ; ils s'affichent dans la page de leur groupe (compétition → édition → phase → groupe).
 
 Chaque module regroupe un ensemble cohérent d'objets métier. Chaque objet métier déclaré au sein d'un module doit **obligatoirement** comporter ses 2 pages dédiées :
 1. **Page List (tableau récapitulatif)** : affichage de tous les enregistrements de l'objet sous forme de grille/tableau (`Core\ListController`).
@@ -109,7 +109,7 @@ Sur le tableau d'une page List :
 
 ### F. Sécurité : protection CSRF
 - **Tout `<form method="POST">` contient `<?php echo \Core\Csrf::field(); ?>`** (déjà inclus dans `entity_template.php`). Sans jeton valide, le routeur (`Core\App`) refuse la requête (HTTP 403).
-- **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
+- **Aucune action qui modifie des données en GET** : supprimer, désactiver, réactiver, réinitialiser, recalculer, se déconnecter. Les méthodes `delete`, `forcedelete`, `activate`, `disable`, `reset`, `recalculate`, `close`, `purge` et `logout` sont refusées en GET par le routeur (liste `Csrf::POST_ONLY_METHODS`).
 - **Bouton ou lien d'action** : utiliser `data-post-url="URL"` (et `data-confirm="Message"` si besoin) à la place de `href` ou `location.href`. Le script de `footer.php` envoie alors un POST avec le jeton.
 - **Appels AJAX en POST** : envoyer le jeton dans l'en-tête `X-CSRF-Token`, lu depuis `<meta name="csrf-token">`.
 ### G. Sécurité : droits d'écriture réservés à l'admin

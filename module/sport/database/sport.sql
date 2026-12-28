@@ -2249,57 +2249,501 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 
 
 -- ============================================================
--- SCHÉMA : t_sport_match_status (Statuts des matchs)
+-- SCHÉMA : modèle des matchs
+-- ============================================================
+-- t_sport_match            : la rencontre (journée, date, lieu)
+--   t_sport_match_team     : équipes de la rencontre (2, ou 3 pour une triangulaire) et leur résultat
+--     t_sport_match_player : composition (joueurs, capitaine, entraîneurs, staff)
+--     t_sport_match_event  : détail des buts, cartons... (purgé, voir f_sport_season_purge_events)
+--     t_sport_match_team_period, t_sport_match_team_stat, t_sport_match_player_stat : compteurs
+--   t_sport_match_referee  : arbitres
+--
+-- Règles :
+--   - joué = résultat renseigné (t_sport_match_team.result) ; status_id ne dit que brouillon / valide ;
+--   - avec des événements : score = somme des points des événements (valeur x points du type) ;
+--     sans événement : score saisi directement dans t_sport_match_team.points_for ;
+--   - prolongation = période 'P' ;
+--   - les affichages lisent les compteurs, jamais les événements ;
+--   - après toute écriture sur un match : SELECT f_sport_match_recount(id).
+-- Les tables filles suivent le statut et l'audit du match : pas de status_id ni de colonnes d'audit.
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS t_sport_match_status (
-    id        SERIAL       PRIMARY KEY,
-    text_code VARCHAR(100) UNIQUE NOT NULL,
-    FOREIGN KEY (text_code) REFERENCES t_sport_text_key(text_code) ON DELETE RESTRICT
-);
+-- Purge du détail des matchs : une saison purgée est en lecture seule pour ses matchs.
+ALTER TABLE t_sport_season ADD COLUMN IF NOT EXISTS closed_at        TIMESTAMP DEFAULT NULL;
+ALTER TABLE t_sport_season ADD COLUMN IF NOT EXISTS events_purged_at TIMESTAMP DEFAULT NULL;
 
-
--- ============================================================
--- SCHÉMA : t_sport_match (Matchs / Rencontres)
--- ============================================================
--- Un match appartient à un round (journée/tour).
--- home_team_id et away_team_id peuvent être NULL pour des matchs
--- dont les participants ne sont pas encore connus (phase finale).
--- score_detail est un JSONB flexible pour les sports à sets, manches,
--- quarts-temps, etc. (ex: {"sets": [25,23,18], "sets_opp": [20,25,25]})
--- ============================================================
+-- Première place en jeu dans la journée (finale : 1, match pour la 3e place : 3), vide sinon.
+-- Place finale d'une équipe = place_from + rang dans le match - 1.
+ALTER TABLE t_sport_competition_round ADD COLUMN IF NOT EXISTS place_from SMALLINT DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS t_sport_match (
     id              SERIAL       PRIMARY KEY,
     round_id        INT          NOT NULL,
-    home_team_id    INT          DEFAULT NULL,
-    away_team_id    INT          DEFAULT NULL,
     match_order     INT          NOT NULL DEFAULT 1,
-    match_date      TIMESTAMP    DEFAULT NULL,
+    match_date      TIMESTAMP    DEFAULT NULL,    -- heure locale du lieu
     venue_name      VARCHAR(150) DEFAULT NULL,
     venue_id        INT          DEFAULT NULL,
-    score_home      SMALLINT     DEFAULT NULL,
-    score_away      SMALLINT     DEFAULT NULL,
-    score_detail    JSONB        DEFAULT NULL,
     note            TEXT         DEFAULT NULL,
-    status_id       INT          NOT NULL DEFAULT 1,
+    status_id       INT          NOT NULL DEFAULT 0,
     created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     created_by      INT          DEFAULT NULL,
     modified_at     TIMESTAMP    DEFAULT NULL,
     modified_by     INT          DEFAULT NULL,
     FOREIGN KEY (round_id)      REFERENCES t_sport_competition_round(id) ON DELETE CASCADE,
-    FOREIGN KEY (home_team_id)  REFERENCES t_sport_team(id)              ON DELETE SET NULL,
-    FOREIGN KEY (away_team_id)  REFERENCES t_sport_team(id)              ON DELETE SET NULL,
-    FOREIGN KEY (status_id)     REFERENCES t_sport_match_status(id)      ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_match_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
     FOREIGN KEY (created_by)    REFERENCES t_user_user(id)               ON DELETE SET NULL,
     FOREIGN KEY (modified_by)   REFERENCES t_user_user(id)               ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_sport_match_round     ON t_sport_match(round_id);
-CREATE INDEX IF NOT EXISTS idx_sport_match_home_team ON t_sport_match(home_team_id);
-CREATE INDEX IF NOT EXISTS idx_sport_match_away_team ON t_sport_match(away_team_id);
 CREATE INDEX IF NOT EXISTS idx_sport_match_status    ON t_sport_match(status_id);
 CREATE INDEX IF NOT EXISTS idx_sport_match_date      ON t_sport_match(match_date);
+
+-- Équipes d'un match. team_id vide : équipe pas encore connue (phase finale).
+-- team_order : 1 = domicile, 2 = extérieur, 3 = troisième équipe d'une triangulaire.
+-- standing_points : points de classement, calculés avec le barème (vide tant qu'il n'est pas appliqué).
+-- is_forced : résultat imposé (forfait...), jamais recalculé ; vaut pour toutes les équipes du match.
+CREATE TABLE IF NOT EXISTS t_sport_match_team (
+    id              SERIAL       PRIMARY KEY,
+    match_id        INT          NOT NULL,
+    team_id         INT          DEFAULT NULL,
+    team_order      SMALLINT     NOT NULL,
+    points_for      SMALLINT     DEFAULT NULL,
+    points_against  SMALLINT     DEFAULT NULL,
+    result          CHAR(1)      DEFAULT NULL,
+    rank            SMALLINT     DEFAULT NULL,
+    standing_points SMALLINT     DEFAULT NULL,
+    is_forced       BOOLEAN      NOT NULL DEFAULT FALSE,
+    forced_reason   VARCHAR(255) DEFAULT NULL,
+    FOREIGN KEY (match_id) REFERENCES t_sport_match(id) ON DELETE CASCADE,
+    FOREIGN KEY (team_id)  REFERENCES t_sport_team(id)  ON DELETE SET NULL,
+    CONSTRAINT uk_sport_match_team_order UNIQUE (match_id, team_order),
+    CONSTRAINT uk_sport_match_team_team  UNIQUE (match_id, team_id),
+    CONSTRAINT ck_sport_match_team_result CHECK (result IN ('W', 'D', 'L'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_sport_match_team_team ON t_sport_match_team(team_id);
+
+-- Rôles dans un match : category 'team' (composition) ou 'referee' (arbitres).
+CREATE TABLE IF NOT EXISTS t_sport_match_role (
+    code       VARCHAR(50)  PRIMARY KEY,
+    category   VARCHAR(20)  NOT NULL,
+    text_code  VARCHAR(100) NOT NULL,
+    role_order SMALLINT     NOT NULL DEFAULT 1,
+    FOREIGN KEY (text_code) REFERENCES t_sport_text_key(text_code) ON DELETE RESTRICT,
+    CONSTRAINT ck_sport_match_role_category CHECK (category IN ('team', 'referee'))
+);
+
+-- Composition : une ligne par personne, valable pour toutes les périodes.
+CREATE TABLE IF NOT EXISTS t_sport_match_player (
+    id            SERIAL       PRIMARY KEY,
+    match_team_id INT          NOT NULL,
+    person_id     INT          NOT NULL,
+    role_code     VARCHAR(50)  NOT NULL DEFAULT 'player',
+    jersey_number SMALLINT     DEFAULT NULL,
+    horse_name    VARCHAR(100) DEFAULT NULL,
+    FOREIGN KEY (match_team_id) REFERENCES t_sport_match_team(id)   ON DELETE CASCADE,
+    FOREIGN KEY (person_id)     REFERENCES t_sport_person(id)       ON DELETE RESTRICT,
+    FOREIGN KEY (role_code)     REFERENCES t_sport_match_role(code) ON DELETE RESTRICT,
+    CONSTRAINT uk_sport_match_player_person UNIQUE (match_team_id, person_id),
+    CONSTRAINT uk_sport_match_player_team   UNIQUE (id, match_team_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sport_match_player_person ON t_sport_match_player(person_id);
+
+CREATE TABLE IF NOT EXISTS t_sport_match_referee (
+    id        SERIAL      PRIMARY KEY,
+    match_id  INT         NOT NULL,
+    person_id INT         NOT NULL,
+    role_code VARCHAR(50) NOT NULL,
+    FOREIGN KEY (match_id)  REFERENCES t_sport_match(id)        ON DELETE CASCADE,
+    FOREIGN KEY (person_id) REFERENCES t_sport_person(id)       ON DELETE RESTRICT,
+    FOREIGN KEY (role_code) REFERENCES t_sport_match_role(code) ON DELETE RESTRICT,
+    CONSTRAINT uk_sport_match_referee_person UNIQUE (match_id, person_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sport_match_referee_person ON t_sport_match_referee(person_id);
+
+-- Types de statistique par sport. points : valeur au score (but 1, essai 5, panier à 3 points 3 ; carton 0).
+CREATE TABLE IF NOT EXISTS t_sport_stat_type (
+    id          SERIAL       PRIMARY KEY,
+    sport_id    INT          NOT NULL,
+    code        VARCHAR(50)  NOT NULL,
+    text_code   VARCHAR(100) NOT NULL,
+    category    VARCHAR(20)  NOT NULL DEFAULT 'score',
+    points      SMALLINT     NOT NULL DEFAULT 0,
+    type_order  SMALLINT     NOT NULL DEFAULT 1,
+    status_id   INT          NOT NULL DEFAULT 0,
+    created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    created_by  INT          DEFAULT NULL,
+    modified_at TIMESTAMP    DEFAULT NULL,
+    modified_by INT          DEFAULT NULL,
+    FOREIGN KEY (sport_id)    REFERENCES t_sport_sport(id)            ON DELETE CASCADE,
+    FOREIGN KEY (text_code)   REFERENCES t_sport_text_key(text_code)  ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_stat_type_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
+    FOREIGN KEY (created_by)  REFERENCES t_user_user(id)              ON DELETE SET NULL,
+    FOREIGN KEY (modified_by) REFERENCES t_user_user(id)              ON DELETE SET NULL,
+    CONSTRAINT uk_sport_stat_type_sport_code UNIQUE (sport_id, code),
+    CONSTRAINT ck_sport_stat_type_category CHECK (category IN ('score', 'card', 'other'))
+);
+
+-- Événements : une ligne par but, carton... match_player_id vide si l'auteur est inconnu.
+-- Le détail se complète en modifiant la ligne, jamais en en ajoutant une autre.
+-- event_seconds : temps depuis le début de la période. Clé étrangère composée : le joueur
+-- appartient forcément à l'équipe de l'événement.
+CREATE TABLE IF NOT EXISTS t_sport_match_event (
+    id              SERIAL     PRIMARY KEY,
+    match_team_id   INT        NOT NULL,
+    period          VARCHAR(5) NOT NULL,
+    event_seconds   INT        DEFAULT NULL,
+    stat_type_id    INT        NOT NULL,
+    value           SMALLINT   NOT NULL DEFAULT 1,
+    match_player_id INT        DEFAULT NULL,
+    FOREIGN KEY (match_team_id) REFERENCES t_sport_match_team(id) ON DELETE CASCADE,
+    FOREIGN KEY (stat_type_id)  REFERENCES t_sport_stat_type(id)  ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_match_event_player FOREIGN KEY (match_player_id, match_team_id)
+        REFERENCES t_sport_match_player(id, match_team_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sport_match_event_team   ON t_sport_match_event(match_team_id);
+CREATE INDEX IF NOT EXISTS idx_sport_match_event_player ON t_sport_match_event(match_player_id);
+
+-- Compteurs (écrits uniquement par f_sport_match_recount et f_sport_match_init_periods).
+CREATE TABLE IF NOT EXISTS t_sport_match_player_stat (
+    match_player_id INT      NOT NULL,
+    stat_type_id    INT      NOT NULL,
+    value           SMALLINT NOT NULL,
+    PRIMARY KEY (match_player_id, stat_type_id),
+    FOREIGN KEY (match_player_id) REFERENCES t_sport_match_player(id) ON DELETE CASCADE,
+    FOREIGN KEY (stat_type_id)    REFERENCES t_sport_stat_type(id)    ON DELETE RESTRICT
+);
+
+-- Présence d'une équipe dans une période (qui joue contre qui) ; score vide tant que rien n'est calculé.
+CREATE TABLE IF NOT EXISTS t_sport_match_team_period (
+    match_team_id INT        NOT NULL,
+    period        VARCHAR(5) NOT NULL,
+    score         SMALLINT   DEFAULT NULL,
+    PRIMARY KEY (match_team_id, period),
+    FOREIGN KEY (match_team_id) REFERENCES t_sport_match_team(id) ON DELETE CASCADE
+);
+
+-- Totaux d'équipe, y compris les événements sans joueur connu.
+CREATE TABLE IF NOT EXISTS t_sport_match_team_stat (
+    match_team_id INT        NOT NULL,
+    period        VARCHAR(5) NOT NULL,
+    stat_type_id  INT        NOT NULL,
+    value         SMALLINT   NOT NULL,
+    PRIMARY KEY (match_team_id, period, stat_type_id),
+    FOREIGN KEY (match_team_id) REFERENCES t_sport_match_team(id) ON DELETE CASCADE,
+    FOREIGN KEY (stat_type_id)  REFERENCES t_sport_stat_type(id)  ON DELETE RESTRICT
+);
+
+
+-- ============================================================
+-- FONCTIONS : compteurs, contrôle et purge des matchs
+-- ============================================================
+
+-- Saison d'une édition (à défaut, celle de l'édition parente).
+CREATE OR REPLACE FUNCTION f_sport_edition_season_id(p_edition_id INT) RETURNS INT
+LANGUAGE sql STABLE AS $$
+    SELECT COALESCE(ed.season_id, parent.season_id)
+    FROM t_sport_competition_edition ed
+    LEFT JOIN t_sport_competition_edition parent ON parent.id = ed.parent_edition_id
+    WHERE ed.id = p_edition_id
+$$;
+
+-- Journée en lecture seule : le détail des matchs de sa saison a été purgé.
+CREATE OR REPLACE FUNCTION f_sport_round_is_locked(p_round_id INT) RETURNS BOOLEAN
+LANGUAGE sql STABLE AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM t_sport_competition_round r
+        JOIN t_sport_competition_phase ph ON ph.id = r.phase_id
+        JOIN t_sport_season se ON se.id = f_sport_edition_season_id(ph.edition_id)
+        WHERE r.id = p_round_id AND se.events_purged_at IS NOT NULL
+    )
+$$;
+
+-- Crée les périodes d'un match qui n'a encore aucun score par période.
+-- 2 équipes : périodes 1 et 2. Triangulaire : 1 = équipes 1 et 2, 2 = équipes 2 et 3, 3 = équipes 1 et 3.
+-- Les périodes suivantes (quart-temps, prolongation 'P') sont ajoutées au fil des événements.
+CREATE OR REPLACE FUNCTION f_sport_match_init_periods(p_match_id INT) RETURNS VOID
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_teams INT;
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM t_sport_match_team_period mp
+        JOIN t_sport_match_team mt ON mt.id = mp.match_team_id
+        WHERE mt.match_id = p_match_id AND mp.score IS NOT NULL
+    ) THEN
+        RETURN;
+    END IF;
+
+    SELECT COUNT(*) INTO v_teams FROM t_sport_match_team WHERE match_id = p_match_id;
+
+    DELETE FROM t_sport_match_team_period mp
+    USING t_sport_match_team mt
+    WHERE mt.id = mp.match_team_id AND mt.match_id = p_match_id AND mp.period <> 'P';
+
+    INSERT INTO t_sport_match_team_period (match_team_id, period)
+    SELECT mt.id, v.period
+    FROM (VALUES
+        (2, '1', 1), (2, '1', 2), (2, '2', 1), (2, '2', 2),
+        (3, '1', 1), (3, '1', 2), (3, '2', 2), (3, '2', 3), (3, '3', 1), (3, '3', 3)
+    ) AS v(team_count, period, team_order)
+    JOIN t_sport_match_team mt ON mt.match_id = p_match_id AND mt.team_order = v.team_order
+    WHERE v.team_count = v_teams;
+END $$;
+
+-- Recalcule tous les compteurs et le résultat d'un match.
+CREATE OR REPLACE FUNCTION f_sport_match_recount(p_match_id INT) RETURNS VOID
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_has_events BOOLEAN;
+    v_had_events BOOLEAN;
+    v_teams      INT;
+BEGIN
+    IF (SELECT f_sport_round_is_locked(round_id) FROM t_sport_match WHERE id = p_match_id) THEN
+        RAISE EXCEPTION 'Match % : saison purgée, compteurs en lecture seule', p_match_id;
+    END IF;
+
+    SELECT COUNT(*) INTO v_teams FROM t_sport_match_team WHERE match_id = p_match_id;
+
+    v_has_events := EXISTS (
+        SELECT 1 FROM t_sport_match_event e
+        JOIN t_sport_match_team mt ON mt.id = e.match_team_id WHERE mt.match_id = p_match_id);
+    v_had_events := EXISTS (
+        SELECT 1 FROM t_sport_match_team_stat s
+        JOIN t_sport_match_team mt ON mt.id = s.match_team_id WHERE mt.match_id = p_match_id);
+
+    -- 1. Totaux par joueur et par équipe
+    DELETE FROM t_sport_match_player_stat s
+    USING t_sport_match_player p, t_sport_match_team mt
+    WHERE p.id = s.match_player_id AND mt.id = p.match_team_id AND mt.match_id = p_match_id;
+
+    DELETE FROM t_sport_match_team_stat s
+    USING t_sport_match_team mt
+    WHERE mt.id = s.match_team_id AND mt.match_id = p_match_id;
+
+    INSERT INTO t_sport_match_player_stat (match_player_id, stat_type_id, value)
+    SELECT e.match_player_id, e.stat_type_id, SUM(e.value)
+    FROM t_sport_match_event e
+    JOIN t_sport_match_team mt ON mt.id = e.match_team_id
+    WHERE mt.match_id = p_match_id AND e.match_player_id IS NOT NULL
+    GROUP BY e.match_player_id, e.stat_type_id;
+
+    INSERT INTO t_sport_match_team_stat (match_team_id, period, stat_type_id, value)
+    SELECT e.match_team_id, e.period, e.stat_type_id, SUM(e.value)
+    FROM t_sport_match_event e
+    JOIN t_sport_match_team mt ON mt.id = e.match_team_id
+    WHERE mt.match_id = p_match_id
+    GROUP BY e.match_team_id, e.period, e.stat_type_id;
+
+    -- 2. Scores par période, puis score du match
+    IF v_has_events THEN
+        -- Période absente de la programmation (prolongation...) : à 2 équipes, les deux sont présentes.
+        INSERT INTO t_sport_match_team_period (match_team_id, period)
+        SELECT DISTINCT mt.id, s.period
+        FROM t_sport_match_team_stat s
+        JOIN t_sport_match_team src ON src.id = s.match_team_id
+        JOIN t_sport_match_team mt ON mt.match_id = src.match_id AND (v_teams = 2 OR mt.id = src.id)
+        WHERE src.match_id = p_match_id
+        ON CONFLICT (match_team_id, period) DO NOTHING;
+
+        UPDATE t_sport_match_team_period mp
+        SET score = COALESCE((
+            SELECT SUM(s.value * st.points)
+            FROM t_sport_match_team_stat s
+            JOIN t_sport_stat_type st ON st.id = s.stat_type_id
+            WHERE s.match_team_id = mp.match_team_id AND s.period = mp.period
+        ), 0)
+        FROM t_sport_match_team mt
+        WHERE mt.id = mp.match_team_id AND mt.match_id = p_match_id;
+
+        UPDATE t_sport_match_team mt
+        SET points_for = (SELECT COALESCE(SUM(mp.score), 0) FROM t_sport_match_team_period mp WHERE mp.match_team_id = mt.id)
+        WHERE mt.match_id = p_match_id AND NOT mt.is_forced;
+    ELSIF v_had_events THEN
+        -- Dernier événement supprimé : le score calculé n'a plus de source, le match redevient non joué.
+        UPDATE t_sport_match_team_period mp SET score = NULL
+        FROM t_sport_match_team mt
+        WHERE mt.id = mp.match_team_id AND mt.match_id = p_match_id;
+
+        UPDATE t_sport_match_team SET points_for = NULL
+        WHERE match_id = p_match_id AND NOT is_forced;
+    END IF;
+
+    -- 3. Résultat, sauf s'il est imposé
+    IF EXISTS (SELECT 1 FROM t_sport_match_team WHERE match_id = p_match_id AND is_forced) THEN
+        RETURN;
+    END IF;
+
+    UPDATE t_sport_match_team
+    SET points_against = NULL, result = NULL, rank = NULL, standing_points = NULL
+    WHERE match_id = p_match_id;
+
+    IF v_teams < 2 OR EXISTS (SELECT 1 FROM t_sport_match_team WHERE match_id = p_match_id AND points_for IS NULL) THEN
+        RETURN;
+    END IF;
+
+    -- Encaissés : score de l'adversaire ; triangulaire : adversaires rencontrés dans chaque période.
+    UPDATE t_sport_match_team mt
+    SET points_against = CASE WHEN v_teams = 2 THEN (
+            SELECT o.points_for FROM t_sport_match_team o WHERE o.match_id = mt.match_id AND o.id <> mt.id
+        ) ELSE (
+            SELECT SUM(op.score)
+            FROM t_sport_match_team_period mp
+            JOIN t_sport_match_team o ON o.match_id = mt.match_id AND o.id <> mt.id
+            JOIN t_sport_match_team_period op ON op.match_team_id = o.id AND op.period = mp.period
+            WHERE mp.match_team_id = mt.id
+        ) END
+    WHERE mt.match_id = p_match_id;
+
+    -- Rang : différence de points, puis points marqués ; les ex aequo partagent le rang.
+    WITH ranked AS (
+        SELECT id, RANK() OVER (ORDER BY COALESCE(points_for - points_against, 0) DESC, points_for DESC) AS rk
+        FROM t_sport_match_team WHERE match_id = p_match_id
+    )
+    UPDATE t_sport_match_team mt
+    SET rank   = r.rk,
+        result = CASE WHEN r.rk > 1 THEN 'L'
+                      WHEN (SELECT COUNT(*) FROM ranked x WHERE x.rk = 1) > 1 THEN 'D'
+                      ELSE 'W' END
+    FROM ranked r
+    WHERE r.id = mt.id;
+END $$;
+
+-- Contrôle événements / compteurs d'une saison : une ligne par écart (aucune ligne = cohérent).
+CREATE OR REPLACE FUNCTION f_sport_season_check_events(p_season_id INT)
+RETURNS TABLE (match_id INT, counter_name TEXT)
+LANGUAGE sql STABLE AS $$
+    WITH mt AS (
+        SELECT t.id, t.match_id, t.points_for, t.is_forced
+        FROM t_sport_match_team t
+        JOIN t_sport_match m ON m.id = t.match_id
+        JOIN t_sport_competition_round r ON r.id = m.round_id
+        JOIN t_sport_competition_phase ph ON ph.id = r.phase_id
+        WHERE f_sport_edition_season_id(ph.edition_id) = p_season_id
+    ), ev AS (
+        SELECT e.*, st.points FROM t_sport_match_event e
+        JOIN mt ON mt.id = e.match_team_id
+        JOIN t_sport_stat_type st ON st.id = e.stat_type_id
+    ), player_diff AS (
+        SELECT COALESCE(a.pid, b.pid) AS pid
+        FROM (SELECT match_player_id AS pid, stat_type_id AS sid, SUM(value) AS v FROM ev
+              WHERE match_player_id IS NOT NULL GROUP BY 1, 2) a
+        FULL JOIN (SELECT s.match_player_id AS pid, s.stat_type_id AS sid, s.value AS v
+              FROM t_sport_match_player_stat s
+              JOIN t_sport_match_player p ON p.id = s.match_player_id
+              JOIN mt ON mt.id = p.match_team_id) b ON b.pid = a.pid AND b.sid = a.sid
+        WHERE a.v IS DISTINCT FROM b.v
+    ), team_diff AS (
+        SELECT COALESCE(a.tid, b.tid) AS tid
+        FROM (SELECT match_team_id AS tid, period AS per, stat_type_id AS sid, SUM(value) AS v FROM ev GROUP BY 1, 2, 3) a
+        FULL JOIN (SELECT s.match_team_id AS tid, s.period AS per, s.stat_type_id AS sid, s.value AS v
+              FROM t_sport_match_team_stat s JOIN mt ON mt.id = s.match_team_id) b
+              ON b.tid = a.tid AND b.per = a.per AND b.sid = a.sid
+        WHERE a.v IS DISTINCT FROM b.v
+    ), with_events AS (
+        SELECT DISTINCT mt.match_id FROM ev JOIN mt ON mt.id = ev.match_team_id
+    )
+    SELECT DISTINCT mt.match_id, 'player_stat' FROM player_diff d
+        JOIN t_sport_match_player p ON p.id = d.pid JOIN mt ON mt.id = p.match_team_id
+    UNION
+    SELECT DISTINCT mt.match_id, 'team_stat' FROM team_diff d JOIN mt ON mt.id = d.tid
+    UNION
+    SELECT DISTINCT mt.match_id, 'team_period'
+    FROM mt
+    JOIN with_events w ON w.match_id = mt.match_id
+    JOIN t_sport_match_team_period mp ON mp.match_team_id = mt.id
+    WHERE mp.score IS DISTINCT FROM (
+        SELECT COALESCE(SUM(ev.value * ev.points), 0) FROM ev WHERE ev.match_team_id = mt.id AND ev.period = mp.period)
+    UNION
+    SELECT DISTINCT mt.match_id, 'points_for'
+    FROM mt
+    JOIN with_events w ON w.match_id = mt.match_id
+    WHERE NOT mt.is_forced AND mt.points_for IS DISTINCT FROM (
+        SELECT COALESCE(SUM(ev.value * ev.points), 0) FROM ev WHERE ev.match_team_id = mt.id)
+$$;
+
+-- Supprime le détail (événements) des matchs d'une saison et passe ses matchs en lecture seule.
+-- Refuse si un compteur ne correspond pas aux événements. Retourne le nombre d'événements supprimés.
+-- Perdu définitivement : la minute et l'ordre des buts. Conservé : scores, buteurs, cartons.
+CREATE OR REPLACE FUNCTION f_sport_season_purge_events(p_season_id INT, p_user_id INT DEFAULT NULL) RETURNS INT
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_deleted INT;
+BEGIN
+    IF EXISTS (SELECT 1 FROM t_sport_season WHERE id = p_season_id AND events_purged_at IS NOT NULL) THEN
+        RETURN 0;
+    END IF;
+    IF EXISTS (SELECT 1 FROM f_sport_season_check_events(p_season_id)) THEN
+        RAISE EXCEPTION 'Saison % : événements et compteurs incohérents, purge refusée', p_season_id;
+    END IF;
+
+    DELETE FROM t_sport_match_event e
+    USING t_sport_match_team mt, t_sport_match m, t_sport_competition_round r, t_sport_competition_phase ph
+    WHERE mt.id = e.match_team_id AND m.id = mt.match_id AND r.id = m.round_id AND ph.id = r.phase_id
+      AND f_sport_edition_season_id(ph.edition_id) = p_season_id;
+    GET DIAGNOSTICS v_deleted = ROW_COUNT;
+
+    UPDATE t_sport_season
+    SET events_purged_at = CURRENT_TIMESTAMP, modified_at = CURRENT_TIMESTAMP, modified_by = p_user_id
+    WHERE id = p_season_id;
+
+    RETURN v_deleted;
+END $$;
+
+
+-- ============================================================
+-- MIGRATION : ancien t_sport_match (domicile / extérieur, statuts propres aux matchs)
+-- ============================================================
+-- Exécutée une seule fois : ignorée dès que la colonne home_team_id n'existe plus.
+-- Annulé (5) devient brouillon (0), tout autre statut devient valide (1).
+-- Forfait (6) devient un résultat imposé si le score est renseigné.
+DO $$
+DECLARE
+    c RECORD;
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_schema = current_schema() AND table_name = 't_sport_match' AND column_name = 'home_team_id') THEN
+
+        INSERT INTO t_sport_match_team (match_id, team_id, team_order, points_for)
+        SELECT id, home_team_id, 1, score_home FROM t_sport_match
+        UNION ALL
+        SELECT id, CASE WHEN away_team_id = home_team_id THEN NULL ELSE away_team_id END, 2, score_away FROM t_sport_match;
+
+        INSERT INTO t_sport_match_team_period (match_team_id, period)
+        SELECT mt.id, 'P' FROM t_sport_match_team mt
+        JOIN t_sport_match m ON m.id = mt.match_id
+        WHERE m.score_detail ->> 'overtime' = 'true';
+
+        PERFORM f_sport_match_init_periods(id), f_sport_match_recount(id) FROM t_sport_match;
+
+        UPDATE t_sport_match_team mt SET is_forced = TRUE, forced_reason = 'Forfait'
+        FROM t_sport_match m
+        WHERE m.id = mt.match_id AND m.status_id = 6 AND mt.result IS NOT NULL;
+
+        FOR c IN
+            SELECT conname FROM pg_constraint
+            WHERE conrelid = 't_sport_match'::regclass AND contype = 'f'
+              AND confrelid = to_regclass('t_sport_match_status')
+        LOOP
+            EXECUTE format('ALTER TABLE t_sport_match DROP CONSTRAINT %I', c.conname);
+        END LOOP;
+        UPDATE t_sport_match SET status_id = CASE WHEN status_id = 5 THEN 0 ELSE 1 END;
+        ALTER TABLE t_sport_match ALTER COLUMN status_id SET DEFAULT 0;
+        ALTER TABLE t_sport_match ADD CONSTRAINT fk_sport_match_status
+            FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT;
+
+        ALTER TABLE t_sport_match
+            DROP COLUMN home_team_id, DROP COLUMN away_team_id,
+            DROP COLUMN score_home, DROP COLUMN score_away, DROP COLUMN score_detail;
+    END IF;
+END $$;
+
+DROP TABLE IF EXISTS t_sport_match_status;
 
 
 -- ============================================================
@@ -2338,7 +2782,7 @@ CREATE INDEX IF NOT EXISTS idx_sport_standing_rule_edition ON t_sport_standing_r
 -- ============================================================
 -- SCHÉMA : t_sport_standing (Classement)
 -- ============================================================
--- Calculé automatiquement depuis les matchs joués (status=played).
+-- Calculé automatiquement depuis les matchs valides et joués (résultat renseigné).
 -- is_manual=TRUE : la ligne a été corrigée manuellement par un admin.
 -- La colonne rank est calculée et stockée pour l'affichage rapide.
 -- ============================================================
@@ -2375,16 +2819,10 @@ CREATE INDEX IF NOT EXISTS idx_sport_standing_rank  ON t_sport_standing(group_id
 
 
 -- ============================================================
--- DONNÉES : Statuts des matchs
+-- DONNÉES : Libellés des matchs et des classements
 -- ============================================================
 
 INSERT INTO t_sport_text_key (text_code) VALUES
-('MATCH_STATUS_SCHEDULED'),
-('MATCH_STATUS_IN_PROGRESS'),
-('MATCH_STATUS_PLAYED'),
-('MATCH_STATUS_POSTPONED'),
-('MATCH_STATUS_CANCELLED'),
-('MATCH_STATUS_FORFEITED'),
 ('MATCH_LBL_MATCHES'),
 ('MATCH_LBL_MATCH'),
 ('MATCH_LBL_HOME_TEAM'),
@@ -2406,6 +2844,45 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('MATCH_MSG_DELETED'),
 ('MATCH_ERR_MISSING_FIELDS'),
 ('MATCH_ERR_SAME_TEAMS'),
+('MATCH_ROLE_PLAYER'),
+('MATCH_ROLE_CAPTAIN'),
+('MATCH_ROLE_COACH'),
+('MATCH_ROLE_STAFF'),
+('MATCH_ROLE_REFEREE_CHAIR'),
+('MATCH_ROLE_REFEREE_ZONE1'),
+('MATCH_ROLE_REFEREE_ZONE2'),
+('STAT_TYPE_GOAL'),
+('STAT_TYPE_GOAL_PENALTY1'),
+('STAT_TYPE_GOAL_PENALTY2'),
+('STAT_TYPE_YELLOW_CARD'),
+('STAT_TYPE_RED_CARD'),
+('MATCH_LBL_THIRD_TEAM'),
+('MATCH_LBL_ENCOUNTER'),
+('MATCH_LBL_TBD'),
+('MATCH_LBL_NONE'),
+('MATCH_LBL_OVERTIME'),
+('MATCH_LBL_OVERTIME_SHORT'),
+('MATCH_LBL_FORCED'),
+('MATCH_LBL_FORCED_WINNER'),
+('MATCH_LBL_FORCED_NONE'),
+('MATCH_LBL_FORCED_REASON'),
+('MATCH_BTN_SAVE_SCORE'),
+('MATCH_MSG_SCORE_FROM_EVENTS'),
+('MATCH_ERR_TEAM_LOCKED'),
+('MATCH_ERR_SEASON_LOCKED'),
+('MATCH_ERR_SCORE_INCOMPLETE'),
+('MATCH_ERR_FORCED_WINNER'),
+('SPORT_SEASON_LBL_DETAIL'),
+('SPORT_SEASON_LBL_EVENTS'),
+('SPORT_SEASON_LBL_CLOSED_AT'),
+('SPORT_SEASON_LBL_PURGED_AT'),
+('SPORT_SEASON_BTN_CLOSE'),
+('SPORT_SEASON_BTN_PURGE'),
+('SPORT_SEASON_CONFIRM_CLOSE'),
+('SPORT_SEASON_CONFIRM_PURGE'),
+('SPORT_SEASON_MSG_CLOSED'),
+('SPORT_SEASON_MSG_PURGED'),
+('SPORT_SEASON_ERR_INCONSISTENT'),
 ('STANDING_LBL_STANDINGS'),
 ('STANDING_LBL_RANK'),
 ('STANDING_LBL_TEAM'),
@@ -2420,45 +2897,28 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('STANDING_LBL_FORM'),
 ('STANDING_BTN_RECALCULATE'),
 ('STANDING_BTN_EDIT'),
+('COMPETITION_GROUP_MSG_NO_ROUND'),
+('MATCH_MSG_NONE_IN_ROUND'),
+('STANDING_MSG_EMPTY'),
+('STANDING_BTN_FIRST_CALC'),
+('STANDING_BTN_ADJUST'),
+('STANDING_BTN_RESET'),
+('STANDING_CONFIRM_RESET'),
+('STANDING_LBL_MANUAL'),
+('STANDING_TIP_MANUAL'),
+('STANDING_TIP_PLAYED'),
+('STANDING_TIP_WON'),
+('STANDING_TIP_DRAWN'),
+('STANDING_TIP_LOST'),
+('STANDING_TIP_GF'),
+('STANDING_TIP_GA'),
+('STANDING_TIP_GD'),
 ('STANDING_MSG_RECALCULATED'),
 ('STANDING_MSG_UPDATED')
 ON CONFLICT (text_code) DO NOTHING;
 
-INSERT INTO t_sport_match_status (text_code) VALUES
-('MATCH_STATUS_SCHEDULED'),
-('MATCH_STATUS_IN_PROGRESS'),
-('MATCH_STATUS_PLAYED'),
-('MATCH_STATUS_POSTPONED'),
-('MATCH_STATUS_CANCELLED'),
-('MATCH_STATUS_FORFEITED')
-ON CONFLICT (text_code) DO NOTHING;
-
--- Traductions des statuts et libellés
+-- Traductions des libellés
 INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
-
-('MATCH_STATUS_SCHEDULED',   'fr', 'Programmé'),
-('MATCH_STATUS_SCHEDULED',   'en', 'Scheduled'),
-('MATCH_STATUS_SCHEDULED',   'es', 'Programado'),
-
-('MATCH_STATUS_IN_PROGRESS', 'fr', 'En cours'),
-('MATCH_STATUS_IN_PROGRESS', 'en', 'In progress'),
-('MATCH_STATUS_IN_PROGRESS', 'es', 'En curso'),
-
-('MATCH_STATUS_PLAYED',      'fr', 'Joué'),
-('MATCH_STATUS_PLAYED',      'en', 'Played'),
-('MATCH_STATUS_PLAYED',      'es', 'Jugado'),
-
-('MATCH_STATUS_POSTPONED',   'fr', 'Reporté'),
-('MATCH_STATUS_POSTPONED',   'en', 'Postponed'),
-('MATCH_STATUS_POSTPONED',   'es', 'Aplazado'),
-
-('MATCH_STATUS_CANCELLED',   'fr', 'Annulé'),
-('MATCH_STATUS_CANCELLED',   'en', 'Cancelled'),
-('MATCH_STATUS_CANCELLED',   'es', 'Cancelado'),
-
-('MATCH_STATUS_FORFEITED',   'fr', 'Forfait'),
-('MATCH_STATUS_FORFEITED',   'en', 'Forfeited'),
-('MATCH_STATUS_FORFEITED',   'es', 'Por incomparecencia'),
 
 ('MATCH_LBL_MATCHES',        'fr', 'Matchs'),
 ('MATCH_LBL_MATCHES',        'en', 'Matches'),
@@ -2544,6 +3004,226 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('MATCH_ERR_SAME_TEAMS',     'en', 'Both teams must be different.'),
 ('MATCH_ERR_SAME_TEAMS',     'es', 'Los dos equipos deben ser diferentes.'),
 
+('MATCH_ROLE_PLAYER', 'fr', 'Joueur'),
+('MATCH_ROLE_PLAYER', 'en', 'Player'),
+('MATCH_ROLE_PLAYER', 'es', 'Jugador'),
+
+('MATCH_ROLE_CAPTAIN', 'fr', 'Capitaine'),
+('MATCH_ROLE_CAPTAIN', 'en', 'Captain'),
+('MATCH_ROLE_CAPTAIN', 'es', 'Capitán'),
+
+('MATCH_ROLE_COACH', 'fr', 'Entraîneur'),
+('MATCH_ROLE_COACH', 'en', 'Coach'),
+('MATCH_ROLE_COACH', 'es', 'Entrenador'),
+
+('MATCH_ROLE_STAFF', 'fr', 'Staff'),
+('MATCH_ROLE_STAFF', 'en', 'Staff'),
+('MATCH_ROLE_STAFF', 'es', 'Cuerpo técnico'),
+
+('MATCH_ROLE_REFEREE_CHAIR', 'fr', 'Arbitre de chaise'),
+('MATCH_ROLE_REFEREE_CHAIR', 'en', 'Chair referee'),
+('MATCH_ROLE_REFEREE_CHAIR', 'es', 'Árbitro de silla'),
+
+('MATCH_ROLE_REFEREE_ZONE1', 'fr', 'Arbitre de zone 1'),
+('MATCH_ROLE_REFEREE_ZONE1', 'en', 'Zone 1 referee'),
+('MATCH_ROLE_REFEREE_ZONE1', 'es', 'Árbitro de zona 1'),
+
+('MATCH_ROLE_REFEREE_ZONE2', 'fr', 'Arbitre de zone 2'),
+('MATCH_ROLE_REFEREE_ZONE2', 'en', 'Zone 2 referee'),
+('MATCH_ROLE_REFEREE_ZONE2', 'es', 'Árbitro de zona 2'),
+
+('STAT_TYPE_GOAL', 'fr', 'But'),
+('STAT_TYPE_GOAL', 'en', 'Goal'),
+('STAT_TYPE_GOAL', 'es', 'Gol'),
+
+('STAT_TYPE_GOAL_PENALTY1', 'fr', 'But sur pénalité 1'),
+('STAT_TYPE_GOAL_PENALTY1', 'en', 'Penalty 1 goal'),
+('STAT_TYPE_GOAL_PENALTY1', 'es', 'Gol de penalti 1'),
+
+('STAT_TYPE_GOAL_PENALTY2', 'fr', 'But sur pénalité 2'),
+('STAT_TYPE_GOAL_PENALTY2', 'en', 'Penalty 2 goal'),
+('STAT_TYPE_GOAL_PENALTY2', 'es', 'Gol de penalti 2'),
+
+('STAT_TYPE_YELLOW_CARD', 'fr', 'Carton jaune'),
+('STAT_TYPE_YELLOW_CARD', 'en', 'Yellow card'),
+('STAT_TYPE_YELLOW_CARD', 'es', 'Tarjeta amarilla'),
+
+('STAT_TYPE_RED_CARD', 'fr', 'Carton rouge'),
+('STAT_TYPE_RED_CARD', 'en', 'Red card'),
+('STAT_TYPE_RED_CARD', 'es', 'Tarjeta roja'),
+
+('MATCH_LBL_THIRD_TEAM', 'fr', 'Troisième équipe (triangulaire)'),
+('MATCH_LBL_THIRD_TEAM', 'en', 'Third team (three-way match)'),
+('MATCH_LBL_THIRD_TEAM', 'es', 'Tercer equipo (triangular)'),
+
+('MATCH_LBL_ENCOUNTER', 'fr', 'Rencontre'),
+('MATCH_LBL_ENCOUNTER', 'en', 'Fixture'),
+('MATCH_LBL_ENCOUNTER', 'es', 'Encuentro'),
+
+('MATCH_LBL_TBD', 'fr', 'À déterminer'),
+('MATCH_LBL_TBD', 'en', 'To be determined'),
+('MATCH_LBL_TBD', 'es', 'Por determinar'),
+
+('MATCH_LBL_NONE', 'fr', 'Aucune'),
+('MATCH_LBL_NONE', 'en', 'None'),
+('MATCH_LBL_NONE', 'es', 'Ninguno'),
+
+('MATCH_LBL_OVERTIME', 'fr', 'Après prolongation'),
+('MATCH_LBL_OVERTIME', 'en', 'After overtime'),
+('MATCH_LBL_OVERTIME', 'es', 'Después de la prórroga'),
+
+('MATCH_LBL_OVERTIME_SHORT', 'fr', 'a.p.'),
+('MATCH_LBL_OVERTIME_SHORT', 'en', 'OT'),
+('MATCH_LBL_OVERTIME_SHORT', 'es', 'pr.'),
+
+('MATCH_LBL_FORCED', 'fr', 'Résultat imposé'),
+('MATCH_LBL_FORCED', 'en', 'Awarded result'),
+('MATCH_LBL_FORCED', 'es', 'Resultado impuesto'),
+
+('MATCH_LBL_FORCED_WINNER', 'fr', 'Vainqueur imposé (forfait…)'),
+('MATCH_LBL_FORCED_WINNER', 'en', 'Awarded winner (forfeit…)'),
+('MATCH_LBL_FORCED_WINNER', 'es', 'Ganador impuesto (incomparecencia…)'),
+
+('MATCH_LBL_FORCED_NONE', 'fr', 'Non : résultat calculé avec le score'),
+('MATCH_LBL_FORCED_NONE', 'en', 'No: result computed from the score'),
+('MATCH_LBL_FORCED_NONE', 'es', 'No: resultado calculado con el marcador'),
+
+('MATCH_LBL_FORCED_REASON', 'fr', 'Motif du résultat imposé'),
+('MATCH_LBL_FORCED_REASON', 'en', 'Reason for the awarded result'),
+('MATCH_LBL_FORCED_REASON', 'es', 'Motivo del resultado impuesto'),
+
+('MATCH_BTN_SAVE_SCORE', 'fr', 'Enregistrer le score'),
+('MATCH_BTN_SAVE_SCORE', 'en', 'Save score'),
+('MATCH_BTN_SAVE_SCORE', 'es', 'Guardar marcador'),
+
+('MATCH_MSG_SCORE_FROM_EVENTS', 'fr', 'Score calculé à partir des événements du match : il ne se saisit pas directement.'),
+('MATCH_MSG_SCORE_FROM_EVENTS', 'en', 'Score computed from the match events: it cannot be entered directly.'),
+('MATCH_MSG_SCORE_FROM_EVENTS', 'es', 'Marcador calculado a partir de los eventos del partido: no se introduce directamente.'),
+
+('MATCH_ERR_TEAM_LOCKED', 'fr', 'Une équipe qui a déjà une composition ou des événements ne peut pas être changée.'),
+('MATCH_ERR_TEAM_LOCKED', 'en', 'A team that already has a lineup or events cannot be changed.'),
+('MATCH_ERR_TEAM_LOCKED', 'es', 'Un equipo que ya tiene alineación o eventos no se puede cambiar.'),
+
+('MATCH_ERR_SEASON_LOCKED', 'fr', 'Le détail des matchs de cette saison a été purgé : ses matchs sont en lecture seule.'),
+('MATCH_ERR_SEASON_LOCKED', 'en', 'The match details of this season have been purged: its matches are read-only.'),
+('MATCH_ERR_SEASON_LOCKED', 'es', 'El detalle de los partidos de esta temporada ha sido purgado: sus partidos son de solo lectura.'),
+
+('MATCH_ERR_SCORE_INCOMPLETE', 'fr', 'Saisissez le score de toutes les équipes, ou d''aucune.'),
+('MATCH_ERR_SCORE_INCOMPLETE', 'en', 'Enter the score of every team, or of none.'),
+('MATCH_ERR_SCORE_INCOMPLETE', 'es', 'Introduzca el marcador de todos los equipos, o de ninguno.'),
+
+('MATCH_ERR_FORCED_WINNER', 'fr', 'Le vainqueur imposé ne fait pas partie des équipes du match.'),
+('MATCH_ERR_FORCED_WINNER', 'en', 'The awarded winner is not one of the teams of the match.'),
+('MATCH_ERR_FORCED_WINNER', 'es', 'El ganador impuesto no es uno de los equipos del partido.'),
+
+('SPORT_SEASON_LBL_DETAIL', 'fr', 'Détail des matchs'),
+('SPORT_SEASON_LBL_DETAIL', 'en', 'Match details'),
+('SPORT_SEASON_LBL_DETAIL', 'es', 'Detalle de los partidos'),
+
+('SPORT_SEASON_LBL_EVENTS', 'fr', 'Événements conservés'),
+('SPORT_SEASON_LBL_EVENTS', 'en', 'Events kept'),
+('SPORT_SEASON_LBL_EVENTS', 'es', 'Eventos conservados'),
+
+('SPORT_SEASON_LBL_CLOSED_AT', 'fr', 'Saison clôturée le'),
+('SPORT_SEASON_LBL_CLOSED_AT', 'en', 'Season closed on'),
+('SPORT_SEASON_LBL_CLOSED_AT', 'es', 'Temporada cerrada el'),
+
+('SPORT_SEASON_LBL_PURGED_AT', 'fr', 'Détail purgé, matchs en lecture seule depuis le'),
+('SPORT_SEASON_LBL_PURGED_AT', 'en', 'Details purged, matches read-only since'),
+('SPORT_SEASON_LBL_PURGED_AT', 'es', 'Detalle purgado, partidos de solo lectura desde el'),
+
+('SPORT_SEASON_BTN_CLOSE', 'fr', 'Clôturer la saison'),
+('SPORT_SEASON_BTN_CLOSE', 'en', 'Close season'),
+('SPORT_SEASON_BTN_CLOSE', 'es', 'Cerrar temporada'),
+
+('SPORT_SEASON_BTN_PURGE', 'fr', 'Purger le détail des matchs'),
+('SPORT_SEASON_BTN_PURGE', 'en', 'Purge match details'),
+('SPORT_SEASON_BTN_PURGE', 'es', 'Purgar el detalle de los partidos'),
+
+('SPORT_SEASON_CONFIRM_CLOSE', 'fr', 'Clôturer cette saison ? Le détail des matchs (minute et ordre des buts) des saisons terminées avant son début sera supprimé définitivement.'),
+('SPORT_SEASON_CONFIRM_CLOSE', 'en', 'Close this season? The match details (minute and order of goals) of the seasons that ended before it started will be permanently deleted.'),
+('SPORT_SEASON_CONFIRM_CLOSE', 'es', '¿Cerrar esta temporada? El detalle de los partidos (minuto y orden de los goles) de las temporadas terminadas antes de su inicio se eliminará definitivamente.'),
+
+('SPORT_SEASON_CONFIRM_PURGE', 'fr', 'Supprimer définitivement le détail des matchs de cette saison (minute et ordre des buts) ? Les scores, buteurs et cartons sont conservés, mais les matchs passent en lecture seule.'),
+('SPORT_SEASON_CONFIRM_PURGE', 'en', 'Permanently delete the match details of this season (minute and order of goals)? Scores, scorers and cards are kept, but the matches become read-only.'),
+('SPORT_SEASON_CONFIRM_PURGE', 'es', '¿Eliminar definitivamente el detalle de los partidos de esta temporada (minuto y orden de los goles)? Se conservan marcadores, goleadores y tarjetas, pero los partidos pasan a solo lectura.'),
+
+('SPORT_SEASON_MSG_CLOSED', 'fr', 'Saison clôturée. Événements supprimés dans les saisons précédentes : %d.'),
+('SPORT_SEASON_MSG_CLOSED', 'en', 'Season closed. Events deleted in previous seasons: %d.'),
+('SPORT_SEASON_MSG_CLOSED', 'es', 'Temporada cerrada. Eventos eliminados en las temporadas anteriores: %d.'),
+
+('SPORT_SEASON_MSG_PURGED', 'fr', 'Détail des matchs purgé. Événements supprimés : %d.'),
+('SPORT_SEASON_MSG_PURGED', 'en', 'Match details purged. Events deleted: %d.'),
+('SPORT_SEASON_MSG_PURGED', 'es', 'Detalle de los partidos purgado. Eventos eliminados: %d.'),
+
+('SPORT_SEASON_ERR_INCONSISTENT', 'fr', 'Purge refusée : les compteurs ne correspondent pas aux événements (%s, matchs n° %s).'),
+('SPORT_SEASON_ERR_INCONSISTENT', 'en', 'Purge refused: counters do not match the events (%s, matches no. %s).'),
+('SPORT_SEASON_ERR_INCONSISTENT', 'es', 'Purga rechazada: los contadores no coinciden con los eventos (%s, partidos n.º %s).'),
+
+('COMPETITION_GROUP_MSG_NO_ROUND', 'fr', 'Aucune journée dans ce groupe.'),
+('COMPETITION_GROUP_MSG_NO_ROUND', 'en', 'No round in this group.'),
+('COMPETITION_GROUP_MSG_NO_ROUND', 'es', 'Ninguna jornada en este grupo.'),
+
+('MATCH_MSG_NONE_IN_ROUND', 'fr', 'Aucun match dans cette journée.'),
+('MATCH_MSG_NONE_IN_ROUND', 'en', 'No match in this round.'),
+('MATCH_MSG_NONE_IN_ROUND', 'es', 'Ningún partido en esta jornada.'),
+
+('STANDING_MSG_EMPTY', 'fr', 'Aucune donnée de classement disponible pour ce groupe.'),
+('STANDING_MSG_EMPTY', 'en', 'No standings available for this group.'),
+('STANDING_MSG_EMPTY', 'es', 'No hay datos de clasificación para este grupo.'),
+
+('STANDING_BTN_FIRST_CALC', 'fr', 'Lancer le premier calcul'),
+('STANDING_BTN_FIRST_CALC', 'en', 'Run the first calculation'),
+('STANDING_BTN_FIRST_CALC', 'es', 'Iniciar el primer cálculo'),
+
+('STANDING_BTN_ADJUST', 'fr', 'Ajuster manuellement'),
+('STANDING_BTN_ADJUST', 'en', 'Adjust manually'),
+('STANDING_BTN_ADJUST', 'es', 'Ajustar manualmente'),
+
+('STANDING_BTN_RESET', 'fr', 'Réinitialiser en calcul auto'),
+('STANDING_BTN_RESET', 'en', 'Reset to automatic calculation'),
+('STANDING_BTN_RESET', 'es', 'Restablecer el cálculo automático'),
+
+('STANDING_CONFIRM_RESET', 'fr', 'Réinitialiser cette ligne en calcul automatique ?'),
+('STANDING_CONFIRM_RESET', 'en', 'Reset this row to automatic calculation?'),
+('STANDING_CONFIRM_RESET', 'es', '¿Restablecer esta línea al cálculo automático?'),
+
+('STANDING_LBL_MANUAL', 'fr', 'Manuel'),
+('STANDING_LBL_MANUAL', 'en', 'Manual'),
+('STANDING_LBL_MANUAL', 'es', 'Manual'),
+
+('STANDING_TIP_MANUAL', 'fr', 'Ligne ajustée manuellement'),
+('STANDING_TIP_MANUAL', 'en', 'Row adjusted manually'),
+('STANDING_TIP_MANUAL', 'es', 'Línea ajustada manualmente'),
+
+('STANDING_TIP_PLAYED', 'fr', 'Matchs joués'),
+('STANDING_TIP_PLAYED', 'en', 'Matches played'),
+('STANDING_TIP_PLAYED', 'es', 'Partidos jugados'),
+
+('STANDING_TIP_WON', 'fr', 'Victoires'),
+('STANDING_TIP_WON', 'en', 'Wins'),
+('STANDING_TIP_WON', 'es', 'Victorias'),
+
+('STANDING_TIP_DRAWN', 'fr', 'Matchs nuls'),
+('STANDING_TIP_DRAWN', 'en', 'Draws'),
+('STANDING_TIP_DRAWN', 'es', 'Empates'),
+
+('STANDING_TIP_LOST', 'fr', 'Défaites'),
+('STANDING_TIP_LOST', 'en', 'Losses'),
+('STANDING_TIP_LOST', 'es', 'Derrotas'),
+
+('STANDING_TIP_GF', 'fr', 'Buts pour (marqués)'),
+('STANDING_TIP_GF', 'en', 'Goals for (scored)'),
+('STANDING_TIP_GF', 'es', 'Goles a favor (marcados)'),
+
+('STANDING_TIP_GA', 'fr', 'Buts contre (encaissés)'),
+('STANDING_TIP_GA', 'en', 'Goals against (conceded)'),
+('STANDING_TIP_GA', 'es', 'Goles en contra (encajados)'),
+
+('STANDING_TIP_GD', 'fr', 'Différence de buts'),
+('STANDING_TIP_GD', 'en', 'Goal difference'),
+('STANDING_TIP_GD', 'es', 'Diferencia de goles'),
+
 ('STANDING_LBL_STANDINGS',   'fr', 'Classement'),
 ('STANDING_LBL_STANDINGS',   'en', 'Standings'),
 ('STANDING_LBL_STANDINGS',   'es', 'Clasificación'),
@@ -2613,6 +3293,36 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 
 
 -- ============================================================
+-- DONNÉES : rôles dans un match et types de statistique
+-- ============================================================
+
+INSERT INTO t_sport_match_role (code, category, text_code, role_order) VALUES
+('player',        'team',    'MATCH_ROLE_PLAYER',        1),
+('captain',       'team',    'MATCH_ROLE_CAPTAIN',       2),
+('coach',         'team',    'MATCH_ROLE_COACH',         3),
+('staff',         'team',    'MATCH_ROLE_STAFF',         4),
+('referee_chair', 'referee', 'MATCH_ROLE_REFEREE_CHAIR', 1),
+('referee_zone1', 'referee', 'MATCH_ROLE_REFEREE_ZONE1', 2),
+('referee_zone2', 'referee', 'MATCH_ROLE_REFEREE_ZONE2', 3)
+ON CONFLICT (code) DO UPDATE SET
+    category = EXCLUDED.category, text_code = EXCLUDED.text_code, role_order = EXCLUDED.role_order;
+
+INSERT INTO t_sport_stat_type (sport_id, code, text_code, category, points, type_order, status_id)
+SELECT s.id, v.code, v.text_code, v.category, v.points, v.type_order, 1
+FROM (VALUES
+    ('horseball', 'goal',          'STAT_TYPE_GOAL',          'score', 1, 1),
+    ('horseball', 'goal_penalty1', 'STAT_TYPE_GOAL_PENALTY1', 'score', 1, 2),
+    ('horseball', 'goal_penalty2', 'STAT_TYPE_GOAL_PENALTY2', 'score', 1, 3),
+    ('horseball', 'yellow_card',   'STAT_TYPE_YELLOW_CARD',   'card',  0, 4),
+    ('horseball', 'red_card',      'STAT_TYPE_RED_CARD',      'card',  0, 5)
+) AS v(sport_code, code, text_code, category, points, type_order)
+JOIN t_sport_sport s ON s.code = v.sport_code
+ON CONFLICT (sport_id, code) DO UPDATE SET
+    text_code = EXCLUDED.text_code, category = EXCLUDED.category,
+    points = EXCLUDED.points, type_order = EXCLUDED.type_order;
+
+
+-- ============================================================
 -- SYNCHRONISATION DES SÉQUENCES
 -- ============================================================
 
@@ -2628,7 +3338,6 @@ SELECT setval('t_sport_competition_phase_id_seq', COALESCE((SELECT MAX(id) FROM 
 SELECT setval('t_sport_competition_group_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition_group), 1));
 SELECT setval('t_sport_competition_round_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition_round), 1));
 SELECT setval('t_sport_competition_entry_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_competition_entry), 1));
-SELECT setval('t_sport_match_status_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_match_status), 1));
 SELECT setval('t_sport_match_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_match), 1));
 SELECT setval('t_sport_standing_rule_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_standing_rule), 1));
 SELECT setval('t_sport_standing_id_seq', COALESCE((SELECT MAX(id) FROM t_sport_standing), 1));
@@ -2824,4 +3533,9 @@ DELETE FROM t_sport_text_key WHERE text_code IN (
     'CLUB_STATUS_ACTIVE', 'CLUB_STATUS_PENDING', 'CLUB_STATUS_INACTIVE', 'CLUB_STATUS_DISSOLVED',
     'TEAM_STATUS_ACTIVE', 'TEAM_STATUS_INACTIVE', 'TEAM_STATUS_DISSOLVED',
     'COMPETITION_STATUS_ACTIVE', 'COMPETITION_STATUS_INACTIVE', 'COMPETITION_STATUS_ARCHIVED'
+);
+-- Statuts propres aux matchs (table supprimée plus haut) : joué = résultat renseigné.
+DELETE FROM t_sport_text_key WHERE text_code IN (
+    'MATCH_STATUS_SCHEDULED', 'MATCH_STATUS_IN_PROGRESS', 'MATCH_STATUS_PLAYED',
+    'MATCH_STATUS_POSTPONED', 'MATCH_STATUS_CANCELLED', 'MATCH_STATUS_FORFEITED'
 );

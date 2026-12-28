@@ -84,9 +84,10 @@
     $isPersonsActive = (strpos($currentRoute, 'sport/person') === 0 || strpos($currentRoute, 'sport/persons') === 0);
     $isClubsActive = (strpos($currentRoute, 'sport/club') === 0 || strpos($currentRoute, 'sport/clubs') === 0);
     $isTeamsActive = (strpos($currentRoute, 'sport/team') === 0 || strpos($currentRoute, 'sport/teams') === 0);
-    $isCompetitionsActive = (strpos($currentRoute, 'sport/competition') === 0);
-    $isMatchesActive = (strpos($currentRoute, 'sport/match') === 0);
-    $isStandingsActive = (strpos($currentRoute, 'sport/standing') === 0);
+    // Matchs et classements : ouverts depuis la page du groupe, sous « Compétitions »
+    $isCompetitionsActive = (strpos($currentRoute, 'sport/competition') === 0
+        || strpos($currentRoute, 'sport/match') === 0
+        || strpos($currentRoute, 'sport/standing') === 0);
     $isSportsActive = ($currentRoute === 'sport/sports' || $currentRoute === 'sport/sport' || strpos($currentRoute, 'sport/sport/') === 0);
     $isSportsGroupActive = ($isSportsActive || $isSeasonsActive);
     $isAdminSystemGroupActive = ($isUsersListActive || $isLangsActive || $isZonesActive);
@@ -104,22 +105,6 @@
                 <span class="caption">
                     <?php echo htmlspecialchars($sportTxt['COMPETITION_NAV_COMPETITIONS'] ?? 'COMPETITION_NAV_COMPETITIONS'); ?>
                 </span>
-            </a>
-        </li>
-
-        <!-- Matchs -->
-        <li class="<?php echo $isMatchesActive ? 'active' : ''; ?>">
-            <a href="<?php echo URLROOT; ?>/sport/matches">
-                <span class="icon"><span class="mif-calendar"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['MATCH_LBL_MATCHES'] ?? 'MATCH_LBL_MATCHES'); ?></span>
-            </a>
-        </li>
-
-        <!-- Classements -->
-        <li class="<?php echo $isStandingsActive ? 'active' : ''; ?>">
-            <a href="<?php echo URLROOT; ?>/sport/standings">
-                <span class="icon"><span class="mif-table"></span></span>
-                <span class="caption"><?php echo htmlspecialchars($sportTxt['STANDING_LBL_STANDINGS'] ?? 'STANDING_LBL_STANDINGS'); ?></span>
             </a>
         </li>
 

@@ -91,6 +91,10 @@ class Season extends EntityController {
             }
         }
 
+        if ($mode === 'view') {
+            $data['eventCount'] = $this->seasonModel->countEvents((int)$seasonData['id']);
+        }
+
         $this->renderEntity('sport/season', $data);
     }
 
@@ -177,5 +181,51 @@ class Season extends EntityController {
             }
         }
         return $this->redirect('sport/seasons');
+    }
+
+    /**
+     * Clôture une saison : le détail des matchs des saisons terminées avant son début est purgé.
+     */
+    public function close($id = null) {
+        return $this->purgeDetail((int)$id, true);
+    }
+
+    /**
+     * Purge le détail des matchs de cette saison sans attendre la clôture de la suivante.
+     */
+    public function purge($id = null) {
+        return $this->purgeDetail((int)$id, false);
+    }
+
+    private function purgeDetail(int $id, bool $close) {
+        $txt    = $this->loadLanguages(['sport']);
+        $season = $this->seasonModel->getSeasonById($id);
+        if (!$season) {
+            return $this->redirect('sport/seasons');
+        }
+
+        $targets = $close ? $this->seasonModel->getPreviousUnpurgedSeasons($id) : [$season];
+
+        // Contrôle avant toute suppression : la première saison incohérente bloque l'action
+        foreach ($targets as $target) {
+            $matchIds = $this->seasonModel->getInconsistentMatchIds((int)$target['id']);
+            if ($matchIds) {
+                $_SESSION['flash_error'] = sprintf(
+                    $txt['SPORT_SEASON_ERR_INCONSISTENT'] ?? 'SPORT_SEASON_ERR_INCONSISTENT',
+                    $target['name'],
+                    implode(', ', $matchIds)
+                );
+                return $this->redirect('sport/season/' . $season['code']);
+            }
+        }
+
+        $deleted = $this->seasonModel->purgeSeasons(
+            array_column($targets, 'id'),
+            $_SESSION['user_id'] ?? null,
+            $close ? $id : null
+        );
+        $msgKey = $close ? 'SPORT_SEASON_MSG_CLOSED' : 'SPORT_SEASON_MSG_PURGED';
+        $_SESSION['flash_message'] = sprintf($txt[$msgKey] ?? $msgKey, $deleted);
+        return $this->redirect('sport/season/' . $season['code']);
     }
 }

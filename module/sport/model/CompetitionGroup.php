@@ -63,6 +63,18 @@ class CompetitionGroup {
         return $this->db->resultSet();
     }
 
+    /** Journées d'un groupe. is_locked : saison purgée, matchs en lecture seule. */
+    public function getRoundsByGroup($groupId) {
+        $this->db->query("
+            SELECT r.*, f_sport_round_is_locked(r.id) AS is_locked
+            FROM t_sport_competition_round r
+            WHERE r.group_id = :group_id
+            ORDER BY r.round_order, r.id
+        ");
+        $this->db->bind(':group_id', $groupId);
+        return $this->db->resultSet();
+    }
+
     /** Candidats pour parent_group (même phase, pas soi-même) */
     public function getParentGroupCandidates($phaseId, $excludeId = null) {
         $sql = "SELECT id, name, code FROM t_sport_competition_group WHERE phase_id = :phase_id AND parent_group_id IS NULL";

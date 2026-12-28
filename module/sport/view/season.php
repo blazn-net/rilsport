@@ -46,6 +46,34 @@ $formConfig = [
                 </div>
             </div>
         </div>
+
+        <!-- Clôture de la saison et purge du détail des matchs (page réservée à l'admin) -->
+        <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+            <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
+                <span class="mif-database mr-1"></span> <?php echo htmlspecialchars($data['txt']['SPORT_SEASON_LBL_DETAIL'] ?? 'SPORT_SEASON_LBL_DETAIL'); ?>
+            </div>
+            <p class="mt-1 mb-1"><?php echo htmlspecialchars($data['txt']['SPORT_SEASON_LBL_EVENTS'] ?? 'SPORT_SEASON_LBL_EVENTS'); ?> : <strong><?php echo (int)($data['eventCount'] ?? 0); ?></strong></p>
+            <?php foreach (['closed_at' => 'SPORT_SEASON_LBL_CLOSED_AT', 'events_purged_at' => 'SPORT_SEASON_LBL_PURGED_AT'] as $field => $labelKey): ?>
+                <?php if (!empty($item->$field)): ?>
+                    <p class="mb-1"><?php echo htmlspecialchars($data['txt'][$labelKey] ?? $labelKey); ?> <strong><?php echo date('d/m/Y H:i', strtotime($item->$field)); ?></strong></p>
+                <?php endif; ?>
+            <?php endforeach; ?>
+            <div class="d-flex flex-wrap mt-2" style="gap: 10px;">
+                <?php foreach ([
+                    ['closed_at', 'close', 'mif-lock', 'warning', 'SPORT_SEASON_BTN_CLOSE', 'SPORT_SEASON_CONFIRM_CLOSE'],
+                    ['events_purged_at', 'purge', 'mif-bin', 'alert', 'SPORT_SEASON_BTN_PURGE', 'SPORT_SEASON_CONFIRM_PURGE'],
+                ] as [$field, $method, $icon, $class, $btnKey, $confirmKey]): ?>
+                    <?php if (empty($item->$field)): ?>
+                        <button type="button" class="button <?php echo $class; ?>"
+                                data-post-url="<?php echo URLROOT . '/sport/season/' . $method . '/' . (int)$item->id; ?>"
+                                data-confirm="<?php echo htmlspecialchars($data['txt'][$confirmKey] ?? $confirmKey); ?>"
+                                title="<?php echo htmlspecialchars($data['txt'][$btnKey] ?? $btnKey); ?>">
+                            <span class="<?php echo $icon; ?>"></span> <span class="btn-text"><?php echo htmlspecialchars($data['txt'][$btnKey] ?? $btnKey); ?></span>
+                        </button>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </div>
+        </div>
     <?php },
 
     // Contenu spécifique du mode Edit / Add (Formulaire)
