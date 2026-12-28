@@ -161,7 +161,9 @@ class SportMatch extends Controller {
             }
         }
 
-        if ($mode !== 'view') {
+        if ($mode === 'view') {
+            $data['sheet'] = $this->matchModel->getMatchSheet((int)$matchData['id']);
+        } else {
             $data['rounds'] = $this->matchModel->getRoundsList();
             $data['teams']  = $this->matchModel->getTeamsList();
         }

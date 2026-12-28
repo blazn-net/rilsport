@@ -146,6 +146,7 @@ Ces 4 règles fondamentales s'appliquent à **toutes les entités du module Spor
 | **CPT-08** | Triangulaire et forfait | P3 | Ajouter une troisième équipe ; imposer un vainqueur avec un motif. | 3 lignes d'équipe sur la fiche ; badge « Résultat imposé : motif ». | [ ] |
 | **CPT-09** | Purge du détail | P3 | Sur une base de test, fiche de la saison > « Purger le détail des matchs ». | Événements à 0, scores conservés, matchs en lecture seule. **Irréversible.** | [ ] |
 | **CPT-10** | Page du groupe | Tous / P3 | Compétition → édition → phase → groupe. | Classement puis matchs par journée, sans la liste « Équipes dans ce groupe ». Admin : ajouter un match dans une journée, modifier, mettre en brouillon, publier, supprimer ; retour sur le groupe. Visiteur : aucun bouton, brouillons absents. « Matchs » et « Classement » absents du menu. | [ ] |
+| **CPT-11** | Feuille de match | Tous | Ouvrir un match HorseBall avec prolongation, puis un match d'une saison purgée (base de test). | Score par période, événements dans l'ordre du temps avec score cumulé, compositions (numéro, cheval, rôle) et arbitres. Saison purgée : statistiques des joueurs à la place des événements. | [ ] |
 
 ---
 
@@ -165,7 +166,7 @@ Ces 4 règles fondamentales s'appliquent à **toutes les entités du module Spor
 - **Date de la recette :** `____ / ____ / 2026`
 - **Testeur(s) :** `________________________`
 - **Résultat global :** 
-  - Total des tests : `36`
+  - Total des tests : `37`
   - Tests réussis : `____`
   - Tests en échec / anomalies : `____`
 - **Commentaires et anomalies constatées :**  

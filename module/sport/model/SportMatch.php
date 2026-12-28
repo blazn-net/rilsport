@@ -107,6 +107,118 @@ class SportMatch {
     }
 
     /**
+     * Feuille de match en lecture :
+     *   players  : composition, par équipe puis rôle et numéro
+     *   referees : arbitres et leur rôle
+     *   periods  : période => (team_order => score ou null), prolongation 'P' en dernier
+     *   events   : période => événements dans l'ordre du temps, avec le score cumulé
+     *              (running : team_order => points ; seulement si l'événement rapporte des points)
+     *   stats    : totaux par joueur et par type, lus seulement s'il n'y a plus d'événements (saison purgée)
+     */
+    public function getMatchSheet(int $matchId): array {
+        $players = $this->fetchForMatch("
+            SELECT mt.team_order, mp.jersey_number, mp.horse_name, r.code AS role_code, r.text_code AS role_text,
+                   p.code AS person_code, p.first_name, p.last_name
+            FROM t_sport_match_player mp
+            JOIN t_sport_match_team mt ON mt.id = mp.match_team_id
+            JOIN t_sport_match_role r  ON r.code = mp.role_code
+            JOIN t_sport_person p      ON p.id = mp.person_id
+            WHERE mt.match_id = :id
+            ORDER BY mt.team_order, (r.code NOT IN ('player', 'captain')), mp.jersey_number NULLS LAST, r.role_order, p.last_name
+        ", $matchId);
+
+        $referees = $this->fetchForMatch("
+            SELECT r.text_code AS role_text, p.code AS person_code, p.first_name, p.last_name
+            FROM t_sport_match_referee mr
+            JOIN t_sport_match_role r ON r.code = mr.role_code
+            JOIN t_sport_person p     ON p.id = mr.person_id
+            WHERE mr.match_id = :id
+            ORDER BY r.role_order, p.last_name
+        ", $matchId);
+
+        $periods = [];
+        foreach ($this->fetchForMatch("
+            SELECT mp.period, mt.team_order, mp.score
+            FROM t_sport_match_team_period mp
+            JOIN t_sport_match_team mt ON mt.id = mp.match_team_id
+            WHERE mt.match_id = :id
+            ORDER BY (mp.period = 'P'), LENGTH(mp.period), mp.period, mt.team_order
+        ", $matchId) as $row) {
+            $periods[$row['period']][(int)$row['team_order']] = $row['score'];
+        }
+
+        $rows = $this->fetchForMatch("
+            SELECT e.period, e.event_seconds, e.value, mt.team_order,
+                   st.code AS type_code, st.text_code AS type_text, st.category, st.points,
+                   mp.jersey_number, p.code AS person_code, p.first_name, p.last_name
+            FROM t_sport_match_event e
+            JOIN t_sport_match_team mt        ON mt.id = e.match_team_id
+            JOIN t_sport_stat_type st         ON st.id = e.stat_type_id
+            LEFT JOIN t_sport_match_player mp ON mp.id = e.match_player_id
+            LEFT JOIN t_sport_person p        ON p.id = mp.person_id
+            WHERE mt.match_id = :id
+            ORDER BY (e.period = 'P'), LENGTH(e.period), e.period, e.event_seconds NULLS LAST, e.id
+        ", $matchId);
+
+        $events  = [];
+        $running = [];
+        foreach ($this->fetchForMatch("SELECT team_order FROM t_sport_match_team WHERE match_id = :id ORDER BY team_order", $matchId) as $team) {
+            $running[(int)$team['team_order']] = 0;
+        }
+        foreach ($rows as $row) {
+            $points = (int)$row['value'] * (int)$row['points'];
+            $running[(int)$row['team_order']] += $points;
+            $row['running'] = $points !== 0 ? $running : null;
+            $events[$row['period']][] = $row;
+        }
+
+        return [
+            'players'  => $players,
+            'referees' => $referees,
+            'periods'  => $periods,
+            'events'   => $events,
+            'stats'    => $events ? [] : $this->getMatchStats($matchId),
+        ];
+    }
+
+    /**
+     * Totaux par joueur et par type. Les totaux d'équipe sans joueur connu donnent une ligne sans joueur.
+     */
+    private function getMatchStats(int $matchId): array {
+        return $this->fetchForMatch("
+            WITH player_stat AS (
+                SELECT mp.match_team_id, mp.person_id, mp.jersey_number, s.stat_type_id, s.value
+                FROM t_sport_match_player_stat s
+                JOIN t_sport_match_player mp ON mp.id = s.match_player_id
+            ), team_stat AS (
+                SELECT match_team_id, stat_type_id, SUM(value) AS value
+                FROM t_sport_match_team_stat GROUP BY match_team_id, stat_type_id
+            ), lines AS (
+                SELECT match_team_id, person_id, jersey_number, stat_type_id, value FROM player_stat
+                UNION ALL
+                SELECT ts.match_team_id, NULL, NULL, ts.stat_type_id,
+                       ts.value - COALESCE((SELECT SUM(ps.value) FROM player_stat ps
+                                            WHERE ps.match_team_id = ts.match_team_id AND ps.stat_type_id = ts.stat_type_id), 0)
+                FROM team_stat ts
+            )
+            SELECT mt.team_order, l.jersey_number, l.value, st.code AS type_code, st.text_code AS type_text, st.category,
+                   p.code AS person_code, p.first_name, p.last_name
+            FROM lines l
+            JOIN t_sport_match_team mt ON mt.id = l.match_team_id
+            JOIN t_sport_stat_type st  ON st.id = l.stat_type_id
+            LEFT JOIN t_sport_person p ON p.id = l.person_id
+            WHERE mt.match_id = :id AND l.value > 0
+            ORDER BY mt.team_order, st.type_order, l.value DESC, l.jersey_number NULLS LAST
+        ", $matchId);
+    }
+
+    private function fetchForMatch(string $sql, int $matchId): array {
+        $this->db->query($sql);
+        $this->db->bind(':id', $matchId);
+        return $this->db->resultSet();
+    }
+
+    /**
      * Crée ou met à jour un match et ses équipes, puis recalcule les compteurs. Retourne l'id du match.
      *
      * $data : id (vide = création), round_id, match_order, match_date, venue_name, note, status_id,

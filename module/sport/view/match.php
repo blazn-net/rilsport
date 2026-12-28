@@ -138,6 +138,8 @@ $formConfig = [
         </div>
         <?php endif; ?>
 
+        <?php require 'module/sport/view/common/match_sheet.php'; ?>
+
     <?php },
 
     // ── Mode EDIT / ADD : Formulaire interactif (Admin) ──────────────────────

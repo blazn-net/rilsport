@@ -2872,6 +2872,21 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('MATCH_ERR_SEASON_LOCKED'),
 ('MATCH_ERR_SCORE_INCOMPLETE'),
 ('MATCH_ERR_FORCED_WINNER'),
+('MATCH_LBL_PERIOD_SCORES'),
+('MATCH_LBL_PERIOD'),
+('MATCH_LBL_PERIOD_OVERTIME'),
+('MATCH_LBL_TOTAL'),
+('MATCH_LBL_EVENTS'),
+('MATCH_LBL_EVENT_TYPE'),
+('MATCH_LBL_TIME'),
+('MATCH_LBL_STATS'),
+('MATCH_LBL_LINEUPS'),
+('MATCH_LBL_NUMBER'),
+('MATCH_LBL_PLAYER'),
+('MATCH_LBL_UNKNOWN_PLAYER'),
+('MATCH_LBL_HORSE'),
+('MATCH_LBL_ROLE'),
+('MATCH_LBL_REFEREES'),
 ('SPORT_SEASON_LBL_DETAIL'),
 ('SPORT_SEASON_LBL_EVENTS'),
 ('SPORT_SEASON_LBL_CLOSED_AT'),
@@ -3115,6 +3130,66 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('MATCH_ERR_FORCED_WINNER', 'fr', 'Le vainqueur imposé ne fait pas partie des équipes du match.'),
 ('MATCH_ERR_FORCED_WINNER', 'en', 'The awarded winner is not one of the teams of the match.'),
 ('MATCH_ERR_FORCED_WINNER', 'es', 'El ganador impuesto no es uno de los equipos del partido.'),
+
+('MATCH_LBL_PERIOD_SCORES', 'fr', 'Score par période'),
+('MATCH_LBL_PERIOD_SCORES', 'en', 'Score by period'),
+('MATCH_LBL_PERIOD_SCORES', 'es', 'Marcador por período'),
+
+('MATCH_LBL_PERIOD', 'fr', 'Période %s'),
+('MATCH_LBL_PERIOD', 'en', 'Period %s'),
+('MATCH_LBL_PERIOD', 'es', 'Período %s'),
+
+('MATCH_LBL_PERIOD_OVERTIME', 'fr', 'Prolongation'),
+('MATCH_LBL_PERIOD_OVERTIME', 'en', 'Overtime'),
+('MATCH_LBL_PERIOD_OVERTIME', 'es', 'Prórroga'),
+
+('MATCH_LBL_TOTAL', 'fr', 'Total'),
+('MATCH_LBL_TOTAL', 'en', 'Total'),
+('MATCH_LBL_TOTAL', 'es', 'Total'),
+
+('MATCH_LBL_EVENTS', 'fr', 'Événements'),
+('MATCH_LBL_EVENTS', 'en', 'Events'),
+('MATCH_LBL_EVENTS', 'es', 'Eventos'),
+
+('MATCH_LBL_EVENT_TYPE', 'fr', 'Type'),
+('MATCH_LBL_EVENT_TYPE', 'en', 'Type'),
+('MATCH_LBL_EVENT_TYPE', 'es', 'Tipo'),
+
+('MATCH_LBL_TIME', 'fr', 'Temps'),
+('MATCH_LBL_TIME', 'en', 'Time'),
+('MATCH_LBL_TIME', 'es', 'Tiempo'),
+
+('MATCH_LBL_STATS', 'fr', 'Statistiques des joueurs'),
+('MATCH_LBL_STATS', 'en', 'Player statistics'),
+('MATCH_LBL_STATS', 'es', 'Estadísticas de los jugadores'),
+
+('MATCH_LBL_LINEUPS', 'fr', 'Compositions'),
+('MATCH_LBL_LINEUPS', 'en', 'Lineups'),
+('MATCH_LBL_LINEUPS', 'es', 'Alineaciones'),
+
+('MATCH_LBL_NUMBER', 'fr', 'N°'),
+('MATCH_LBL_NUMBER', 'en', 'No.'),
+('MATCH_LBL_NUMBER', 'es', 'N.º'),
+
+('MATCH_LBL_PLAYER', 'fr', 'Joueur'),
+('MATCH_LBL_PLAYER', 'en', 'Player'),
+('MATCH_LBL_PLAYER', 'es', 'Jugador'),
+
+('MATCH_LBL_UNKNOWN_PLAYER', 'fr', 'Joueur inconnu'),
+('MATCH_LBL_UNKNOWN_PLAYER', 'en', 'Unknown player'),
+('MATCH_LBL_UNKNOWN_PLAYER', 'es', 'Jugador desconocido'),
+
+('MATCH_LBL_HORSE', 'fr', 'Cheval'),
+('MATCH_LBL_HORSE', 'en', 'Horse'),
+('MATCH_LBL_HORSE', 'es', 'Caballo'),
+
+('MATCH_LBL_ROLE', 'fr', 'Rôle'),
+('MATCH_LBL_ROLE', 'en', 'Role'),
+('MATCH_LBL_ROLE', 'es', 'Función'),
+
+('MATCH_LBL_REFEREES', 'fr', 'Arbitres'),
+('MATCH_LBL_REFEREES', 'en', 'Referees'),
+('MATCH_LBL_REFEREES', 'es', 'Árbitros'),
 
 ('SPORT_SEASON_LBL_DETAIL', 'fr', 'Détail des matchs'),
 ('SPORT_SEASON_LBL_DETAIL', 'en', 'Match details'),
