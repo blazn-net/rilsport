@@ -11,7 +11,7 @@ class CompetitionEdition {
     }
 
     /**
-     * Dates de l'édition : celles du premier et du dernier match dès qu'un match a une date,
+     * Dates d'une édition ou d'une phase : celles du premier et du dernier match dès qu'un match a une date,
      * sinon les dates prévues, saisies dans le formulaire (gardées dans planned_date_*).
      */
     public static function withMatchDates($row) {
@@ -142,16 +142,18 @@ class CompetitionEdition {
     public function getPhasesByEdition($editionId) {
         $this->db->query("
             SELECT ph.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code AS status_text_code,
                    (SELECT COUNT(*) FROM t_sport_competition_group g WHERE g.phase_id = ph.id) AS groups_count,
                    (SELECT COUNT(*) FROM t_sport_competition_round r WHERE r.phase_id = ph.id) AS rounds_count
             FROM t_sport_competition_phase ph
+            LEFT JOIN LATERAL f_sport_phase_match_dates(ph.id) md ON TRUE
             LEFT JOIN t_system_status            cs ON ph.status_id = cs.id
             WHERE ph.edition_id = :edition_id
             ORDER BY ph.phase_order ASC
         ");
         $this->db->bind(':edition_id', $editionId);
-        return $this->db->resultSet();
+        return array_map([self::class, 'withMatchDates'], $this->db->resultSet());
     }
 
     /**
@@ -209,13 +211,14 @@ class CompetitionEdition {
      */
     public function getParentEditionCandidates($competitionId, $excludeId = null) {
         $sql = "
-            SELECT id, name, code
-            FROM t_sport_competition_edition
-            WHERE competition_id = :competition_id
-              AND parent_edition_id IS NULL
+            SELECT e.id, e.name, e.code, se.name AS season_name
+            FROM t_sport_competition_edition e
+            LEFT JOIN t_sport_season se ON se.id = e.season_id
+            WHERE e.competition_id = :competition_id
+              AND e.parent_edition_id IS NULL
         ";
-        if ($excludeId) { $sql .= " AND id != :exclude_id"; }
-        $sql .= " ORDER BY name ASC";
+        if ($excludeId) { $sql .= " AND e.id != :exclude_id"; }
+        $sql .= " ORDER BY e.name ASC";
         $this->db->query($sql);
         $this->db->bind(':competition_id', (int)$competitionId);
         if ($excludeId) { $this->db->bind(':exclude_id', (int)$excludeId); }
@@ -265,7 +268,21 @@ class CompetitionEdition {
         $this->bindParams($data);
         $this->db->bind(':id', $data['id']);
         $this->db->bind(':modified_by', $data['modified_by'] ?? null);
-        return $this->db->execute();
+        $result = $this->db->execute();
+
+        // Les tournois de cette édition gardent la même saison qu'elle
+        $this->db->query("
+            UPDATE t_sport_competition_edition
+            SET season_id = :season_id
+            WHERE parent_edition_id = :id AND season_id IS DISTINCT FROM :season_id_check
+        ");
+        $seasonId = !empty($data['season_id']) ? (int)$data['season_id'] : null;
+        $this->db->bind(':season_id', $seasonId);
+        $this->db->bind(':season_id_check', $seasonId);
+        $this->db->bind(':id', $data['id']);
+        $this->db->execute();
+
+        return $result;
     }
 
     /**

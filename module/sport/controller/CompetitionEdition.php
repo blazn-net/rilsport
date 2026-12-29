@@ -65,6 +65,12 @@ class CompetitionEdition extends EntityController {
                 }
             }
 
+            // La saison d'un tournoi est toujours celle de son édition parente
+            if (!empty($_POST['parent_edition_id'])) {
+                $parentEdition = $this->editionModel->getEditionById((int)$_POST['parent_edition_id']);
+                $_POST['season_id'] = $parentEdition['season_id'] ?? null;
+            }
+
             // Dates calculées à partir des matchs : absentes du formulaire, les dates prévues sont gardées
             $datesFromMatches = !empty($editionData['dates_from_matches']);
 

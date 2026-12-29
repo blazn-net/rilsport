@@ -155,20 +155,29 @@
                                 </div>
                             </div>
                         </div>
+                        <?php if (!empty($data['phase']->dates_from_matches)): ?>
+                        <div class="mb-3">
+                            <strong><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'); ?> :</strong> <?php echo date('d/m/Y', strtotime($data['phase']->date_start)); ?>
+                            <strong class="ml-4"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'); ?> :</strong> <?php echo date('d/m/Y', strtotime($data['phase']->date_end)); ?>
+                            <small class="text-muted d-block mt-1"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATES_MATCHES'] ?? 'COMPETITION_EDITION_DATES_MATCHES'); ?></small>
+                        </div>
+                        <?php else: ?>
                         <div class="row">
                             <div class="cell-md-6">
                                 <div class="form-group">
-                                    <label>Debut</label>
+                                    <label><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'); ?></label>
                                     <input type="date" name="date_start" id="phase-date-start" data-role="input" value="<?php echo htmlspecialchars($data['phase']->date_start ?? ''); ?>">
                                 </div>
                             </div>
                             <div class="cell-md-6">
                                 <div class="form-group">
-                                    <label>Fin</label>
+                                    <label><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'); ?></label>
                                     <input type="date" name="date_end" id="phase-date-end" data-role="input" value="<?php echo htmlspecialchars($data['phase']->date_end ?? ''); ?>">
                                 </div>
                             </div>
                         </div>
+                        <small class="text-muted d-block mb-3"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATES_PLANNED'] ?? 'COMPETITION_EDITION_DATES_PLANNED'); ?></small>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <div class="cell-md-4">

@@ -13,6 +13,7 @@ class CompetitionPhase {
     public function getPhaseById($id) {
         $this->db->query("
             SELECT ph.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code  AS status_text_code,
                    e.name        AS edition_name,
                    e.competition_id,
@@ -20,6 +21,7 @@ class CompetitionPhase {
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_phase ph
+            LEFT JOIN LATERAL f_sport_phase_match_dates(ph.id) md ON TRUE
             LEFT JOIN t_system_status             cs ON ph.status_id   = cs.id
             LEFT JOIN t_sport_competition_edition  e ON ph.edition_id  = e.id
             LEFT JOIN t_sport_competition          c ON e.competition_id = c.id
@@ -28,22 +30,24 @@ class CompetitionPhase {
             WHERE ph.id = :id
         ");
         $this->db->bind(':id', $id);
-        return $this->db->single();
+        return CompetitionEdition::withMatchDates($this->db->single());
     }
 
     public function getPhasesByEdition($editionId) {
         $this->db->query("
             SELECT ph.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code AS status_text_code,
                    (SELECT COUNT(*) FROM t_sport_competition_group g WHERE g.phase_id = ph.id) AS groups_count,
                    (SELECT COUNT(*) FROM t_sport_competition_round r WHERE r.phase_id = ph.id) AS rounds_count
             FROM t_sport_competition_phase ph
+            LEFT JOIN LATERAL f_sport_phase_match_dates(ph.id) md ON TRUE
             LEFT JOIN t_system_status            cs ON ph.status_id = cs.id
             WHERE ph.edition_id = :edition_id
             ORDER BY ph.phase_order ASC
         ");
         $this->db->bind(':edition_id', $editionId);
-        return $this->db->resultSet();
+        return array_map([CompetitionEdition::class, 'withMatchDates'], $this->db->resultSet());
     }
 
     public function getGroupsByPhase($phaseId) {
@@ -95,6 +99,7 @@ class CompetitionPhase {
             ) RETURNING id
         ");
         $this->bindParams($data);
+        $this->db->bind(':edition_id', (int)$data['edition_id']);
         $this->db->bind(':created_by', $data['created_by'] ?? null);
         $row = $this->db->single();
         return $row['id'] ?? false;
@@ -136,7 +141,6 @@ class CompetitionPhase {
 
     private function bindParams($data) {
         if (isset($data['code'])) { $this->db->bind(':code', strtolower(trim($data['code']))); }
-        $this->db->bind(':edition_id',  (int)$data['edition_id']);
         $this->db->bind(':name',        trim($data['name']));
         $this->db->bind(':phase_type',  trim($data['phase_type'] ?? 'league'));
         $this->db->bind(':phase_order', !empty($data['phase_order']) ? (int)$data['phase_order'] : 1);

@@ -4131,6 +4131,7 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_EDITION_TABLE_NAME'),
 ('COMPETITION_EDITION_COMPETITION'),
 ('COMPETITION_EDITION_SEASON'),
+('COMPETITION_EDITION_SEASON_PARENT'),
 ('COMPETITION_EDITION_PARENT'),
 ('COMPETITION_EDITION_NUMBER'),
 ('COMPETITION_EDITION_DATE_START'),
@@ -4461,6 +4462,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_COMPETITION','en', 'Competition'),
 ('COMPETITION_EDITION_COMPETITION','es', 'Competición'),
 
+('COMPETITION_EDITION_SEASON_PARENT', 'fr', 'Saison de l''édition parente.'),
+('COMPETITION_EDITION_SEASON_PARENT', 'en', 'Season of the parent edition.'),
+('COMPETITION_EDITION_SEASON_PARENT', 'es', 'Temporada de la edición principal.'),
 ('COMPETITION_EDITION_SEASON',   'fr', 'Saison'),
 ('COMPETITION_EDITION_SEASON',   'en', 'Season'),
 ('COMPETITION_EDITION_SEASON',   'es', 'Temporada'),
@@ -4837,6 +4841,14 @@ CREATE TABLE IF NOT EXISTS t_sport_match_team_stat (
 -- FONCTIONS : compteurs, contrôle et purge des matchs
 -- ============================================================
 
+-- La saison d'un tournoi est celle de son édition parente : aligne les tournois déjà créés.
+UPDATE t_sport_competition_edition ed
+SET season_id = parent.season_id
+FROM t_sport_competition_edition parent
+WHERE parent.id = ed.parent_edition_id
+  AND parent.season_id IS NOT NULL
+  AND ed.season_id IS DISTINCT FROM parent.season_id;
+
 -- Saison d'une édition (à défaut, celle de l'édition parente).
 CREATE OR REPLACE FUNCTION f_sport_edition_season_id(p_edition_id INT) RETURNS INT
 LANGUAGE sql STABLE AS $$
@@ -4857,6 +4869,16 @@ LANGUAGE sql STABLE AS $$
     JOIN t_sport_competition_round r  ON r.phase_id = ph.id
     JOIN t_sport_match m              ON m.round_id = r.id
     WHERE ed.id = p_edition_id OR ed.parent_edition_id = p_edition_id
+$$;
+
+-- Dates du premier et du dernier match d'une phase. Vides tant qu'aucun match n'a de date.
+CREATE OR REPLACE FUNCTION f_sport_phase_match_dates(p_phase_id INT)
+RETURNS TABLE (first_match_date DATE, last_match_date DATE)
+LANGUAGE sql STABLE AS $$
+    SELECT MIN(m.match_date)::date, MAX(m.match_date)::date
+    FROM t_sport_competition_round r
+    JOIN t_sport_match m ON m.round_id = r.id
+    WHERE r.phase_id = p_phase_id
 $$;
 
 -- Journée en lecture seule : le détail des matchs de sa saison a été purgé.

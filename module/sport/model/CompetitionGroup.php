@@ -102,6 +102,7 @@ class CompetitionGroup {
             ) RETURNING id
         ");
         $this->bindParams($data);
+        $this->db->bind(':phase_id', (int)$data['phase_id']);
         $this->db->bind(':created_by', $data['created_by'] ?? null);
         $row = $this->db->single();
         return $row['id'] ?? false;
@@ -141,7 +142,6 @@ class CompetitionGroup {
 
     private function bindParams($data) {
         if (isset($data['code'])) { $this->db->bind(':code', strtolower(trim($data['code']))); }
-        $this->db->bind(':phase_id',        (int)$data['phase_id']);
         $this->db->bind(':parent_group_id', !empty($data['parent_group_id']) ? (int)$data['parent_group_id'] : null);
         $this->db->bind(':name',            trim($data['name']));
         $this->db->bind(':group_order',     !empty($data['group_order']) ? (int)$data['group_order'] : 1);

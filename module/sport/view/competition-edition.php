@@ -265,7 +265,7 @@ $formConfig = [
                     <select name="parent_edition_id" data-role="select">
                         <option value="">-- Édition principale (aucune) --</option>
                         <?php foreach ($parentCandidates as $pe): ?>
-                            <option value="<?php echo (int)$pe['id']; ?>"
+                            <option value="<?php echo (int)$pe['id']; ?>" data-season="<?php echo htmlspecialchars($pe['season_name'] ?? '—'); ?>"
                                 <?php echo (isset($item->parent_edition_id) && $item->parent_edition_id == $pe['id']) ? 'selected' : ((!isset($item->parent_edition_id) && $preselectedParentEditionId == $pe['id']) ? 'selected' : ''); ?>>
                                 <?php echo htmlspecialchars($pe['name']); ?>
                             </option>
@@ -318,6 +318,12 @@ $formConfig = [
                 <div class="row mb-3">
                     <div class="cell-md-6">
                         <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?></label>
+                        <!-- Tournoi d'une édition parente : saison de celle-ci, non modifiable -->
+                        <div id="edition-season-parent" class="py-2" style="display: none;">
+                            <strong></strong>
+                            <small class="text-muted d-block"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_SEASON_PARENT'] ?? 'COMPETITION_EDITION_SEASON_PARENT'); ?></small>
+                        </div>
+                        <div id="edition-season">
                         <select name="season_id" data-role="select">
                             <option value="">-- Aucune --</option>
                             <?php foreach ($allSeasons as $s): ?>
@@ -327,6 +333,7 @@ $formConfig = [
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        </div>
                     </div>
                     <div class="cell-md-6">
                         <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER'; ?></label>
@@ -335,6 +342,23 @@ $formConfig = [
                                placeholder="ex: 1, 33...">
                     </div>
                 </div>
+
+                <script>
+                    (function () {
+                        const parent = document.querySelector('select[name="parent_edition_id"]');
+                        if (!parent) return;
+                        const update = function () {
+                            const option = parent.selectedOptions[0];
+                            const locked = !!(option && option.value);
+                            const text = document.getElementById('edition-season-parent');
+                            text.firstElementChild.textContent = locked ? option.dataset.season : '';
+                            text.style.display = locked ? '' : 'none';
+                            document.getElementById('edition-season').style.display = locked ? 'none' : '';
+                        };
+                        parent.addEventListener('change', update);
+                        update();
+                    })();
+                </script>
 
                 <?php if (!empty($item->dates_from_matches)): ?>
                 <div class="mb-3">

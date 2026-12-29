@@ -48,6 +48,9 @@ class CompetitionPhase extends Controller {
                 return $this->redirect($phaseData ? 'sport/competition-phase/edit/' . $phaseData['id'] : 'sport/competition-phase');
             }
 
+            // Dates calculées à partir des matchs : absentes du formulaire, les dates prévues sont gardées
+            $datesFromMatches = !empty($phaseData['dates_from_matches']);
+
             // Contrôlé aussi dans le navigateur (footer.php), sans perte de la saisie
             if (!empty($_POST['date_start']) && !empty($_POST['date_end']) && $_POST['date_start'] > $_POST['date_end']) {
                 $_SESSION['flash_error'] = $txt['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID';
@@ -61,8 +64,8 @@ class CompetitionPhase extends Controller {
                 'name'        => $name,
                 'phase_type'  => $phaseType,
                 'phase_order' => !empty($_POST['phase_order']) ? (int)$_POST['phase_order'] : ($phaseData ? $phaseData['phase_order'] : $this->phaseModel->getNextOrder($editionId)),
-                'date_start'  => !empty($_POST['date_start']) ? $_POST['date_start'] : null,
-                'date_end'    => !empty($_POST['date_end'])   ? $_POST['date_end']   : null,
+                'date_start'  => $datesFromMatches ? $phaseData['planned_date_start'] : (!empty($_POST['date_start']) ? $_POST['date_start'] : null),
+                'date_end'    => $datesFromMatches ? $phaseData['planned_date_end'] : (!empty($_POST['date_end']) ? $_POST['date_end'] : null),
                 'status_id'   => \Core\Status::fromInput($_POST['status_id'] ?? null, \Core\Status::VAL),
                 'created_by'  => $_SESSION['user_id'] ?? null,
                 'modified_by' => $_SESSION['user_id'] ?? null,
