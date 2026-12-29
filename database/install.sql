@@ -4135,6 +4135,8 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_EDITION_NUMBER'),
 ('COMPETITION_EDITION_DATE_START'),
 ('COMPETITION_EDITION_DATE_END'),
+('COMPETITION_EDITION_DATES_PLANNED'),
+('COMPETITION_EDITION_DATES_MATCHES'),
 ('COMPETITION_EDITION_STATUS'),
 ('COMPETITION_EDITION_PHASES'),
 ('COMPETITION_EDITION_ENTRIES'),
@@ -4475,6 +4477,12 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_DATE_START','en', 'Start date'),
 ('COMPETITION_EDITION_DATE_START','es', 'Fecha de inicio'),
 
+('COMPETITION_EDITION_DATES_PLANNED', 'fr', 'Dates prévues, affichées tant qu''aucun match n''a de date. Ensuite, ce sont les dates du premier et du dernier match.'),
+('COMPETITION_EDITION_DATES_PLANNED', 'en', 'Planned dates, shown until a match has a date. After that, the dates of the first and last match are used.'),
+('COMPETITION_EDITION_DATES_PLANNED', 'es', 'Fechas previstas, visibles mientras ningún partido tenga fecha. Después, se usan las fechas del primer y del último partido.'),
+('COMPETITION_EDITION_DATES_MATCHES', 'fr', 'Dates du premier et du dernier match, calculées automatiquement.'),
+('COMPETITION_EDITION_DATES_MATCHES', 'en', 'Dates of the first and last match, calculated automatically.'),
+('COMPETITION_EDITION_DATES_MATCHES', 'es', 'Fechas del primer y del último partido, calculadas automáticamente.'),
 ('COMPETITION_EDITION_DATE_END', 'fr', 'Fin'),
 ('COMPETITION_EDITION_DATE_END', 'en', 'End date'),
 ('COMPETITION_EDITION_DATE_END', 'es', 'Fecha de fin'),
@@ -4836,6 +4844,19 @@ LANGUAGE sql STABLE AS $$
     FROM t_sport_competition_edition ed
     LEFT JOIN t_sport_competition_edition parent ON parent.id = ed.parent_edition_id
     WHERE ed.id = p_edition_id
+$$;
+
+-- Dates du premier et du dernier match d'une édition (tournois compris pour un événement multi-tournois).
+-- Vides tant qu'aucun match n'a de date.
+CREATE OR REPLACE FUNCTION f_sport_edition_match_dates(p_edition_id INT)
+RETURNS TABLE (first_match_date DATE, last_match_date DATE)
+LANGUAGE sql STABLE AS $$
+    SELECT MIN(m.match_date)::date, MAX(m.match_date)::date
+    FROM t_sport_competition_edition ed
+    JOIN t_sport_competition_phase ph ON ph.edition_id = ed.id
+    JOIN t_sport_competition_round r  ON r.phase_id = ph.id
+    JOIN t_sport_match m              ON m.round_id = r.id
+    WHERE ed.id = p_edition_id OR ed.parent_edition_id = p_edition_id
 $$;
 
 -- Journée en lecture seule : le détail des matchs de sa saison a été purgé.

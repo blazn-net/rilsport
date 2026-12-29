@@ -132,18 +132,20 @@ class Competition
     {
         $this->db->query("
             SELECT e.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code AS status_text_code,
                    se.name      AS season_name,
                    (SELECT COUNT(*) FROM t_sport_competition_edition sub WHERE sub.parent_edition_id = e.id) AS sub_editions_count
             FROM t_sport_competition_edition e
+            LEFT JOIN LATERAL f_sport_edition_match_dates(e.id) md ON TRUE
             LEFT JOIN t_system_status            cs ON e.status_id = cs.id
             LEFT JOIN t_sport_season             se ON e.season_id = se.id
             WHERE e.competition_id = :competition_id
               AND e.parent_edition_id IS NULL
-            ORDER BY e.date_start DESC, e.name ASC
+            ORDER BY COALESCE(md.first_match_date, e.date_start) DESC, e.name ASC
         ");
         $this->db->bind(':competition_id', $competitionId);
-        return $this->db->resultSet();
+        return array_map([CompetitionEdition::class, 'withMatchDates'], $this->db->resultSet());
     }
 
     /**

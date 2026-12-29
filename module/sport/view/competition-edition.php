@@ -336,6 +336,13 @@ $formConfig = [
                     </div>
                 </div>
 
+                <?php if (!empty($item->dates_from_matches)): ?>
+                <div class="mb-3">
+                    <strong><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'); ?> :</strong> <?php echo date('d/m/Y', strtotime($item->date_start)); ?>
+                    <strong class="ml-4"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'); ?> :</strong> <?php echo date('d/m/Y', strtotime($item->date_end)); ?>
+                    <small class="text-muted d-block mt-1"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATES_MATCHES'] ?? 'COMPETITION_EDITION_DATES_MATCHES'); ?></small>
+                </div>
+                <?php else: ?>
                 <div class="row mb-3">
                     <div class="cell-md-6">
                         <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'; ?></label>
@@ -348,6 +355,8 @@ $formConfig = [
                                value="<?php echo htmlspecialchars($item->date_end ?? ''); ?>">
                     </div>
                 </div>
+                <small class="text-muted d-block mb-3"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_DATES_PLANNED'] ?? 'COMPETITION_EDITION_DATES_PLANNED'); ?></small>
+                <?php endif; ?>
             </div>
 
             <!-- Colonne latérale : Statut -->

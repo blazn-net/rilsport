@@ -65,6 +65,9 @@ class CompetitionEdition extends EntityController {
                 }
             }
 
+            // Dates calculées à partir des matchs : absentes du formulaire, les dates prévues sont gardées
+            $datesFromMatches = !empty($editionData['dates_from_matches']);
+
             // Contrôlé aussi dans le navigateur (footer.php), sans perte de la saisie
             if (!empty($_POST['date_start']) && !empty($_POST['date_end']) && $_POST['date_start'] > $_POST['date_end']) {
                 $_SESSION['flash_error'] = $txt['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID';
@@ -83,8 +86,8 @@ class CompetitionEdition extends EntityController {
                 'category_id'       => $this->categoryModel->idFromInput($_POST['category_id'] ?? null),
                 'edition_number'    => !empty($_POST['edition_number'])     ? (int)$_POST['edition_number']    : null,
                 'is_container'      => !empty($_POST['is_container'])       ? true                             : false,
-                'date_start'        => !empty($_POST['date_start'])         ? $_POST['date_start']             : null,
-                'date_end'          => !empty($_POST['date_end'])           ? $_POST['date_end']               : null,
+                'date_start'        => $datesFromMatches ? $editionData['planned_date_start'] : (!empty($_POST['date_start']) ? $_POST['date_start'] : null),
+                'date_end'          => $datesFromMatches ? $editionData['planned_date_end'] : (!empty($_POST['date_end']) ? $_POST['date_end'] : null),
                 'status_id'         => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by'        => $_SESSION['user_id'] ?? null,
                 'modified_by'       => $_SESSION['user_id'] ?? null,

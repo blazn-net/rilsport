@@ -11,11 +11,30 @@ class CompetitionEdition {
     }
 
     /**
+     * Dates de l'édition : celles du premier et du dernier match dès qu'un match a une date,
+     * sinon les dates prévues, saisies dans le formulaire (gardées dans planned_date_*).
+     */
+    public static function withMatchDates($row) {
+        if (empty($row)) {
+            return $row;
+        }
+        $row['planned_date_start'] = $row['date_start'];
+        $row['planned_date_end']   = $row['date_end'];
+        $row['dates_from_matches'] = !empty($row['first_match_date']);
+        if ($row['dates_from_matches']) {
+            $row['date_start'] = $row['first_match_date'];
+            $row['date_end']   = $row['last_match_date'];
+        }
+        return $row;
+    }
+
+    /**
      * Toutes les editions avec filtres
      */
     public function getAllEditions($search = '', $competitionId = null, $seasonId = null) {
         $sql = "
             SELECT e.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code  AS status_text_code,
                    se.name       AS season_name,
                    c.name        AS competition_name,
@@ -28,6 +47,7 @@ class CompetitionEdition {
                    (SELECT COUNT(*) FROM t_sport_competition_entry en WHERE en.edition_id = e.id) AS entries_count,
                    (SELECT COUNT(*) FROM t_sport_competition_edition sub WHERE sub.parent_edition_id = e.id) AS sub_editions_count
             FROM t_sport_competition_edition e
+            LEFT JOIN LATERAL f_sport_edition_match_dates(e.id) md ON TRUE
             LEFT JOIN t_system_status            cs ON e.status_id      = cs.id
             LEFT JOIN t_sport_season             se ON e.season_id      = se.id
             LEFT JOIN t_sport_category           cat ON e.category_id      = cat.id
@@ -39,13 +59,13 @@ class CompetitionEdition {
         if (!empty($search))        { $sql .= " AND (e.name ILIKE :search OR e.code ILIKE :search OR c.name ILIKE :search)"; }
         if (!empty($competitionId)) { $sql .= " AND e.competition_id = :competition_id"; }
         if (!empty($seasonId))      { $sql .= " AND e.season_id = :season_id"; }
-        $sql .= " ORDER BY e.date_start DESC, e.name ASC";
+        $sql .= " ORDER BY COALESCE(md.first_match_date, e.date_start) DESC, e.name ASC";
 
         $this->db->query($sql);
         if (!empty($search))        { $this->db->bind(':search', '%' . $search . '%'); }
         if (!empty($competitionId)) { $this->db->bind(':competition_id', (int)$competitionId); }
         if (!empty($seasonId))      { $this->db->bind(':season_id', (int)$seasonId); }
-        return $this->db->resultSet();
+        return array_map([self::class, 'withMatchDates'], $this->db->resultSet());
     }
 
     /**
@@ -54,6 +74,7 @@ class CompetitionEdition {
     public function getEditionById($id) {
         $this->db->query("
             SELECT e.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code  AS status_text_code,
                    se.name       AS season_name,
                    c.name        AS competition_name,
@@ -66,6 +87,7 @@ class CompetitionEdition {
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_edition e
+            LEFT JOIN LATERAL f_sport_edition_match_dates(e.id) md ON TRUE
             LEFT JOIN t_system_status             cs ON e.status_id        = cs.id
             LEFT JOIN t_sport_season              se ON e.season_id         = se.id
             LEFT JOIN t_sport_category           cat ON e.category_id      = cat.id
@@ -77,7 +99,7 @@ class CompetitionEdition {
             WHERE e.id = :id
         ");
         $this->db->bind(':id', $id);
-        return $this->db->single();
+        return self::withMatchDates($this->db->single());
     }
 
     /**
@@ -86,6 +108,7 @@ class CompetitionEdition {
     public function getEditionByCode($code) {
         $this->db->query("
             SELECT e.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code  AS status_text_code,
                    se.name       AS season_name,
                    c.name        AS competition_name,
@@ -98,6 +121,7 @@ class CompetitionEdition {
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_edition e
+            LEFT JOIN LATERAL f_sport_edition_match_dates(e.id) md ON TRUE
             LEFT JOIN t_system_status             cs ON e.status_id        = cs.id
             LEFT JOIN t_sport_season              se ON e.season_id         = se.id
             LEFT JOIN t_sport_category           cat ON e.category_id      = cat.id
@@ -109,7 +133,7 @@ class CompetitionEdition {
             WHERE e.code = :code
         ");
         $this->db->bind(':code', $code);
-        return $this->db->single();
+        return self::withMatchDates($this->db->single());
     }
 
     /**
@@ -158,16 +182,18 @@ class CompetitionEdition {
     public function getSubEditions($parentEditionId) {
         $this->db->query("
             SELECT e.*,
+                   md.first_match_date, md.last_match_date,
                    cs.text_code  AS status_text_code,
                    cat.text_code AS category_text_code
             FROM t_sport_competition_edition e
+            LEFT JOIN LATERAL f_sport_edition_match_dates(e.id) md ON TRUE
             LEFT JOIN t_sport_category          cat ON e.category_id = cat.id
             LEFT JOIN t_system_status            cs ON e.status_id = cs.id
             WHERE e.parent_edition_id = :parent_id
             ORDER BY cat.category_order ASC NULLS LAST, e.name ASC
         ");
         $this->db->bind(':parent_id', $parentEditionId);
-        return $this->db->resultSet();
+        return array_map([self::class, 'withMatchDates'], $this->db->resultSet());
     }
 
     /**
