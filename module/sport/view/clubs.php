@@ -109,6 +109,7 @@ $listConfig = [
         ],
         [
             'field'       => 'logo',
+            'card' => 'media',
             'label'       => $data['txt']['CLUB_TABLE_LOGO'] ?? 'CLUB_TABLE_LOGO',
             'render'      => $renderLogo,
             'headerStyle' => 'width:60px;text-align:center;',
@@ -121,16 +122,19 @@ $listConfig = [
         ],
         [
             'field'  => 'name',
+            'card' => 'title',
             'label'  => $data['txt']['CLUB_TABLE_NAME'] ?? 'CLUB_TABLE_NAME',
             'render' => $renderClubName,
         ],
         [
             'field'  => 'city_name',
+            'card' => 'info',
             'label'  => $data['txt']['CLUB_TABLE_LOCATION'] ?? 'CLUB_TABLE_LOCATION',
             'render' => $renderLocation,
         ],
         [
             'field'  => 'sports_names',
+            'card' => 'info',
             'label'  => $data['txt']['CLUB_SECTIONS'] ?? 'CLUB_SECTIONS',
             'render' => $renderSports,
         ],

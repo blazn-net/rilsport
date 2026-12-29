@@ -88,7 +88,7 @@ $formConfig = [
 
         <!-- 3. Hiérarchie & Identifiants -->
         <h5 class="mt-4 mb-3 text-secondary text-bold" style="font-size: 15px;">
-            <span class="mif-flow-tree mr-1"></span> Hiérarchie & Identifiants
+            <span class="mif-tree mr-1"></span> Hiérarchie & Identifiants
         </h5>
 
         <div class="row mb-3">

@@ -24,14 +24,13 @@ $formConfig = [
 
     // Contenu spécifique du mode View (Consultation)
     'viewContent' => function($item, $data) { ?>
-        <div class="mb-2">
-            <h5 class="text-bold mb-1" style="color: #475569; font-size: 14px;">
-                <span class="mif-file-text mr-1"></span> <?php echo $data['txt']['SPORT_DESCRIPTION_LABEL'] ?? 'SPORT_DESCRIPTION_LABEL'; ?>
-            </h5>
-            <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 15px; color: #1e293b; min-height: 60px;">
-                <?php echo !empty($item->description) ? nl2br(htmlspecialchars($item->description)) : '<em class="text-muted">Aucune description renseignée.</em>'; ?>
-            </div>
-        </div>
+        <?php
+        $infoRows = [
+            ['icon' => 'mif-file-text', 'label' => $data['txt']['SPORT_DESCRIPTION_LABEL'] ?? 'SPORT_DESCRIPTION_LABEL', 'value' => $item->description ?? ''],
+        ];
+        $infoSummary = [$item->description ?? ''];
+        require 'module/system/view/common/info_block.php';
+        ?>
     <?php },
 
     // Contenu spécifique du mode Edit / Add (Formulaire)

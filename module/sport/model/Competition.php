@@ -2,9 +2,20 @@
 namespace Module\Sport\Model;
 
 use Core\Database;
+use Core\Language;
 
 class Competition
 {
+    /** Noms des zones d'une compétition (alias c), de la plus grande à la plus petite ; paramètre :lang */
+    private const ZONE_NAMES_SQL = "(
+                       SELECT string_agg(COALESCE(zi.name, z.name_default), ', ' ORDER BY zt.level, COALESCE(zi.name, z.name_default))
+                       FROM t_sport_competition_zone cz
+                       JOIN t_zone_zone z            ON z.id = cz.zone_id
+                       JOIN t_zone_type zt           ON zt.code = z.type_code
+                       LEFT JOIN t_zone_zone_i18n zi ON zi.zone_id = z.id AND zi.lang_code = :lang
+                       WHERE cz.competition_id = c.id
+                   )";
+
     private $db;
 
     public function __construct()
@@ -23,13 +34,12 @@ class Competition
                    cs.text_code AS status_text_code,
                    s.name       AS sport_name,
                    s.code       AS sport_code,
-                   COALESCE(z.name_default, c.country_code) AS country_name,
+                   " . self::ZONE_NAMES_SQL . " AS zone_names,
                    (SELECT COUNT(*) FROM t_sport_competition_edition e WHERE e.competition_id = c.id) AS editions_count
             FROM t_sport_competition c
             LEFT JOIN t_sport_competition_type   ct ON c.type_code  = ct.code
             LEFT JOIN t_system_status            cs ON c.status_id  = cs.id
             LEFT JOIN t_sport_sport              s  ON c.sport_id   = s.id
-            LEFT JOIN t_zone_zone                z  ON z.country_code = c.country_code AND z.type_code = 'country'
             WHERE 1=1
         ";
 
@@ -46,6 +56,7 @@ class Competition
         $sql .= " ORDER BY s.name ASC, c.name ASC";
 
         $this->db->query($sql);
+        $this->db->bind(':lang', Language::current());
 
         if (!empty($search)) {
             $this->db->bind(':search', '%' . $search . '%');
@@ -71,19 +82,19 @@ class Competition
                    cs.text_code AS status_text_code,
                    s.name       AS sport_name,
                    s.icon       AS sport_icon,
-                   COALESCE(z.name_default, c.country_code) AS country_name,
+                   " . self::ZONE_NAMES_SQL . " AS zone_names,
                    u_c.username AS created_by_name,
                    u_m.username AS modified_by_name
             FROM t_sport_competition c
             LEFT JOIN t_sport_competition_type   ct ON c.type_code  = ct.code
             LEFT JOIN t_system_status            cs ON c.status_id  = cs.id
             LEFT JOIN t_sport_sport              s  ON c.sport_id   = s.id
-            LEFT JOIN t_zone_zone                z  ON z.country_code = c.country_code AND z.type_code = 'country'
             LEFT JOIN t_user_user               u_c ON c.created_by  = u_c.id
             LEFT JOIN t_user_user               u_m ON c.modified_by = u_m.id
             WHERE c.id = :id
         ");
         $this->db->bind(':id', $id);
+        $this->db->bind(':lang', Language::current());
         return $this->db->single();
     }
 
@@ -98,19 +109,19 @@ class Competition
                    cs.text_code AS status_text_code,
                    s.name       AS sport_name,
                    s.icon       AS sport_icon,
-                   COALESCE(z.name_default, c.country_code) AS country_name,
+                   " . self::ZONE_NAMES_SQL . " AS zone_names,
                    u_c.username AS created_by_name,
                    u_m.username AS modified_by_name
             FROM t_sport_competition c
             LEFT JOIN t_sport_competition_type   ct ON c.type_code  = ct.code
             LEFT JOIN t_system_status            cs ON c.status_id  = cs.id
             LEFT JOIN t_sport_sport              s  ON c.sport_id   = s.id
-            LEFT JOIN t_zone_zone                z  ON z.country_code = c.country_code AND z.type_code = 'country'
             LEFT JOIN t_user_user               u_c ON c.created_by  = u_c.id
             LEFT JOIN t_user_user               u_m ON c.modified_by = u_m.id
             WHERE c.code = :code
         ");
         $this->db->bind(':code', $code);
+        $this->db->bind(':lang', Language::current());
         return $this->db->single();
     }
 
@@ -145,27 +156,58 @@ class Competition
     }
 
     /**
-     * Récupère les pays depuis la zone
+     * Toutes les zones, du département au monde ; dans chaque niveau, les zones valides d'abord
      */
-    public function getAllCountries()
+    public function getAllZones()
     {
         $this->db->query("
-            SELECT DISTINCT country_code, name_default AS name
-            FROM t_zone_zone
-            WHERE type_code = 'country' AND country_code IS NOT NULL
-            ORDER BY name_default ASC
+            SELECT z.id, zt.name AS type_name, COALESCE(zi.name, z.name_default) AS name
+            FROM t_zone_zone z
+            JOIN t_zone_type zt           ON zt.code = z.type_code
+            LEFT JOIN t_zone_zone_i18n zi ON zi.zone_id = z.id AND zi.lang_code = :lang
+            ORDER BY zt.level DESC, z.status_id DESC, name ASC
         ");
-        $countries = $this->db->resultSet();
-        if (empty($countries)) {
-            return [
-                ['country_code' => 'FR', 'name' => 'France'],
-                ['country_code' => 'ES', 'name' => 'Espagne'],
-                ['country_code' => 'IT', 'name' => 'Italie'],
-                ['country_code' => 'DE', 'name' => 'Allemagne'],
-                ['country_code' => 'GB', 'name' => 'Royaume-Uni'],
-            ];
+        $this->db->bind(':lang', Language::current());
+        return $this->db->resultSet();
+    }
+
+    /**
+     * Version courte d'une liste de zones (zone_names) : [les 3 premières, nombre restant]
+     */
+    public static function shortZones(?string $zoneNames): array
+    {
+        $zones = explode(', ', (string) $zoneNames);
+        return [implode(', ', array_slice($zones, 0, 3)), max(0, count($zones) - 3)];
+    }
+
+    /**
+     * Identifiants des zones d'une compétition
+     */
+    public function getZoneIds($competitionId): array
+    {
+        $this->db->query("SELECT zone_id FROM t_sport_competition_zone WHERE competition_id = :id");
+        $this->db->bind(':id', (int) $competitionId);
+        return array_map('intval', array_column($this->db->resultSet(), 'zone_id'));
+    }
+
+    /**
+     * Remplace les zones d'une compétition ; un identifiant inconnu est ignoré
+     */
+    private function saveZones(int $competitionId, array $zoneIds): void
+    {
+        $this->db->query("DELETE FROM t_sport_competition_zone WHERE competition_id = :id");
+        $this->db->bind(':id', $competitionId);
+        $this->db->execute();
+
+        foreach (array_unique(array_map('intval', $zoneIds)) as $zoneId) {
+            $this->db->query("
+                INSERT INTO t_sport_competition_zone (competition_id, zone_id)
+                SELECT :id, z.id FROM t_zone_zone z WHERE z.id = :zone_id
+            ");
+            $this->db->bind(':id', $competitionId);
+            $this->db->bind(':zone_id', $zoneId);
+            $this->db->execute();
         }
-        return $countries;
     }
 
     /**
@@ -173,19 +215,25 @@ class Competition
      */
     public function addCompetition($data)
     {
-        $this->db->query("
-            INSERT INTO t_sport_competition (
-                code, name, short_name, acronym, sport_id, type_code,
-                logo, country_code, description, status_id, created_by, created_at
-            ) VALUES (
-                :code, :name, :short_name, :acronym, :sport_id, :type_code,
-                :logo, :country_code, :description, :status_id, :created_by, CURRENT_TIMESTAMP
-            ) RETURNING id
-        ");
-        $this->bindParams($data);
-        $this->db->bind(':created_by', $data['created_by'] ?? null);
-        $row = $this->db->single();
-        return $row['id'] ?? false;
+        return $this->db->transaction(function () use ($data) {
+            $this->db->query("
+                INSERT INTO t_sport_competition (
+                    code, name, short_name, acronym, sport_id, type_code,
+                    logo, description, status_id, created_by, created_at
+                ) VALUES (
+                    :code, :name, :short_name, :acronym, :sport_id, :type_code,
+                    :logo, :description, :status_id, :created_by, CURRENT_TIMESTAMP
+                ) RETURNING id
+            ");
+            $this->bindParams($data);
+            $this->db->bind(':created_by', $data['created_by'] ?? null);
+            $row = $this->db->single();
+            if (empty($row['id'])) {
+                return false;
+            }
+            $this->saveZones((int) $row['id'], $data['zone_ids'] ?? []);
+            return $row['id'];
+        });
     }
 
     /**
@@ -193,34 +241,37 @@ class Competition
      */
     public function updateCompetition($data)
     {
-        $sql = "
-            UPDATE t_sport_competition
-            SET code         = :code,
-                name         = :name,
-                short_name   = :short_name,
-                acronym      = :acronym,
-                sport_id     = :sport_id,
-                type_code    = :type_code,
-                country_code = :country_code,
-                description  = :description,
-                status_id    = :status_id,
-                modified_by  = :modified_by,
-                modified_at  = CURRENT_TIMESTAMP
-        ";
-        if (array_key_exists('logo', $data)) {
-            $sql .= ", logo = :logo";
-        }
-        $sql .= " WHERE id = :id";
+        return $this->db->transaction(function () use ($data) {
+            $sql = "
+                UPDATE t_sport_competition
+                SET code         = :code,
+                    name         = :name,
+                    short_name   = :short_name,
+                    acronym      = :acronym,
+                    sport_id     = :sport_id,
+                    type_code    = :type_code,
+                    description  = :description,
+                    status_id    = :status_id,
+                    modified_by  = :modified_by,
+                    modified_at  = CURRENT_TIMESTAMP
+            ";
+            if (array_key_exists('logo', $data)) {
+                $sql .= ", logo = :logo";
+            }
+            $sql .= " WHERE id = :id";
 
-        $this->db->query($sql);
-        $this->bindParams($data);
-        $this->db->bind(':id', $data['id']);
-        $this->db->bind(':modified_by', $data['modified_by'] ?? null);
-        if (array_key_exists('logo', $data)) {
-            $this->db->bind(':logo', $data['logo']);
-        }
+            $this->db->query($sql);
+            $this->bindParams($data);
+            $this->db->bind(':id', $data['id']);
+            $this->db->bind(':modified_by', $data['modified_by'] ?? null);
+            if (array_key_exists('logo', $data)) {
+                $this->db->bind(':logo', $data['logo']);
+            }
 
-        return $this->db->execute();
+            $updated = $this->db->execute();
+            $this->saveZones((int) $data['id'], $data['zone_ids'] ?? []);
+            return $updated;
+        });
     }
 
     /**
@@ -278,7 +329,6 @@ class Competition
         $this->db->bind(':acronym', !empty($data['acronym']) ? strtoupper(trim($data['acronym'])) : null);
         $this->db->bind(':sport_id', (int) $data['sport_id']);
         $this->db->bind(':type_code', trim($data['type_code']));
-        $this->db->bind(':country_code', !empty($data['country_code']) ? strtoupper(trim($data['country_code'])) : null);
         $this->db->bind(':description', !empty($data['description']) ? trim($data['description']) : null);
         $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
         if (array_key_exists('logo', $data)) {

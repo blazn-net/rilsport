@@ -20,10 +20,11 @@
  * - formAction      : URL action du <form>
  * - idField         : nom de la clé id (défaut: 'id')
  * - codeField       : nom du champ code (défaut: 'code')
+ * - codeAdminOnly   : false = code affiché aussi aux visiteurs (défaut: true, administrateurs seulement)
  * - nameField       : nom du champ nom (défaut: 'name')
  * - statusField     : nom du champ statut (défaut: 'status_id')
  * - viewAvatarHtml  : HTML optionnel pour l'avatar/logo de la fiche view
- * - viewAvatarIcon  : icône de repli de l'avatar (défaut: $config['icon'] ?? 'mif-file')
+ * - viewAvatarIcon  : icône de repli de l'avatar (défaut: $config['icon'] ?? 'mif-file-text')
  * - viewContent     : callable ($item, $data) ou HTML du corps en consultation
  * - formContent     : callable ($item, $data, $mode) ou HTML des champs du formulaire
  * - showAudit       : booléen (défaut: true)
@@ -86,9 +87,9 @@ $statusText = \Core\Status::label($itemStatus, $data['txt']);
 $showAudit  = $cfg['showAudit'] ?? true;
 $auditObj   = $cfg['auditData'] ?? $row;
 $auditCreatedAt  = !empty($auditObj['created_at']) ? date('d/m/Y H:i', strtotime($auditObj['created_at'])) : '-';
-$auditCreatedBy  = !empty($auditObj['created_by_name']) ? htmlspecialchars($auditObj['created_by_name']) : '-';
+$auditCreatedBy  = !empty($auditObj['created_by_name']) ? $auditObj['created_by_name'] : '-';
 $auditModifiedAt = !empty($auditObj['modified_at']) ? date('d/m/Y H:i', strtotime($auditObj['modified_at'])) : '-';
-$auditModifiedBy = !empty($auditObj['modified_by_name']) ? htmlspecialchars($auditObj['modified_by_name']) : '-';
+$auditModifiedBy = !empty($auditObj['modified_by_name']) ? $auditObj['modified_by_name'] : '-';
 
 // Actions d'en-tête (alignées à droite du fil d'Ariane)
 ob_start();
@@ -141,6 +142,25 @@ if ($mode === 'edit') {
     $actionIcon  = 'mif-plus';
 }
 
+// Panneau d'audit, commun aux modes View et Edit (replié par défaut)
+$auditHtml = '';
+if ($showAudit) {
+    $auditHtml = (function () use ($data, $auditCreatedAt, $auditCreatedBy, $auditModifiedAt, $auditModifiedBy) {
+        $infoTitle  = $data['txt']['SYS_AUDIT_PANEL'] ?? 'SYS_AUDIT_PANEL';
+        $infoIcon   = 'mif-history';
+        $infoClosed = true;
+        $infoRows   = [
+            ['icon' => 'mif-calendar', 'label' => $data['txt']['SYS_CREATED_AT'] ?? 'SYS_CREATED_AT', 'value' => $auditCreatedAt],
+            ['icon' => 'mif-person', 'label' => $data['txt']['SYS_CREATED_BY'] ?? 'SYS_CREATED_BY', 'value' => $auditCreatedBy],
+            ['icon' => 'mif-pencil', 'label' => $data['txt']['SYS_MODIFIED_AT'] ?? 'SYS_MODIFIED_AT', 'value' => $auditModifiedAt],
+            ['icon' => 'mif-user-check', 'label' => $data['txt']['SYS_MODIFIED_BY'] ?? 'SYS_MODIFIED_BY', 'value' => $auditModifiedBy],
+        ];
+        ob_start();
+        require __DIR__ . '/info_block.php';
+        return ob_get_clean();
+    })();
+}
+
 // Début de la capture du contenu spécifique (Card View ou Card Edit/Add)
 ob_start();
 ?>
@@ -158,7 +178,7 @@ ob_start();
                     <?php if (!empty($cfg['viewAvatarHtml'])): ?>
                         <?php echo $cfg['viewAvatarHtml']; ?>
                     <?php else: 
-                        $avatarIcon = $cfg['viewAvatarIcon'] ?? $cfg['icon'] ?? 'mif-file';
+                        $avatarIcon = $cfg['viewAvatarIcon'] ?? $cfg['icon'] ?? 'mif-file-text';
                     ?>
                         <div style="width: 52px; height: 52px; min-width: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #0072c6; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
                             <span class="<?php echo htmlspecialchars($avatarIcon); ?> mif-2x"></span>
@@ -167,7 +187,7 @@ ob_start();
 
                     <div style="flex: 1; min-width: 200px;">
                         <h3 class="m-0" style="color: #1e293b;"><?php echo htmlspecialchars($itemName); ?></h3>
-                        <?php if ($itemCode !== ''): ?>
+                        <?php if ($itemCode !== '' && ($isAdmin || !($cfg['codeAdminOnly'] ?? true))): ?>
                             <small class="fg-gray">Code : <code class="p-1 text-bold" style="background:#f1f5f9; color:#0284c7; border-radius:4px; font-size:12px;"><?php echo htmlspecialchars($itemCode); ?></code></small>
                         <?php endif; ?>
                         <?php if (!empty($isAdmin) && !empty($itemId)): ?>
@@ -202,22 +222,7 @@ ob_start();
 
                 <!-- Panneau d'audit (replié par défaut) -->
                 <?php if ($showAudit): ?>
-                    <div data-role="panel"
-                         data-title-caption="&lt;span class='mif-history mr-2'&gt;&lt;/span&gt;<?php echo htmlspecialchars($data['txt']['SYS_AUDIT_PANEL'] ?? 'SYS_AUDIT_PANEL'); ?>"
-                         data-collapsible="true"
-                         data-collapsed="true"
-                         class="mt-4">
-                        <div class="row">
-                            <div class="cell-md-6">
-                                <p class="mb-2"><strong><span class="mif-calendar mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_AT'] ?? 'SYS_CREATED_AT'); ?> :</strong> <?php echo $auditCreatedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_BY'] ?? 'SYS_CREATED_BY'); ?> :</strong> <?php echo $auditCreatedBy; ?></p>
-                            </div>
-                            <div class="cell-md-6 mt-2 mt-md-0">
-                                <p class="mb-2"><strong><span class="mif-pencil mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_AT'] ?? 'SYS_MODIFIED_AT'); ?> :</strong> <?php echo $auditModifiedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user-check mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_BY'] ?? 'SYS_MODIFIED_BY'); ?> :</strong> <?php echo $auditModifiedBy; ?></p>
-                            </div>
-                        </div>
-                    </div>
+                    <?php echo $auditHtml; ?>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
@@ -244,22 +249,7 @@ ob_start();
 
                 <!-- Panneau d'audit (replié par défaut en mode Edit, masqué en Add) -->
                 <?php if ($showAudit && $mode === 'edit'): ?>
-                    <div data-role="panel"
-                         data-title-caption="&lt;span class='mif-history mr-2'&gt;&lt;/span&gt;<?php echo htmlspecialchars($data['txt']['SYS_AUDIT_PANEL'] ?? 'SYS_AUDIT_PANEL'); ?>"
-                         data-collapsible="true"
-                         data-collapsed="true"
-                         class="mt-4">
-                        <div class="row">
-                            <div class="cell-md-6">
-                                <p class="mb-2"><strong><span class="mif-calendar mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_AT'] ?? 'SYS_CREATED_AT'); ?> :</strong> <?php echo $auditCreatedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_CREATED_BY'] ?? 'SYS_CREATED_BY'); ?> :</strong> <?php echo $auditCreatedBy; ?></p>
-                            </div>
-                            <div class="cell-md-6 mt-2 mt-md-0">
-                                <p class="mb-2"><strong><span class="mif-pencil mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_AT'] ?? 'SYS_MODIFIED_AT'); ?> :</strong> <?php echo $auditModifiedAt; ?></p>
-                                <p class="mb-0"><strong><span class="mif-user-check mr-1 fg-gray"></span><?php echo htmlspecialchars($data['txt']['SYS_MODIFIED_BY'] ?? 'SYS_MODIFIED_BY'); ?> :</strong> <?php echo $auditModifiedBy; ?></p>
-                            </div>
-                        </div>
-                    </div>
+                    <?php echo $auditHtml; ?>
                 <?php endif; ?>
 
                 <!-- Barre de boutons bas : Supprimer uniquement (boutons Save/Cancel déplacés en en-tête) -->

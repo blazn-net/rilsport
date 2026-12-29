@@ -44,45 +44,35 @@
     <?php if ($data['mode'] === 'view'): ?>
     <!-- ====== VIEW ====== -->
     <div class="grid">
-        <div class="row">
-            <div class="cell-md-8">
-                <div class="p-3 border bd-default border-radius-4 mb-4">
-                    <h5 class="mb-3">Informations</h5>
-                    <table class="table compact w-100">
-                        <tbody>
-                            <tr><td class="text-bold" style="width:35%">Code</td><td><code><?php echo htmlspecialchars($data['phase']->code ?? ''); ?></code></td></tr>
-                            <tr><td class="text-bold">Nom</td><td><?php echo htmlspecialchars($data['phase']->name ?? ''); ?></td></tr>
-                            <tr>
-                                <td class="text-bold">Type</td>
-                                <td>
-                                    <?php $types = ['league'=>'Championnat','cup'=>'Elimination directe','tournament'=>'Tournoi','ranking'=>'Classement']; ?>
-                                    <span class="badge inline bg-dark fg-white"><?php echo htmlspecialchars($types[$data['phase']->phase_type ?? ''] ?? ($data['phase']->phase_type ?? '')); ?></span>
-                                </td>
-                            </tr>
-                            <tr><td class="text-bold">Ordre</td><td><?php echo (int)($data['phase']->phase_order ?? 1); ?></td></tr>
-                            <tr><td class="text-bold">Debut</td><td><?php echo !empty($data['phase']->date_start) ? date('d/m/Y', strtotime($data['phase']->date_start)) : '—'; ?></td></tr>
-                            <tr><td class="text-bold">Fin</td><td><?php echo !empty($data['phase']->date_end)   ? date('d/m/Y', strtotime($data['phase']->date_end))   : '—'; ?></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="cell-md-4">
-                <div class="p-3 border bd-default border-radius-4 mb-4 text-center">
-                    <div style="font-size:2em;font-weight:700;"><?php echo count($data['groups']); ?></div>
-                    <div class="text-muted">Groupes / Poules</div>
-                    <hr>
-                    <div style="font-size:2em;font-weight:700;"><?php echo count($data['rounds']); ?></div>
-                    <div class="text-muted">Journees / Tours</div>
-                </div>
-            </div>
-        </div>
+        <?php
+        $phase = $data['phase'];
+        $date = fn($value) => !empty($value) ? date('d/m/Y', strtotime($value)) : '';
+        $typeKey   = [
+            'league'     => 'COMPETITION_PHASE_TYPE_LEAGUE',
+            'cup'        => 'COMPETITION_PHASE_TYPE_KNOCKOUT',
+            'tournament' => 'COMPETITION_PHASE_TYPE_TOURNAMENT',
+            'ranking'    => 'COMPETITION_PHASE_TYPE_RANKING',
+        ][$phase->phase_type ?? ''] ?? ($phase->phase_type ?? '');
+        $typeLabel = $data['txt'][$typeKey] ?? $typeKey;
+        $infoRows = [
+            ['icon' => 'mif-tag', 'label' => $data['txt']['SYS_COL_CODE'] ?? 'SYS_COL_CODE', 'value' => !empty($data['isAdmin']) ? ($phase->code ?? '') : ''],
+            ['icon' => 'mif-filter-list', 'label' => $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE', 'value' => $typeLabel],
+            ['icon' => 'mif-list-numbered', 'label' => $data['txt']['COMPETITION_LBL_ORDER'] ?? 'COMPETITION_LBL_ORDER', 'value' => (int)($phase->phase_order ?? 1)],
+            ['icon' => 'mif-event-available', 'label' => $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START', 'value' => $date($phase->date_start)],
+            ['icon' => 'mif-event-busy', 'label' => $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END', 'value' => $date($phase->date_end)],
+            ['icon' => 'mif-groups', 'label' => $data['txt']['COMPETITION_LBL_GROUPS'] ?? 'COMPETITION_LBL_GROUPS', 'value' => count($data['groups'])],
+            ['icon' => 'mif-calendar', 'label' => $data['txt']['COMPETITION_LBL_ROUNDS'] ?? 'COMPETITION_LBL_ROUNDS', 'value' => count($data['rounds'])],
+        ];
+        $infoSummary = [$typeLabel, $date($phase->date_start), $date($phase->date_end)];
+        require 'module/system/view/common/info_block.php';
+        ?>
 
         <!-- Groupes -->
         <div class="row">
             <div class="cell-12">
                 <div class="p-3 border bd-default border-radius-4 mb-4">
                     <div class="d-flex flex-justify-between flex-align-center mb-3">
-                        <h5 class="mb-0"><span class="mif-users mr-1"></span>Groupes / Poules</h5>
+                        <h5 class="mb-0"><span class="mif-groups mr-1"></span>Groupes / Poules</h5>
                         <?php if (!empty($data['isAdmin'])): ?>
                         <a href="<?php echo URLROOT; ?>/sport/competition-group?phase_id=<?php echo (int)$data['phase']->id; ?>" class="button small success">
                             <span class="mif-plus"></span> Nouveau groupe
@@ -94,7 +84,7 @@
                     <?php else: ?>
                     <table class="table striped compact w-100">
                         <thead><tr>
-                            <th>#</th><th>Nom</th><th>Code</th><th>Parent</th>
+                            <th>#</th><th>Nom</th><?php if (!empty($data['isAdmin'])): ?><th>Code</th><?php endif; ?><th>Parent</th>
                             <?php if (!empty($data['isAdmin'])): ?><th class="text-center">Actions</th><?php endif; ?>
                         </tr></thead>
                         <tbody>
@@ -102,7 +92,7 @@
                             <tr>
                                 <td><?php echo (int)$g['group_order']; ?></td>
                                 <td><a href="<?php echo URLROOT; ?>/sport/competition-group/<?php echo (int)$g['id']; ?>"><?php echo htmlspecialchars($g['name']); ?></a></td>
-                                <td><code><?php echo htmlspecialchars($g['code']); ?></code></td>
+                                <?php if (!empty($data['isAdmin'])): ?><td><code><?php echo htmlspecialchars($g['code']); ?></code></td><?php endif; ?>
                                 <td><?php echo htmlspecialchars($g['parent_group_name'] ?? '—'); ?></td>
                                 <?php if (!empty($data['isAdmin'])): ?>
                                 <td class="text-center" style="white-space:nowrap;">

@@ -15,6 +15,33 @@
 
 
 -- ============================================================
+-- 0. CONFIGURATION propre à ces données (absente de sport.sql)
+-- ============================================================
+
+INSERT INTO t_sport_season (code, name, date_start, date_end, status_id) VALUES
+('2027', 'Saison 2027', '2027-01-01', '2027-12-31', 1)
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO t_sport_text_key (text_code) VALUES
+('COMPETITION_TYPE_CUP'), ('COMPETITION_TYPE_TOURNAMENT')
+ON CONFLICT (text_code) DO NOTHING;
+
+INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
+('COMPETITION_TYPE_CUP',        'fr', 'Coupe'),
+('COMPETITION_TYPE_CUP',        'en', 'Cup'),
+('COMPETITION_TYPE_CUP',        'es', 'Copa'),
+('COMPETITION_TYPE_TOURNAMENT', 'fr', 'Tournoi'),
+('COMPETITION_TYPE_TOURNAMENT', 'en', 'Tournament'),
+('COMPETITION_TYPE_TOURNAMENT', 'es', 'Torneo')
+ON CONFLICT (text_code, lang_code) DO NOTHING;
+
+INSERT INTO t_sport_competition_type (code, text_code) VALUES
+('cup',        'COMPETITION_TYPE_CUP'),
+('tournament', 'COMPETITION_TYPE_TOURNAMENT')
+ON CONFLICT (code) DO NOTHING;
+
+
+-- ============================================================
 -- 1. CLUBS (un club par équipe du classeur)
 --    Code = code équipe du classeur en minuscules ; pays converti en ISO 2 lettres.
 -- ============================================================
@@ -61,8 +88,8 @@ ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
 --    Code et nom identiques au club.
 -- ============================================================
 
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT sec.id, c.code, c.name, c.acronym, 'M', 'Senior', 'International', 1
+INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category_id, level, status_id)
+SELECT sec.id, c.code, c.name, c.acronym, 'M', (SELECT id FROM t_sport_category WHERE code = 'senior_mixed'), 'International', 1
 FROM t_sport_club c
 JOIN t_sport_section sec ON sec.club_id = c.id
 JOIN t_sport_sport s ON s.id = sec.sport_id AND s.code = 'horseball'
@@ -224,11 +251,11 @@ ON CONFLICT (code) DO UPDATE SET
 -- 5. COMPÉTITIONS ET ÉDITIONS 2027
 --    RIL HorseBall Tour : tournoi par groupes (4 étapes, 7 journées).
 --    RIL HorseBall Cup  : étape finale à Bordeaux, tableaux de places à élimination directe.
---    Compétitions internationales : pas de pays.
+--    Compétitions internationales : aucune zone.
 -- ============================================================
 
-INSERT INTO t_sport_competition (code, name, sport_id, type_code, country_code, description, status_id)
-SELECT v.code, v.name, s.id, v.type_code, NULL, v.description, 1
+INSERT INTO t_sport_competition (code, name, sport_id, type_code, description, status_id)
+SELECT v.code, v.name, s.id, v.type_code, v.description, 1
 FROM (VALUES
     ('ril-hb-tour', 'RIL HorseBall Tour', 'tournament', 'Circuit international de HorseBall : 16 équipes réparties en deux groupes (Europe et Monde), 7 journées sur 4 étapes.'),
     ('ril-hb-cup',  'RIL HorseBall Cup',  'cup',        'Étape finale du circuit : les 16 équipes du Tour se disputent les places 1 à 16 en tableaux à élimination directe.')
@@ -1071,9 +1098,8 @@ DELETE FROM t_sport_match_referee WHERE match_id IN (SELECT match_id FROM tmp_hb
 INSERT INTO t_sport_match_referee (match_id, person_id, role_code)
 SELECT v.match_id, p.id, o.role_code
 FROM tmp_hb_match v
-CROSS JOIN (VALUES ('referee_chair'), ('referee_zone1'), ('referee_zone2')) AS o(role_code)
-JOIN t_sport_person p ON p.code = CASE o.role_code
-    WHEN 'referee_chair' THEN v.chair_code WHEN 'referee_zone1' THEN v.zone1_code ELSE v.zone2_code END;
+CROSS JOIN (VALUES (1, 'referee_chair'), (2, 'referee_zone'), (3, 'referee_zone')) AS o(slot, role_code)
+JOIN t_sport_person p ON p.code = CASE o.slot WHEN 1 THEN v.chair_code WHEN 2 THEN v.zone1_code ELSE v.zone2_code END;
 
 INSERT INTO t_sport_match_player (match_team_id, person_id, role_code, jersey_number, horse_name)
 SELECT mt.id, p.id, CASE WHEN n.jersey = l.captain THEN 'captain' ELSE 'player' END, n.jersey, h.horse_name
@@ -1093,7 +1119,9 @@ JOIN t_sport_person p ON p.code = ev.player_code
 JOIN t_sport_match_team mt ON mt.match_id = v.match_id
 JOIN t_sport_match_player mp ON mp.match_team_id = mt.id AND mp.person_id = p.id
 JOIN t_sport_sport s ON s.code = 'horseball'
-JOIN t_sport_stat_type st ON st.sport_id = s.id AND st.code = ev.stat_code
+-- Les buts sur pénalité du classeur (goal_penalty1 / 2) sont enregistrés comme des buts.
+JOIN t_sport_stat_type st ON st.sport_id = s.id
+    AND st.code = CASE WHEN ev.stat_code LIKE 'goal%' THEN 'goal' ELSE ev.stat_code END
 ORDER BY v.match_id, ev.period, ev.event_seconds;
 
 SELECT COUNT(f_sport_match_init_periods(match_id)::text) FROM tmp_hb_match;

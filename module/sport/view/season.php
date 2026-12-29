@@ -24,28 +24,15 @@ $formConfig = [
 
     // Contenu spécifique du mode View (Consultation)
     'viewContent' => function($item, $data) { ?>
-        <div class="row">
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-event-available fg-emerald mr-1"></span> <?php echo $data['txt']['SPORT_SEASON_DATE_START'] ?? 'SPORT_SEASON_DATE_START'; ?>
-                    </div>
-                    <div class="mt-1 text-bold" style="font-size: 18px; color: #1e293b;">
-                        <?php echo !empty($item->date_start) ? htmlspecialchars(date('d/m/Y', strtotime($item->date_start))) : '—'; ?>
-                    </div>
-                </div>
-            </div>
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-event-busy fg-crimson mr-1"></span> <?php echo $data['txt']['SPORT_SEASON_DATE_END'] ?? 'SPORT_SEASON_DATE_END'; ?>
-                    </div>
-                    <div class="mt-1 text-bold" style="font-size: 18px; color: #1e293b;">
-                        <?php echo !empty($item->date_end) ? htmlspecialchars(date('d/m/Y', strtotime($item->date_end))) : '—'; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <?php
+        $date = fn($value) => !empty($value) ? date('d/m/Y', strtotime($value)) : '';
+        $infoRows = [
+            ['icon' => 'mif-event-available', 'label' => $data['txt']['SPORT_SEASON_DATE_START'] ?? 'SPORT_SEASON_DATE_START', 'value' => $date($item->date_start)],
+            ['icon' => 'mif-event-busy', 'label' => $data['txt']['SPORT_SEASON_DATE_END'] ?? 'SPORT_SEASON_DATE_END', 'value' => $date($item->date_end)],
+        ];
+        $infoSummary = [$date($item->date_start), $date($item->date_end)];
+        require 'module/system/view/common/info_block.php';
+        ?>
 
         <!-- Clôture de la saison et purge du détail des matchs (page réservée à l'admin) -->
         <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">

@@ -56,11 +56,12 @@ $listConfig = [
         ],
         [
             'field'       => 'avatar',
+            'card' => 'media',
             'label'       => $data['txt']['SYS_COL_ICON'] ?? 'SYS_COL_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
             'render'      => function () {
-                return '<span class="mif-user mif-2x fg-emerald"></span>';
+                return '<span class="mif-person mif-2x fg-emerald"></span>';
             },
         ],
         [
@@ -70,16 +71,20 @@ $listConfig = [
         ],
         [
             'field'  => 'nom',
+            'card' => 'title',
             'label'  => ($data['txt']['USER_FIRSTNAME'] ?? 'USER_FIRSTNAME') . ' ' . ($data['txt']['USER_LASTNAME'] ?? 'USER_LASTNAME'),
             'render' => $renderUserName,
+            'sortValue' => fn($row) => trim(($row['nom'] ?? '') . ' ' . ($row['prenom'] ?? '')) ?: ($row['username'] ?? ''),
         ],
         [
             'field' => 'email',
+            'card' => 'full',
             'label' => $data['txt']['USER_EMAIL'] ?? 'USER_EMAIL',
             'type'  => 'text',
         ],
         [
             'field'  => 'roles',
+            'card' => 'info',
             'label'  => $data['txt']['USER_ROLE'] ?? 'USER_ROLE',
             'render' => $renderRoles,
         ],

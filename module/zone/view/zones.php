@@ -404,7 +404,7 @@ $isAdmin = \Core\Auth::isAdmin();
         if (!childUl) return;
 
         if (spinner) spinner.style.display = 'inline-block';
-        toggle.className = 'zone-toggle mif-loop';
+        toggle.className = 'zone-toggle mif-spinner2';
 
         fetch(`${URLROOT}/zone/zone/children?parent_id=${zoneId}`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }

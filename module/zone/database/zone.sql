@@ -201,12 +201,15 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 -- ============================================================
 -- DONNÉES : Continents (GeoNames IDs officiels)
 -- children_loaded = TRUE car les pays sont pré-seedés
+-- Statut à la création : seuls Europe, France, Occitanie et 8 départements sont valides, le reste en brouillon.
+-- Europe reste valide : l'arborescence n'affiche pas les enfants d'une zone en brouillon.
 -- ============================================================
 
 DELETE FROM t_zone_zone WHERE type_code = 'continent' AND geonames_id IS NULL;
 
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, children_loaded, status_id)
-SELECT c.geonames_id, 'continent', w.id, c.name_default, TRUE, 1
+SELECT c.geonames_id, 'continent', w.id, c.name_default, TRUE,
+       CASE WHEN c.name_default = 'Europe' THEN 1 ELSE 0 END
 FROM t_zone_zone w,
 (VALUES
     (6255146, 'Africa'),
@@ -227,12 +230,12 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 
 -- ============================================================
 -- DONNÉES : Pays membres ONU (193)
--- Groupés par continent — children_loaded = FALSE (admin1 lazy)
+-- Groupés par continent — children_loaded = FALSE (admin1 lazy), sauf France (régions pré-seedées)
 -- ============================================================
 
 -- ---- AFRIQUE (54) -----------------------------------------
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 0
 FROM t_zone_zone c,
 (VALUES
     (2589581, 'Algeria',                            'DZ'),
@@ -299,7 +302,7 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 
 -- ---- AMÉRIQUE DU NORD (23) --------------------------------
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 0
 FROM t_zone_zone c,
 (VALUES
     (3576396, 'Antigua and Barbuda',                      'AG'),
@@ -335,7 +338,7 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 
 -- ---- AMÉRIQUE DU SUD (12) ---------------------------------
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 0
 FROM t_zone_zone c,
 (VALUES
     (3865483, 'Argentina',                                'AR'),
@@ -363,7 +366,7 @@ DELETE FROM t_zone_zone WHERE type_code = 'continent' AND geonames_id IS NULL;
 
 -- ---- ASIE (47) --------------------------------------------
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 0
 FROM t_zone_zone c,
 (VALUES
     (1149361, 'Afghanistan',          'AF'),
@@ -423,7 +426,8 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 
 -- ---- EUROPE (43) ------------------------------------------
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, d.iso2 = 'FR',
+       CASE WHEN d.iso2 = 'FR' THEN 1 ELSE 0 END
 FROM t_zone_zone c,
 (VALUES
     (783754,  'Albania',                'AL'),
@@ -479,7 +483,7 @@ ON CONFLICT (geonames_id) DO UPDATE SET
 
 -- ---- OCÉANIE (14) -----------------------------------------
 INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
-SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 1
+SELECT d.geonames_id, 'country', c.id, d.name_en, d.iso2, FALSE, 0
 FROM t_zone_zone c,
 (VALUES
     (2077456, 'Australia',        'AU'),
@@ -503,6 +507,68 @@ ON CONFLICT (geonames_id) DO UPDATE SET
     parent_id    = EXCLUDED.parent_id,
     name_default = EXCLUDED.name_default,
     country_code = EXCLUDED.country_code;
+
+
+-- ============================================================
+-- DONNÉES : régions de France (13) et départements d'Occitanie (13)
+-- Pré-seedés : l'import GeoNames au premier clic créerait toutes les zones en statut valide.
+-- ============================================================
+
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'admin1', p.id, d.name_fr, 'FR', d.name_fr = 'Occitanie', d.status_id
+FROM t_zone_zone p,
+(VALUES
+    (11071623, 'Occitanie', 1),
+    (11071625, 'Auvergne-Rhône-Alpes', 0),
+    (11071619, 'Bourgogne-Franche-Comté', 0),
+    (3030293, 'Bretagne', 0),
+    (3027939, 'Centre-Val de Loire', 0),
+    (3023519, 'Corse', 0),
+    (11071622, 'Grand Est', 0),
+    (11071624, 'Hauts-de-France', 0),
+    (3012874, 'Île-de-France', 0),
+    (11071621, 'Normandie', 0),
+    (11071620, 'Nouvelle-Aquitaine', 0),
+    (2988289, 'Pays de la Loire', 0),
+    (2985244, 'Provence-Alpes-Côte d''Azur', 0)
+) AS d(geonames_id, name_fr, status_id)
+WHERE p.geonames_id = 3017382
+ON CONFLICT (geonames_id) DO UPDATE SET
+    type_code    = EXCLUDED.type_code,
+    parent_id    = EXCLUDED.parent_id,
+    name_default = EXCLUDED.name_default,
+    country_code = EXCLUDED.country_code;
+
+INSERT INTO t_zone_zone (geonames_id, type_code, parent_id, name_default, country_code, children_loaded, status_id)
+SELECT d.geonames_id, 'admin2', p.id, d.name_fr, 'FR', FALSE, d.status_id
+FROM t_zone_zone p,
+(VALUES
+    (3036965, 'Ariège', 1),
+    (3035691, 'Aveyron', 1),
+    (3013767, 'Haute-Garonne', 1),
+    (3016194, 'Gers', 1),
+    (2997524, 'Lot', 1),
+    (3013726, 'Hautes-Pyrénées', 1),
+    (2973362, 'Tarn', 1),
+    (2973357, 'Tarn-et-Garonne', 1),
+    (3036264, 'Aude', 0),
+    (3016670, 'Gard', 0),
+    (3013500, 'Hérault', 0),
+    (2997288, 'Lozère', 0),
+    (2984885, 'Pyrénées-Orientales', 0)
+) AS d(geonames_id, name_fr, status_id)
+WHERE p.geonames_id = 11071623
+ON CONFLICT (geonames_id) DO UPDATE SET
+    type_code    = EXCLUDED.type_code,
+    parent_id    = EXCLUDED.parent_id,
+    name_default = EXCLUDED.name_default,
+    country_code = EXCLUDED.country_code;
+
+-- Nom français (langue par défaut)
+INSERT INTO t_zone_zone_i18n (zone_id, lang_code, name)
+SELECT id, 'fr', name_default FROM t_zone_zone
+WHERE geonames_id IN (11071623, 11071625, 11071619, 3030293, 3027939, 3023519, 11071622, 11071624, 3012874, 11071621, 11071620, 2988289, 2985244, 3036965, 3035691, 3013767, 3016194, 2997524, 3013726, 2973362, 2973357, 3036264, 3016670, 3013500, 2997288, 2984885)
+ON CONFLICT (zone_id, lang_code) DO UPDATE SET name = EXCLUDED.name;
 
 
 -- ============================================================

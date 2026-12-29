@@ -36,6 +36,7 @@ $listConfig = [
         ],
         [
             'field'       => 'lang_flag',
+            'card' => 'media',
             'label'       => $data['txt']['LANG_FLAG'] ?? 'LANG_FLAG',
             'render'      => $renderFlag,
             'headerStyle' => 'width:80px;text-align:center;',
@@ -48,6 +49,7 @@ $listConfig = [
         ],
         [
             'field'     => 'lang_name',
+            'card' => 'title',
             'label'     => $data['txt']['LANG_NAME'] ?? 'LANG_NAME',
             'type'      => 'link',
             'linkUrl'   => URLROOT . '/lang/{id}',

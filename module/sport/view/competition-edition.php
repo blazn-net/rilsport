@@ -45,77 +45,28 @@ $formConfig = [
 
     // Contenu spécifique du mode View (Consultation pure)
     'viewContent' => function($item, $data) use ($phases, $entries, $subEditions, $isContainer, $compCodeOrId) { ?>
-        <div class="row">
-            <div class="cell-md-7 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                        <span class="mif-info mr-1"></span> Informations
-                    </h5>
-
-                    <p class="mb-2">
-                        <strong><?php echo $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION'; ?> :</strong>
-                        <a href="<?php echo URLROOT; ?>/sport/competition/<?php echo !empty($item->competition_code) ? htmlspecialchars($item->competition_code) : (int)($item->competition_id ?? 0); ?>" class="fg-primary text-bold">
-                            <?php echo htmlspecialchars($item->competition_name ?? ''); ?>
-                        </a>
-                    </p>
-
-                    <?php if (!empty($item->season_name)): ?>
-                        <p class="mb-2">
-                            <strong><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?> :</strong>
-                            <?php echo htmlspecialchars($item->season_name); ?>
-                        </p>
-                    <?php endif; ?>
-
-                    <?php if (!empty($item->parent_edition_name)): ?>
-                        <p class="mb-2">
-                            <strong><?php echo $data['txt']['COMPETITION_EDITION_PARENT'] ?? 'COMPETITION_EDITION_PARENT'; ?> :</strong>
-                            <a href="<?php echo URLROOT; ?>/sport/competition-edition/<?php echo (int)$item->parent_edition_id; ?>">
-                                <?php echo htmlspecialchars($item->parent_edition_name); ?>
-                            </a>
-                        </p>
-                    <?php endif; ?>
-
-                    <?php if (!empty($item->edition_number)): ?>
-                        <p class="mb-2">
-                            <strong><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER'; ?> :</strong>
-                            <?php echo (int)$item->edition_number; ?>
-                        </p>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <div class="cell-md-5 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                        <span class="mif-calendar mr-1"></span> Période &amp; Structure
-                    </h5>
-
-                    <p class="mb-2">
-                        <span class="mif-event-available fg-emerald mr-1"></span>
-                        <strong><?php echo $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START'; ?> :</strong>
-                        <?php echo !empty($item->date_start) ? date('d/m/Y', strtotime($item->date_start)) : '—'; ?>
-                    </p>
-
-                    <p class="mb-3">
-                        <span class="mif-event-busy fg-crimson mr-1"></span>
-                        <strong><?php echo $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END'; ?> :</strong>
-                        <?php echo !empty($item->date_end) ? date('d/m/Y', strtotime($item->date_end)) : '—'; ?>
-                    </p>
-
-                    <?php if ($isContainer): ?>
-                        <span class="badge inline" style="background:#7c3aed; color:#fff; padding:4px 10px;">
-                            <span class="mif-apps mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_MULTI_TOURNAMENTS'] ?? 'COMPETITION_EDITION_MULTI_TOURNAMENTS'; ?>
-                        </span>
-                        <small class="d-block text-muted mt-2"><?php echo count($subEditions); ?> tournoi(s) dans cet événement</small>
-                    <?php else: ?>
-                        <div class="d-flex flex-wrap" style="gap: 8px;">
-                            <span class="badge secondary p-2"><span class="mif-layers mr-1"></span> <?php echo count($phases); ?> phase(s)</span>
-                            <span class="badge secondary p-2"><span class="mif-groups mr-1"></span> <?php echo count($entries); ?> équipe(s)</span>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
+        <?php
+        $date = fn($value) => !empty($value) ? date('d/m/Y', strtotime($value)) : '';
+        $categoryKey   = $item->category_text_code ?? '';
+        $categoryLabel = $data['txt'][$categoryKey] ?? $categoryKey;
+        $infoRows = [
+            ['icon' => 'mif-trophy', 'label' => $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION', 'value' => $item->competition_name ?? '', 'url' => URLROOT . '/sport/competition/' . $compCodeOrId],
+            ['icon' => 'mif-calendar', 'label' => $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON', 'value' => $item->season_name ?? ''],
+            ['icon' => 'mif-tag', 'label' => $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY', 'value' => $categoryLabel],
+            ['icon' => 'mif-apps', 'label' => $data['txt']['COMPETITION_EDITION_PARENT'] ?? 'COMPETITION_EDITION_PARENT', 'value' => $item->parent_edition_name ?? '', 'url' => !empty($item->parent_edition_id) ? URLROOT . '/sport/competition-edition/' . (int)$item->parent_edition_id : null],
+            ['icon' => 'mif-list-numbered', 'label' => $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER', 'value' => !empty($item->edition_number) ? (int)$item->edition_number : ''],
+            ['icon' => 'mif-event-available', 'label' => $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START', 'value' => $date($item->date_start)],
+            ['icon' => 'mif-event-busy', 'label' => $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END', 'value' => $date($item->date_end)],
+        ];
+        if ($isContainer) {
+            $infoRows[] = ['icon' => 'mif-apps', 'label' => $data['txt']['COMPETITION_EDITION_SUB_TOURNAMENTS'] ?? 'COMPETITION_EDITION_SUB_TOURNAMENTS', 'value' => count($subEditions)];
+        } else {
+            $infoRows[] = ['icon' => 'mif-layers', 'label' => $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'COMPETITION_EDITION_PHASES', 'value' => count($phases)];
+            $infoRows[] = ['icon' => 'mif-groups', 'label' => $data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'COMPETITION_EDITION_ENTRIES', 'value' => count($entries)];
+        }
+        $infoSummary = [$item->season_name ?? '', $categoryLabel, $date($item->date_start), $date($item->date_end)];
+        require 'module/system/view/common/info_block.php';
+        ?>
 
         <?php if ($isContainer): ?>
         <!-- ===== ÉDITION CONTENEUR : afficher les sous-tournois ===== -->
@@ -329,6 +280,14 @@ $formConfig = [
                     <input type="hidden" name="parent_edition_id" value="<?php echo (int)$_GET['parent_edition_id']; ?>">
                 <?php endif; ?>
 
+                <!-- Catégorie (sans effet sur une édition multi-tournois) -->
+                <div class="form-group mb-3">
+                    <label class="text-bold"><?php echo $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY'; ?></label>
+                    <select name="category_id" data-role="select">
+                        <?php echo \Module\Sport\Model\Category::options($data['categories'] ?? [], $item->category_id ?? null, $data['txt']); ?>
+                    </select>
+                </div>
+
                 <!-- Code -->
                 <div class="form-group mb-3">
                     <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_CODE'] ?? 'COMPETITION_EDITION_CODE'; ?> <span class="fg-red">*</span></label>
@@ -396,7 +355,7 @@ $formConfig = [
                 <!-- Aide contextuelle -->
                 <div class="p-3 border bd-default border-radius-4" style="background: #faf5ff;">
                     <h6 class="text-bold mb-2" style="color: #7c3aed; font-size: 13px;">
-                        <span class="mif-question mr-1"></span> Aide — Types d'éditions
+                        <span class="mif-help mr-1"></span> Aide — Types d'éditions
                     </h6>
                     <p class="mb-2" style="font-size: 12px; color: #374151;">
                         <strong>Édition simple :</strong> une compétition directe avec ses phases, ses poules et ses matchs.

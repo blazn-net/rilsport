@@ -233,7 +233,6 @@ CREATE TABLE IF NOT EXISTS t_sport_team (
     name        VARCHAR(150) NOT NULL,
     short_name  VARCHAR(50)  DEFAULT NULL,
     gender      VARCHAR(10)  DEFAULT 'M',
-    category    VARCHAR(50)  DEFAULT 'Senior',
     level       VARCHAR(50)  DEFAULT 'National',
     status_id   INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
@@ -266,6 +265,39 @@ CREATE TABLE IF NOT EXISTS t_sport_text (
     FOREIGN KEY (text_code) REFERENCES t_sport_text_key(text_code) ON DELETE CASCADE,
     FOREIGN KEY (lang_code) REFERENCES t_lang_lang(lang_code)      ON DELETE CASCADE
 );
+
+
+-- ============================================================
+-- SCHÉMA : t_sport_category (Catégories : seniors et jeunes)
+-- ============================================================
+-- family : 'senior' ou 'youth'.
+-- standing_scale : barème de classement du règlement FFE Horse-Ball 2027, chapitre V
+-- (A : seniors, B : jeunes).
+
+CREATE TABLE IF NOT EXISTS t_sport_category (
+    id             SERIAL       PRIMARY KEY,
+    code           VARCHAR(50)  NOT NULL UNIQUE,
+    text_code      VARCHAR(100) NOT NULL,
+    family         VARCHAR(20)  NOT NULL,
+    standing_scale CHAR(1)      NOT NULL,
+    category_order SMALLINT     NOT NULL DEFAULT 1,
+    status_id      INT          NOT NULL DEFAULT 0,
+    created_at     TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    created_by     INT          DEFAULT NULL,
+    modified_at    TIMESTAMP    DEFAULT NULL,
+    modified_by    INT          DEFAULT NULL,
+    FOREIGN KEY (text_code)   REFERENCES t_sport_text_key(text_code) ON DELETE RESTRICT,
+    CONSTRAINT fk_sport_category_status FOREIGN KEY (status_id) REFERENCES t_system_status(id) ON DELETE RESTRICT,
+    FOREIGN KEY (created_by)  REFERENCES t_user_user(id)             ON DELETE SET NULL,
+    FOREIGN KEY (modified_by) REFERENCES t_user_user(id)             ON DELETE SET NULL,
+    CONSTRAINT ck_sport_category_family CHECK (family IN ('senior', 'youth')),
+    CONSTRAINT ck_sport_category_scale  CHECK (standing_scale IN ('A', 'B'))
+);
+
+-- Catégorie d'une équipe (remplace l'ancien texte libre t_sport_team.category, converti plus bas)
+ALTER TABLE t_sport_team ADD COLUMN IF NOT EXISTS category_id INT DEFAULT NULL
+    CONSTRAINT fk_sport_team_category REFERENCES t_sport_category(id) ON DELETE RESTRICT;
+CREATE INDEX IF NOT EXISTS idx_sport_team_category ON t_sport_team(category_id);
 
 
 -- ============================================================
@@ -473,6 +505,10 @@ SELECT m.id, o.id, 'team', 'form', '/sport/team' FROM t_system_module m JOIN t_s
 ON CONFLICT (module_id, code) DO UPDATE SET page_type = EXCLUDED.page_type, url_path = EXCLUDED.url_path;
 
 INSERT INTO t_sport_table (module_id, object_id, table_name)
+SELECT m.id, o.id, 't_sport_category' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'team'
+ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
+
+INSERT INTO t_sport_table (module_id, object_id, table_name)
 SELECT m.id, o.id, 't_sport_team' FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id WHERE m.code = 'sport' AND o.code = 'team'
 ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
 
@@ -484,9 +520,7 @@ ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
 INSERT INTO t_sport_person_role (code, name) VALUES
 ('player',   'Joueur / Joueuse'),
 ('coach',    'Entraîneur / Coach'),
-('referee',  'Arbitre / Juge'),
-('official', 'Officiel / Délégué'),
-('staff',    'Staff médical / Technique')
+('referee',  'Arbitre / Juge')
 ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 
@@ -495,12 +529,6 @@ ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 -- ============================================================
 
 INSERT INTO t_sport_sport (code, name, description, icon, status_id) VALUES
-('football',   'Football',   'Sport collectif se jouant avec un ballon rond sur un terrain rectangulaire.', 'mif-trophy', 1),
-('basketball', 'Basketball', 'Sport collectif opposant deux équipes de cinq joueurs sur un terrain rectangulaire.', 'mif-trophy', 1),
-('tennis',     'Tennis',     'Sport de raquette qui oppose soit deux joueurs soit quatre joueurs.', 'mif-trophy', 1),
-('rugby',      'Rugby',      'Sport d''équipe qui se joue avec un ballon ovale.', 'mif-trophy', 1),
-('handball',   'Handball',   'Sport collectif où deux équipes de sept joueurs s''affrontent avec un ballon.', 'mif-trophy', 1),
-('volleyball', 'Volleyball', 'Sport collectif opposant deux équipes de six joueurs séparées par un filet.', 'mif-trophy', 1),
 ('horseball',  'HorseBall',  'Sport collectif équestre opposant deux équipes de quatre cavaliers qui se disputent un ballon muni d''anses pour le lancer dans un panier.', 'mif-trophy', 1)
 ON CONFLICT (code) DO UPDATE SET
     name        = EXCLUDED.name,
@@ -513,120 +541,11 @@ ON CONFLICT (code) DO UPDATE SET
 -- ============================================================
 
 INSERT INTO t_sport_season (code, name, date_start, date_end, status_id) VALUES
-('2025-2026', 'Saison 2025-2026', '2025-08-01', '2026-07-31', 1),
-('2026-2027', 'Saison 2026-2027', '2026-08-01', '2027-07-31', 1),
-('2026',      'Saison 2026',      '2026-01-01', '2026-12-31', 1),
-('2027',      'Saison 2027',      '2027-01-01', '2027-12-31', 1)
+('2026-2027', 'Saison 2026-2027', '2026-08-01', '2027-07-31', 1)
 ON CONFLICT (code) DO UPDATE SET
     name       = EXCLUDED.name,
     date_start = EXCLUDED.date_start,
     date_end   = EXCLUDED.date_end;
-
-
--- ============================================================
--- DONNÉES : Personnes / Acteurs par défaut
--- ============================================================
-
-INSERT INTO t_sport_person (code, first_name, last_name, gender, birth_date, nationality, role_code, status_id) VALUES
-('p-mbappe',     'Kylian',    'Mbappé',    'M', '1998-12-20', 'FR',        'player',   1),
-('p-wembanyama', 'Victor',    'Wembanyama','M', '2004-01-04', 'FR',        'player',   1),
-('p-deschamps',  'Didier',    'Deschamps', 'M', '1968-10-15', 'FR',        'coach',    1),
-('p-turpin',     'Clément',   'Turpin',    'M', '1982-03-16', 'FR',        'referee',  1)
-ON CONFLICT (code) DO UPDATE SET
-    first_name  = EXCLUDED.first_name,
-    last_name   = EXCLUDED.last_name,
-    gender      = EXCLUDED.gender,
-    birth_date  = EXCLUDED.birth_date,
-    nationality = EXCLUDED.nationality,
-    role_code   = EXCLUDED.role_code;
-
-
--- ============================================================
--- DONNÉES : Clubs et Sections par défaut
--- ============================================================
-
-INSERT INTO t_sport_club (id, code, name, short_name, acronym, foundation_year, logo, primary_color, secondary_color, country_code, city_name, postal_code, address, website, email, phone, description, status_id) VALUES
-(1, 'psg', 'Paris Saint-Germain', 'Paris SG', 'PSG', 1970, 'public/uploads/clubs/psg.png', '#001C58', '#DA291C', 'FR', 'Paris', '75016', '24 Rue du Commandant Guilbaud', 'https://www.psg.fr', 'contact@psg.fr', '+33 1 47 43 71 71', 'Club omnisports français fondé en 1970.', 1),
-(2, 'real-madrid', 'Real Madrid Club de Fútbol', 'Real Madrid', 'RMA', 1902, 'public/uploads/clubs/real-madrid.png', '#FFFFFF', '#00529F', 'ES', 'Madrid', '28036', 'Avenida de Concha Espina 1', 'https://www.realmadrid.com', 'contact@realmadrid.com', '+34 91 398 43 00', 'Club de football espagnol fondé en 1902 à Madrid.', 1),
-(3, 'as-rillieux', 'Avenir Sportif Rillieux', 'AS Rillieux', 'ASR', 1985, NULL, '#008000', '#FFFFFF', 'FR', 'Rillieux-la-Pape', '69140', 'Stade municipal, Rue du Sport', 'https://as-rillieux.fr', 'contact@as-rillieux.fr', '+33 4 78 88 00 00', 'Club omnisports local amateur de la région lyonnaise.', 1)
-ON CONFLICT (code) DO UPDATE SET
-    name            = EXCLUDED.name,
-    short_name      = EXCLUDED.short_name,
-    acronym         = EXCLUDED.acronym,
-    foundation_year = EXCLUDED.foundation_year,
-    logo            = EXCLUDED.logo,
-    primary_color   = EXCLUDED.primary_color,
-    secondary_color = EXCLUDED.secondary_color,
-    country_code    = EXCLUDED.country_code,
-    city_name       = EXCLUDED.city_name,
-    postal_code     = EXCLUDED.postal_code,
-    address         = EXCLUDED.address,
-    website         = EXCLUDED.website,
-    email           = EXCLUDED.email,
-    phone           = EXCLUDED.phone,
-    description     = EXCLUDED.description;
-
--- Sections pour PSG : Football (sport code 'football') et Handball (sport code 'handball')
-INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
-SELECT c.id, s.id, 'psg-football', 'PSG Football', 1970, 1
-FROM t_sport_club c, t_sport_sport s
-WHERE c.code = 'psg' AND s.code = 'football'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
-
-INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
-SELECT c.id, s.id, 'psg-handball', 'PSG Handball', 1941, 1
-FROM t_sport_club c, t_sport_sport s
-WHERE c.code = 'psg' AND s.code = 'handball'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
-
--- Section pour Real Madrid : Football
-INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
-SELECT c.id, s.id, 'real-madrid-football', 'Real Madrid Football', 1902, 1
-FROM t_sport_club c, t_sport_sport s
-WHERE c.code = 'real-madrid' AND s.code = 'football'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
-
--- Section pour AS Rillieux : Rugby
-INSERT INTO t_sport_section (club_id, sport_id, code, name, creation_year, status_id)
-SELECT c.id, s.id, 'as-rillieux-rugby', 'AS Rillieux Rugby', 1985, 1
-FROM t_sport_club c, t_sport_sport s
-WHERE c.code = 'as-rillieux' AND s.code = 'rugby'
-ON CONFLICT (club_id, sport_id) DO UPDATE SET name = EXCLUDED.name;
-
-
--- ============================================================
--- DONNÉES : Équipes par défaut
--- ============================================================
-
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT id, 'psg-foot-pro', 'Équipe Première (Pro)', 'PSG Pro', 'M', 'Senior', 'Professionnel', 1
-FROM t_sport_section WHERE code = 'psg-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
-
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT id, 'psg-foot-reserve', 'Équipe Réserve (National 3)', 'PSG Réserve', 'M', 'Senior', 'National', 1
-FROM t_sport_section WHERE code = 'psg-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
-
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT id, 'psg-foot-u19', 'U19 National', 'PSG U19', 'M', 'U19', 'National', 1
-FROM t_sport_section WHERE code = 'psg-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
-
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT id, 'psg-hand-pro', 'Équipe Pro Handball (StarLigue)', 'PSG Hand Pro', 'M', 'Senior', 'Professionnel', 1
-FROM t_sport_section WHERE code = 'psg-handball'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
-
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT id, 'real-madrid-foot-pro', 'Primer Equipo (La Liga)', 'Real Madrid Pro', 'M', 'Senior', 'Professionnel', 1
-FROM t_sport_section WHERE code = 'real-madrid-football'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
-
-INSERT INTO t_sport_team (section_id, code, name, short_name, gender, category, level, status_id)
-SELECT id, 'as-rillieux-rugby-seniors', 'Séniors A', 'AS Rillieux 1', 'M', 'Senior', 'Régional', 1
-FROM t_sport_section WHERE code = 'as-rillieux-rugby'
-ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 
 -- ============================================================
@@ -670,6 +589,15 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('TEAM_GENDER_F'),
 ('TEAM_GENDER_MIXED'),
 ('TEAM_CATEGORY'),
+('CATEGORY_FAMILY_SENIOR'),
+('CATEGORY_FAMILY_YOUTH'),
+('CATEGORY_SENIOR_MIXED'),
+('CATEGORY_SENIOR_FEMALE'),
+('CATEGORY_CADET'),
+('CATEGORY_MINIME'),
+('CATEGORY_BENJAMIN'),
+('CATEGORY_POUSSIN'),
+('CATEGORY_LBL_NONE'),
 ('TEAM_LEVEL'),
 ('TEAM_STATUS'),
 ('TEAM_MSG_ADDED'),
@@ -1052,7 +980,7 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('CLUB_SHORT_NAME',            'en', 'Short Name'),
 ('CLUB_SHORT_NAME',            'es', 'Nombre corto'),
 
-('CLUB_ACRONYM',               'fr', 'Sigle / Abréviation'),
+('CLUB_ACRONYM',               'fr', 'Sigle'),
 ('CLUB_ACRONYM',               'en', 'Acronym'),
 ('CLUB_ACRONYM',               'es', 'Sigla'),
 
@@ -1258,9 +1186,45 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('TEAM_GENDER_MIXED',          'en', 'Mixed'),
 ('TEAM_GENDER_MIXED',          'es', 'Mixto'),
 
-('TEAM_CATEGORY',              'fr', 'Catégorie d''âge'),
-('TEAM_CATEGORY',              'en', 'Age Category'),
-('TEAM_CATEGORY',              'es', 'Categoría de edad'),
+('TEAM_CATEGORY',              'fr', 'Catégorie'),
+('TEAM_CATEGORY',              'en', 'Category'),
+('TEAM_CATEGORY',              'es', 'Categoría'),
+
+('CATEGORY_FAMILY_SENIOR', 'fr', 'Seniors'),
+('CATEGORY_FAMILY_SENIOR', 'en', 'Seniors'),
+('CATEGORY_FAMILY_SENIOR', 'es', 'Séniors'),
+
+('CATEGORY_FAMILY_YOUTH', 'fr', 'Jeunes'),
+('CATEGORY_FAMILY_YOUTH', 'en', 'Youth'),
+('CATEGORY_FAMILY_YOUTH', 'es', 'Jóvenes'),
+
+('CATEGORY_SENIOR_MIXED', 'fr', 'Senior mixte'),
+('CATEGORY_SENIOR_MIXED', 'en', 'Senior mixed'),
+('CATEGORY_SENIOR_MIXED', 'es', 'Sénior mixto'),
+
+('CATEGORY_SENIOR_FEMALE', 'fr', 'Senior féminine'),
+('CATEGORY_SENIOR_FEMALE', 'en', 'Senior women'),
+('CATEGORY_SENIOR_FEMALE', 'es', 'Sénior femenino'),
+
+('CATEGORY_CADET', 'fr', 'Cadets'),
+('CATEGORY_CADET', 'en', 'Cadets'),
+('CATEGORY_CADET', 'es', 'Cadetes'),
+
+('CATEGORY_MINIME', 'fr', 'Minimes'),
+('CATEGORY_MINIME', 'en', 'Minimes'),
+('CATEGORY_MINIME', 'es', 'Minimes'),
+
+('CATEGORY_BENJAMIN', 'fr', 'Benjamins'),
+('CATEGORY_BENJAMIN', 'en', 'Benjamins'),
+('CATEGORY_BENJAMIN', 'es', 'Benjamines'),
+
+('CATEGORY_POUSSIN', 'fr', 'Poussins'),
+('CATEGORY_POUSSIN', 'en', 'Poussins'),
+('CATEGORY_POUSSIN', 'es', 'Poussins'),
+
+('CATEGORY_LBL_NONE', 'fr', 'Choisir une catégorie'),
+('CATEGORY_LBL_NONE', 'en', 'Choose a category'),
+('CATEGORY_LBL_NONE', 'es', 'Elegir una categoría'),
 
 ('TEAM_LEVEL',                 'fr', 'Niveau / Rang'),
 ('TEAM_LEVEL',                 'en', 'Level / Rank'),
@@ -1286,9 +1250,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('TEAM_MSG_DELETED',           'en', 'Team deleted.'),
 ('TEAM_MSG_DELETED',           'es', 'Equipo eliminado.'),
 
-('TEAM_ERR_MISSING_FIELDS',    'fr', 'Veuillez remplir tous les champs obligatoires (Section, Code, Nom).'),
-('TEAM_ERR_MISSING_FIELDS',    'en', 'Please fill in all required fields (Section, Code, Name).'),
-('TEAM_ERR_MISSING_FIELDS',    'es', 'Por favor complete todos los campos obligatorios (Sección, Código, Nombre).'),
+('TEAM_ERR_MISSING_FIELDS',    'fr', 'Veuillez remplir tous les champs obligatoires (Section, Code, Nom, Catégorie).'),
+('TEAM_ERR_MISSING_FIELDS',    'en', 'Please fill in all required fields (Section, Code, Name, Category).'),
+('TEAM_ERR_MISSING_FIELDS',    'es', 'Por favor complete todos los campos obligatorios (Sección, Código, Nombre, Categoría).'),
 
 ('TEAM_ERR_CODE_EXISTS',       'fr', 'Une équipe avec cet identifiant/code existe déjà.'),
 ('TEAM_ERR_CODE_EXISTS',       'en', 'A team with this code already exists.'),
@@ -1326,7 +1290,6 @@ CREATE TABLE IF NOT EXISTS t_sport_competition (
     sport_id     INT          NOT NULL,
     type_code    VARCHAR(20)  NOT NULL,
     logo         VARCHAR(255) DEFAULT NULL,
-    country_code VARCHAR(2)   DEFAULT NULL,
     description  TEXT         DEFAULT NULL,
     status_id    INT          NOT NULL DEFAULT 0,
     created_at   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
@@ -1343,7 +1306,40 @@ CREATE TABLE IF NOT EXISTS t_sport_competition (
 CREATE INDEX IF NOT EXISTS idx_sport_competition_sport    ON t_sport_competition(sport_id);
 CREATE INDEX IF NOT EXISTS idx_sport_competition_type     ON t_sport_competition(type_code);
 CREATE INDEX IF NOT EXISTS idx_sport_competition_status   ON t_sport_competition(status_id);
-CREATE INDEX IF NOT EXISTS idx_sport_competition_country  ON t_sport_competition(country_code);
+
+
+-- ============================================================
+-- SCHÉMA : t_sport_competition_zone (Zones d'une compétition)
+-- ============================================================
+-- Zones de tout niveau (pays, région, département...), une ou plusieurs ; aucune = internationale.
+
+CREATE TABLE IF NOT EXISTS t_sport_competition_zone (
+    competition_id INT NOT NULL,
+    zone_id        INT NOT NULL,
+    PRIMARY KEY (competition_id, zone_id),
+    FOREIGN KEY (competition_id) REFERENCES t_sport_competition(id) ON DELETE CASCADE,
+    FOREIGN KEY (zone_id)        REFERENCES t_zone_zone(id)         ON DELETE RESTRICT
+);
+
+CREATE INDEX IF NOT EXISTS idx_sport_competition_zone_zone ON t_sport_competition_zone(zone_id);
+
+-- Ancienne base : le pays de la compétition devient une zone. Exécuté une seule fois : la colonne est ensuite supprimée.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 't_sport_competition' AND column_name = 'country_code'
+    ) THEN
+        EXECUTE $q$
+            INSERT INTO t_sport_competition_zone (competition_id, zone_id)
+            SELECT c.id, z.id
+            FROM t_sport_competition c
+            JOIN t_zone_zone z ON z.country_code = c.country_code AND z.type_code = 'country'
+            ON CONFLICT DO NOTHING
+        $q$;
+        ALTER TABLE t_sport_competition DROP COLUMN country_code;
+    END IF;
+END $$;
 
 
 -- ============================================================
@@ -1399,6 +1395,11 @@ BEGIN
         ALTER TABLE t_sport_competition_edition ADD COLUMN is_container BOOLEAN NOT NULL DEFAULT FALSE;
     END IF;
 END $$;
+
+-- Catégorie d'une édition (vide pour une édition conteneur : une sous-édition par catégorie)
+ALTER TABLE t_sport_competition_edition ADD COLUMN IF NOT EXISTS category_id INT DEFAULT NULL
+    CONSTRAINT fk_sport_competition_edition_category REFERENCES t_sport_category(id) ON DELETE RESTRICT;
+CREATE INDEX IF NOT EXISTS idx_sport_competition_edition_category    ON t_sport_competition_edition(category_id);
 
 CREATE INDEX IF NOT EXISTS idx_sport_competition_edition_competition ON t_sport_competition_edition(competition_id);
 CREATE INDEX IF NOT EXISTS idx_sport_competition_edition_parent      ON t_sport_competition_edition(parent_edition_id);
@@ -1723,10 +1724,6 @@ DELETE FROM t_sport_table WHERE table_name IN ('t_sport_club_status', 't_sport_t
 
 INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_TYPE_LEAGUE'),
-('COMPETITION_TYPE_CUP'),
-('COMPETITION_TYPE_TOURNAMENT'),
-('COMPETITION_TYPE_RANKING'),
-('COMPETITION_TYPE_OTHER'),
 ('COMPETITION_COMPETITIONS_MGT'),
 ('COMPETITION_EDITIONS_MGT'),
 ('COMPETITION_NAV_COMPETITIONS'),
@@ -1747,7 +1744,13 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_SPORT'),
 ('COMPETITION_TYPE'),
 ('COMPETITION_LOGO'),
-('COMPETITION_COUNTRY'),
+('COMPETITION_LBL_ZONES'),
+('COMPETITION_LBL_ORDER'),
+('COMPETITION_LBL_GROUPS'),
+('COMPETITION_LBL_ROUNDS'),
+('COMPETITION_LBL_PARENT_GROUP'),
+('COMPETITION_PHASE_TYPE_TOURNAMENT'),
+('COMPETITION_MSG_ZONES_HELP'),
 ('COMPETITION_DESCRIPTION'),
 ('COMPETITION_STATUS'),
 ('COMPETITION_EDITION_CODE'),
@@ -1804,11 +1807,7 @@ ON CONFLICT (text_code) DO NOTHING;
 -- ============================================================
 
 INSERT INTO t_sport_competition_type (code, text_code) VALUES
-('league',     'COMPETITION_TYPE_LEAGUE'),
-('cup',        'COMPETITION_TYPE_CUP'),
-('tournament', 'COMPETITION_TYPE_TOURNAMENT'),
-('ranking',    'COMPETITION_TYPE_RANKING'),
-('other',      'COMPETITION_TYPE_OTHER')
+('league', 'COMPETITION_TYPE_LEAGUE')
 ON CONFLICT (code) DO UPDATE SET text_code = EXCLUDED.text_code;
 
 
@@ -1900,6 +1899,12 @@ WHERE m.code = 'sport' AND o.code = 'competition'
 ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
 
 INSERT INTO t_sport_table (module_id, object_id, table_name)
+SELECT m.id, o.id, 't_sport_competition_zone'
+FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id
+WHERE m.code = 'sport' AND o.code = 'competition'
+ON CONFLICT (table_name) DO UPDATE SET module_id = EXCLUDED.module_id;
+
+INSERT INTO t_sport_table (module_id, object_id, table_name)
 SELECT m.id, o.id, 't_sport_competition_i18n'
 FROM t_system_module m JOIN t_sport_object o ON o.module_id = m.id
 WHERE m.code = 'sport' AND o.code = 'competition'
@@ -1945,22 +1950,6 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_TYPE_LEAGUE',     'fr', 'Championnat'),
 ('COMPETITION_TYPE_LEAGUE',     'en', 'League'),
 ('COMPETITION_TYPE_LEAGUE',     'es', 'Liga'),
-
-('COMPETITION_TYPE_CUP',        'fr', 'Coupe'),
-('COMPETITION_TYPE_CUP',        'en', 'Cup'),
-('COMPETITION_TYPE_CUP',        'es', 'Copa'),
-
-('COMPETITION_TYPE_TOURNAMENT', 'fr', 'Tournoi'),
-('COMPETITION_TYPE_TOURNAMENT', 'en', 'Tournament'),
-('COMPETITION_TYPE_TOURNAMENT', 'es', 'Torneo'),
-
-('COMPETITION_TYPE_RANKING',    'fr', 'Classement / Challenge'),
-('COMPETITION_TYPE_RANKING',    'en', 'Ranking / Challenge'),
-('COMPETITION_TYPE_RANKING',    'es', 'Clasificación / Desafío'),
-
-('COMPETITION_TYPE_OTHER',      'fr', 'Autre'),
-('COMPETITION_TYPE_OTHER',      'en', 'Other'),
-('COMPETITION_TYPE_OTHER',      'es', 'Otro'),
 
 
 
@@ -2029,25 +2018,49 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_SHORT_NAME',       'en', 'Short name'),
 ('COMPETITION_SHORT_NAME',       'es', 'Nombre abreviado'),
 
-('COMPETITION_ACRONYM',          'fr', 'Sigle / Acronyme'),
+('COMPETITION_ACRONYM',          'fr', 'Sigle'),
 ('COMPETITION_ACRONYM',          'en', 'Acronym'),
-('COMPETITION_ACRONYM',          'es', 'Acrónimo'),
+('COMPETITION_ACRONYM',          'es', 'Sigla'),
 
 ('COMPETITION_SPORT',            'fr', 'Sport'),
 ('COMPETITION_SPORT',            'en', 'Sport'),
 ('COMPETITION_SPORT',            'es', 'Deporte'),
 
-('COMPETITION_TYPE',             'fr', 'Type de compétition'),
-('COMPETITION_TYPE',             'en', 'Competition type'),
-('COMPETITION_TYPE',             'es', 'Tipo de competición'),
+('COMPETITION_TYPE',             'fr', 'Type'),
+('COMPETITION_TYPE',             'en', 'Type'),
+('COMPETITION_TYPE',             'es', 'Tipo'),
 
 ('COMPETITION_LOGO',             'fr', 'Logo'),
 ('COMPETITION_LOGO',             'en', 'Logo'),
 ('COMPETITION_LOGO',             'es', 'Logo'),
 
-('COMPETITION_COUNTRY',          'fr', 'Pays'),
-('COMPETITION_COUNTRY',          'en', 'Country'),
-('COMPETITION_COUNTRY',          'es', 'País'),
+('COMPETITION_LBL_ZONES',        'fr', 'Zones'),
+('COMPETITION_LBL_ZONES',        'en', 'Areas'),
+('COMPETITION_LBL_ZONES',        'es', 'Zonas'),
+
+('COMPETITION_LBL_ORDER', 'fr', 'Ordre'),
+('COMPETITION_LBL_ORDER', 'en', 'Order'),
+('COMPETITION_LBL_ORDER', 'es', 'Orden'),
+
+('COMPETITION_LBL_GROUPS', 'fr', 'Groupes'),
+('COMPETITION_LBL_GROUPS', 'en', 'Groups'),
+('COMPETITION_LBL_GROUPS', 'es', 'Grupos'),
+
+('COMPETITION_LBL_ROUNDS', 'fr', 'Journées'),
+('COMPETITION_LBL_ROUNDS', 'en', 'Rounds'),
+('COMPETITION_LBL_ROUNDS', 'es', 'Jornadas'),
+
+('COMPETITION_LBL_PARENT_GROUP', 'fr', 'Groupe parent'),
+('COMPETITION_LBL_PARENT_GROUP', 'en', 'Parent group'),
+('COMPETITION_LBL_PARENT_GROUP', 'es', 'Grupo principal'),
+
+('COMPETITION_PHASE_TYPE_TOURNAMENT', 'fr', 'Tournoi'),
+('COMPETITION_PHASE_TYPE_TOURNAMENT', 'en', 'Tournament'),
+('COMPETITION_PHASE_TYPE_TOURNAMENT', 'es', 'Torneo'),
+
+('COMPETITION_MSG_ZONES_HELP',   'fr', 'Une ou plusieurs zones : départements, régions, pays... Aucune = compétition internationale.'),
+('COMPETITION_MSG_ZONES_HELP',   'en', 'One or more areas: districts, regions, countries... None = international competition.'),
+('COMPETITION_MSG_ZONES_HELP',   'es', 'Una o varias zonas: departamentos, regiones, países... Ninguna = competición internacional.'),
 
 ('COMPETITION_DESCRIPTION',      'fr', 'Description'),
 ('COMPETITION_DESCRIPTION',      'en', 'Description'),
@@ -2847,15 +2860,12 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('MATCH_ROLE_PLAYER'),
 ('MATCH_ROLE_CAPTAIN'),
 ('MATCH_ROLE_COACH'),
-('MATCH_ROLE_STAFF'),
 ('MATCH_ROLE_REFEREE_CHAIR'),
-('MATCH_ROLE_REFEREE_ZONE1'),
-('MATCH_ROLE_REFEREE_ZONE2'),
+('MATCH_ROLE_REFEREE_ZONE'),
 ('STAT_TYPE_GOAL'),
-('STAT_TYPE_GOAL_PENALTY1'),
-('STAT_TYPE_GOAL_PENALTY2'),
 ('STAT_TYPE_YELLOW_CARD'),
 ('STAT_TYPE_RED_CARD'),
+('STAT_TYPE_WHITE_CARD'),
 ('MATCH_LBL_THIRD_TEAM'),
 ('MATCH_LBL_ENCOUNTER'),
 ('MATCH_LBL_TBD'),
@@ -3031,33 +3041,17 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('MATCH_ROLE_COACH', 'en', 'Coach'),
 ('MATCH_ROLE_COACH', 'es', 'Entrenador'),
 
-('MATCH_ROLE_STAFF', 'fr', 'Staff'),
-('MATCH_ROLE_STAFF', 'en', 'Staff'),
-('MATCH_ROLE_STAFF', 'es', 'Cuerpo técnico'),
-
 ('MATCH_ROLE_REFEREE_CHAIR', 'fr', 'Arbitre de chaise'),
 ('MATCH_ROLE_REFEREE_CHAIR', 'en', 'Chair referee'),
 ('MATCH_ROLE_REFEREE_CHAIR', 'es', 'Árbitro de silla'),
 
-('MATCH_ROLE_REFEREE_ZONE1', 'fr', 'Arbitre de zone 1'),
-('MATCH_ROLE_REFEREE_ZONE1', 'en', 'Zone 1 referee'),
-('MATCH_ROLE_REFEREE_ZONE1', 'es', 'Árbitro de zona 1'),
-
-('MATCH_ROLE_REFEREE_ZONE2', 'fr', 'Arbitre de zone 2'),
-('MATCH_ROLE_REFEREE_ZONE2', 'en', 'Zone 2 referee'),
-('MATCH_ROLE_REFEREE_ZONE2', 'es', 'Árbitro de zona 2'),
+('MATCH_ROLE_REFEREE_ZONE', 'fr', 'Arbitre de zone'),
+('MATCH_ROLE_REFEREE_ZONE', 'en', 'Zone referee'),
+('MATCH_ROLE_REFEREE_ZONE', 'es', 'Árbitro de zona'),
 
 ('STAT_TYPE_GOAL', 'fr', 'But'),
 ('STAT_TYPE_GOAL', 'en', 'Goal'),
 ('STAT_TYPE_GOAL', 'es', 'Gol'),
-
-('STAT_TYPE_GOAL_PENALTY1', 'fr', 'But sur pénalité 1'),
-('STAT_TYPE_GOAL_PENALTY1', 'en', 'Penalty 1 goal'),
-('STAT_TYPE_GOAL_PENALTY1', 'es', 'Gol de penalti 1'),
-
-('STAT_TYPE_GOAL_PENALTY2', 'fr', 'But sur pénalité 2'),
-('STAT_TYPE_GOAL_PENALTY2', 'en', 'Penalty 2 goal'),
-('STAT_TYPE_GOAL_PENALTY2', 'es', 'Gol de penalti 2'),
 
 ('STAT_TYPE_YELLOW_CARD', 'fr', 'Carton jaune'),
 ('STAT_TYPE_YELLOW_CARD', 'en', 'Yellow card'),
@@ -3066,6 +3060,10 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('STAT_TYPE_RED_CARD', 'fr', 'Carton rouge'),
 ('STAT_TYPE_RED_CARD', 'en', 'Red card'),
 ('STAT_TYPE_RED_CARD', 'es', 'Tarjeta roja'),
+
+('STAT_TYPE_WHITE_CARD', 'fr', 'Carton blanc (cheval)'),
+('STAT_TYPE_WHITE_CARD', 'en', 'White card (horse)'),
+('STAT_TYPE_WHITE_CARD', 'es', 'Tarjeta blanca (caballo)'),
 
 ('MATCH_LBL_THIRD_TEAM', 'fr', 'Troisième équipe (triangulaire)'),
 ('MATCH_LBL_THIRD_TEAM', 'en', 'Third team (three-way match)'),
@@ -3368,6 +3366,40 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 
 
 -- ============================================================
+-- DONNÉES : catégories
+-- ============================================================
+
+INSERT INTO t_sport_category (code, text_code, family, standing_scale, category_order, status_id) VALUES
+('senior_mixed',  'CATEGORY_SENIOR_MIXED',  'senior', 'A', 1, 1),
+('senior_female', 'CATEGORY_SENIOR_FEMALE', 'senior', 'A', 2, 1),
+('cadet',         'CATEGORY_CADET',         'youth',  'B', 3, 1),
+('minime',        'CATEGORY_MINIME',        'youth',  'B', 4, 1),
+('benjamin',      'CATEGORY_BENJAMIN',      'youth',  'B', 5, 1),
+('poussin',       'CATEGORY_POUSSIN',       'youth',  'B', 6, 1)
+ON CONFLICT (code) DO UPDATE SET
+    text_code = EXCLUDED.text_code, family = EXCLUDED.family,
+    standing_scale = EXCLUDED.standing_scale, category_order = EXCLUDED.category_order;
+
+-- Ancienne base : « Senior » devient senior féminine ou mixte selon le genre ; les autres textes n'ont pas
+-- d'équivalent (catégorie vide, à choisir). Exécuté une seule fois : la colonne est ensuite supprimée.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 't_sport_team' AND column_name = 'category'
+    ) THEN
+        EXECUTE $q$
+            UPDATE t_sport_team t SET category_id = c.id
+            FROM t_sport_category c
+            WHERE t.category_id IS NULL AND LOWER(t.category) = 'senior'
+              AND c.code = CASE WHEN t.gender = 'F' THEN 'senior_female' ELSE 'senior_mixed' END
+        $q$;
+        ALTER TABLE t_sport_team DROP COLUMN category;
+    END IF;
+END $$;
+
+
+-- ============================================================
 -- DONNÉES : rôles dans un match et types de statistique
 -- ============================================================
 
@@ -3375,10 +3407,8 @@ INSERT INTO t_sport_match_role (code, category, text_code, role_order) VALUES
 ('player',        'team',    'MATCH_ROLE_PLAYER',        1),
 ('captain',       'team',    'MATCH_ROLE_CAPTAIN',       2),
 ('coach',         'team',    'MATCH_ROLE_COACH',         3),
-('staff',         'team',    'MATCH_ROLE_STAFF',         4),
 ('referee_chair', 'referee', 'MATCH_ROLE_REFEREE_CHAIR', 1),
-('referee_zone1', 'referee', 'MATCH_ROLE_REFEREE_ZONE1', 2),
-('referee_zone2', 'referee', 'MATCH_ROLE_REFEREE_ZONE2', 3)
+('referee_zone',  'referee', 'MATCH_ROLE_REFEREE_ZONE',  2)
 ON CONFLICT (code) DO UPDATE SET
     category = EXCLUDED.category, text_code = EXCLUDED.text_code, role_order = EXCLUDED.role_order;
 
@@ -3386,10 +3416,10 @@ INSERT INTO t_sport_stat_type (sport_id, code, text_code, category, points, type
 SELECT s.id, v.code, v.text_code, v.category, v.points, v.type_order, 1
 FROM (VALUES
     ('horseball', 'goal',          'STAT_TYPE_GOAL',          'score', 1, 1),
-    ('horseball', 'goal_penalty1', 'STAT_TYPE_GOAL_PENALTY1', 'score', 1, 2),
-    ('horseball', 'goal_penalty2', 'STAT_TYPE_GOAL_PENALTY2', 'score', 1, 3),
-    ('horseball', 'yellow_card',   'STAT_TYPE_YELLOW_CARD',   'card',  0, 4),
-    ('horseball', 'red_card',      'STAT_TYPE_RED_CARD',      'card',  0, 5)
+    ('horseball', 'yellow_card',   'STAT_TYPE_YELLOW_CARD',   'card',  0, 2),
+    ('horseball', 'red_card',      'STAT_TYPE_RED_CARD',      'card',  0, 3),
+    -- Carton blanc : pour un cheval, rattaché à son cavalier (t_sport_match_player.horse_name).
+    ('horseball', 'white_card',    'STAT_TYPE_WHITE_CARD',    'card',  0, 4)
 ) AS v(sport_code, code, text_code, category, points, type_order)
 JOIN t_sport_sport s ON s.code = v.sport_code
 ON CONFLICT (sport_id, code) DO UPDATE SET
@@ -3597,6 +3627,8 @@ ON CONFLICT (text_code, lang_code) DO UPDATE
 
 -- Nettoyage : libellés Actif / Inactif remplacés par SYS_STATUS_VAL / SYS_STATUS_DRAFT (Core\Status).
 DELETE FROM t_sport_text_key WHERE text_code IN ('SPORT_ACTIVE', 'SPORT_INACTIVE');
+-- Pays d'une compétition remplacé par ses zones (t_sport_competition_zone).
+DELETE FROM t_sport_text_key WHERE text_code = 'COMPETITION_COUNTRY';
 -- Messages « remis en brouillon » remplacés par SYS_MSG_SET_DRAFT (message avec le nom de l'objet).
 DELETE FROM t_sport_text_key WHERE text_code IN (
     'SPORT_MSG_SPORT_DEACTIVATED', 'SPORT_MSG_SEASON_DEACTIVATED', 'SPORT_MSG_PERSON_DEACTIVATED',

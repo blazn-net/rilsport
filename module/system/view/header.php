@@ -18,4 +18,23 @@
 <body class="bg-light">
 
 <div id="navview" data-role="navview" data-expand-point="md">
+    <script>
+        // Téléphone en paysage (écran peu haut) : menu replié à l'ouverture et après une rotation.
+        // Doit précéder le chargement de Metro UI.
+        (function () {
+            var nav = document.getElementById('navview');
+            var shortScreen = window.matchMedia('(max-height: 500px)');
+            if (shortScreen.matches) {
+                nav.setAttribute('data-initial-view', 'compact');
+            }
+            // À la rotation, Metro UI déplie le menu dès que la largeur le permet ;
+            // la classe handmade l'empêche de le refaire aux redimensionnements suivants.
+            shortScreen.addEventListener('change', function (e) {
+                if (e.matches) {
+                    nav.classList.remove('expanded');
+                    nav.classList.add('compacted', 'handmade');
+                }
+            });
+        })();
+    </script>
 

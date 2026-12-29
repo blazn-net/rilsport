@@ -26,6 +26,7 @@ $listConfig = [
         ],
         [
             'field'       => 'icon',
+            'card' => 'media',
             'label'       => $data['txt']['SPORT_ICON'] ?? 'SPORT_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
@@ -40,6 +41,7 @@ $listConfig = [
         ],
         [
             'field'     => 'name',
+            'card' => 'title',
             'label'     => $data['txt']['SYS_COL_NAME'] ?? 'SYS_COL_NAME',
             'type'      => 'link',
             'linkUrl'   => URLROOT . '/sport/season/{code}',
@@ -47,12 +49,16 @@ $listConfig = [
         ],
         [
             'field'      => 'date_start',
+            'card' => 'info',
+            'cardLabel' => true,
             'label'      => $data['txt']['SPORT_SEASON_DATE_START'] ?? 'SPORT_SEASON_DATE_START',
             'type'       => 'date',
             'dateFormat' => 'd/m/Y',
         ],
         [
             'field'      => 'date_end',
+            'card' => 'info',
+            'cardLabel' => true,
             'label'      => $data['txt']['SPORT_SEASON_DATE_END'] ?? 'SPORT_SEASON_DATE_END',
             'type'       => 'date',
             'dateFormat' => 'd/m/Y',

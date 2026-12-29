@@ -101,7 +101,7 @@ class Competition extends EntityController
                 'sport_id' => $sportId,
                 'type_code' => $typeCode,
                 'logo' => $logoPath,
-                'country_code' => trim($_POST['country_code'] ?? ''),
+                'zone_ids' => (array) ($_POST['zone_ids'] ?? []),
                 'description' => trim($_POST['description'] ?? ''),
                 'status_id' => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by' => $_SESSION['user_id'] ?? null,
@@ -126,7 +126,8 @@ class Competition extends EntityController
 
         $allSports = $this->sportModel->getAllSports();
         $allTypes = $this->competitionModel->getAllTypes();
-        $countries = $this->competitionModel->getAllCountries();
+        $zones = $this->competitionModel->getAllZones();
+        $zoneIds = $competitionData ? $this->competitionModel->getZoneIds($competitionData['id']) : [];
 
         $title = $id
             ? ($mode === 'edit'
@@ -141,7 +142,8 @@ class Competition extends EntityController
             'editions' => $editions,
             'allSports' => $allSports,
             'allTypes' => $allTypes,
-            'countries' => $countries,
+            'zones' => $zones,
+            'zoneIds' => $zoneIds,
             'mode' => $mode,
             'isAdmin' => $isAdmin,
             'error' => $_SESSION['flash_error'] ?? '',

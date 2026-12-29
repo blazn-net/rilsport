@@ -88,6 +88,7 @@ $listConfig = [
         ],
         [
             'field'       => 'icon',
+            'card' => 'media',
             'label'       => $data['txt']['SYS_COL_ICON'] ?? 'SYS_COL_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
@@ -105,26 +106,33 @@ $listConfig = [
         ],
         [
             'field'  => 'name',
+            'card' => 'title',
             'label'  => $data['txt']['COMPETITION_EDITION_TABLE_NAME'] ?? 'COMPETITION_EDITION_TABLE_NAME',
             'render' => $renderEditionName,
         ],
         [
             'field'  => 'competition_name',
+            'card' => 'info',
             'label'  => $data['txt']['COMPETITION_EDITION_COMPETITION'] ?? 'COMPETITION_EDITION_COMPETITION',
             'render' => $renderCompetition,
         ],
         [
             'field' => 'season_name',
+            'card' => 'info',
             'label' => $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON',
             'type'  => 'text',
         ],
         [
             'field'  => 'date_start',
+            'card' => 'info',
+            'cardLabel' => true,
             'label'  => $data['txt']['COMPETITION_EDITION_DATE_START'] ?? 'COMPETITION_EDITION_DATE_START',
             'render' => $renderDate,
         ],
         [
             'field'  => 'date_end',
+            'card' => 'info',
+            'cardLabel' => true,
             'label'  => $data['txt']['COMPETITION_EDITION_DATE_END'] ?? 'COMPETITION_EDITION_DATE_END',
             'render' => $renderDate,
         ],

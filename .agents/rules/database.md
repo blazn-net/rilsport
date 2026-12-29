@@ -47,3 +47,4 @@ Ces règles sont strictement obligatoires pour toute création, modification ou 
 
 ## 6. Documentation des Dépendances
 - Tout module contenant un script SQL DOIT posséder et maintenir à jour son fichier `module/[module]/md_dependencies.md`.
+- Après toute modification d'un script SQL de module, régénérer `database/install.sql` : `php database/build_install.php` (ne jamais le modifier à la main).

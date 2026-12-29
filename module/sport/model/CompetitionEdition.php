@@ -22,6 +22,7 @@ class CompetitionEdition {
                    c.code        AS competition_code,
                    c.type_code   AS competition_type_code,
                    sp.name       AS sport_name,
+                   cat.text_code AS category_text_code,
                    pe.name       AS parent_edition_name,
                    (SELECT COUNT(*) FROM t_sport_competition_phase ph WHERE ph.edition_id = e.id) AS phases_count,
                    (SELECT COUNT(*) FROM t_sport_competition_entry en WHERE en.edition_id = e.id) AS entries_count,
@@ -29,6 +30,7 @@ class CompetitionEdition {
             FROM t_sport_competition_edition e
             LEFT JOIN t_system_status            cs ON e.status_id      = cs.id
             LEFT JOIN t_sport_season             se ON e.season_id      = se.id
+            LEFT JOIN t_sport_category           cat ON e.category_id      = cat.id
             LEFT JOIN t_sport_competition         c ON e.competition_id  = c.id
             LEFT JOIN t_sport_sport              sp ON c.sport_id        = sp.id
             LEFT JOIN t_sport_competition_edition pe ON e.parent_edition_id = pe.id
@@ -59,12 +61,14 @@ class CompetitionEdition {
                    c.type_code   AS competition_type_code,
                    c.sport_id    AS competition_sport_id,
                    sp.name       AS sport_name,
+                   cat.text_code AS category_text_code,
                    pe.name       AS parent_edition_name,
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_edition e
             LEFT JOIN t_system_status             cs ON e.status_id        = cs.id
             LEFT JOIN t_sport_season              se ON e.season_id         = se.id
+            LEFT JOIN t_sport_category           cat ON e.category_id      = cat.id
             LEFT JOIN t_sport_competition          c ON e.competition_id    = c.id
             LEFT JOIN t_sport_sport               sp ON c.sport_id          = sp.id
             LEFT JOIN t_sport_competition_edition pe ON e.parent_edition_id = pe.id
@@ -89,12 +93,14 @@ class CompetitionEdition {
                    c.type_code   AS competition_type_code,
                    c.sport_id    AS competition_sport_id,
                    sp.name       AS sport_name,
+                   cat.text_code AS category_text_code,
                    pe.name       AS parent_edition_name,
                    u_c.username  AS created_by_name,
                    u_m.username  AS modified_by_name
             FROM t_sport_competition_edition e
             LEFT JOIN t_system_status             cs ON e.status_id        = cs.id
             LEFT JOIN t_sport_season              se ON e.season_id         = se.id
+            LEFT JOIN t_sport_category           cat ON e.category_id      = cat.id
             LEFT JOIN t_sport_competition          c ON e.competition_id    = c.id
             LEFT JOIN t_sport_sport               sp ON c.sport_id          = sp.id
             LEFT JOIN t_sport_competition_edition pe ON e.parent_edition_id = pe.id
@@ -152,11 +158,13 @@ class CompetitionEdition {
     public function getSubEditions($parentEditionId) {
         $this->db->query("
             SELECT e.*,
-                   cs.text_code AS status_text_code
+                   cs.text_code  AS status_text_code,
+                   cat.text_code AS category_text_code
             FROM t_sport_competition_edition e
+            LEFT JOIN t_sport_category          cat ON e.category_id = cat.id
             LEFT JOIN t_system_status            cs ON e.status_id = cs.id
             WHERE e.parent_edition_id = :parent_id
-            ORDER BY e.name ASC
+            ORDER BY cat.category_order ASC NULLS LAST, e.name ASC
         ");
         $this->db->bind(':parent_id', $parentEditionId);
         return $this->db->resultSet();
@@ -194,10 +202,10 @@ class CompetitionEdition {
     public function addEdition($data) {
         $this->db->query("
             INSERT INTO t_sport_competition_edition (
-                competition_id, parent_edition_id, season_id, code, name,
+                competition_id, parent_edition_id, season_id, category_id, code, name,
                 edition_number, is_container, date_start, date_end, status_id, created_by, created_at
             ) VALUES (
-                :competition_id, :parent_edition_id, :season_id, :code, :name,
+                :competition_id, :parent_edition_id, :season_id, :category_id, :code, :name,
                 :edition_number, :is_container, :date_start, :date_end, :status_id, :created_by, CURRENT_TIMESTAMP
             ) RETURNING id
         ");
@@ -216,6 +224,7 @@ class CompetitionEdition {
             SET competition_id    = :competition_id,
                 parent_edition_id = :parent_edition_id,
                 season_id         = :season_id,
+                category_id       = :category_id,
                 name              = :name,
                 edition_number    = :edition_number,
                 is_container      = :is_container,
@@ -280,6 +289,8 @@ class CompetitionEdition {
         $this->db->bind(':competition_id',    (int)$data['competition_id']);
         $this->db->bind(':parent_edition_id', !empty($data['parent_edition_id']) ? (int)$data['parent_edition_id'] : null);
         $this->db->bind(':season_id',         !empty($data['season_id'])         ? (int)$data['season_id']         : null);
+        // Une édition conteneur n'a pas de catégorie : ce sont ses sous-éditions qui en portent une.
+        $this->db->bind(':category_id',       empty($data['is_container']) && !empty($data['category_id']) ? (int)$data['category_id'] : null);
         $this->db->bind(':name',              trim($data['name']));
         $this->db->bind(':edition_number',    !empty($data['edition_number'])     ? (int)$data['edition_number']    : null);
         $this->db->bind(':is_container',      !empty($data['is_container'])       ? true                            : false);

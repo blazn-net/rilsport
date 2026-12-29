@@ -22,6 +22,19 @@ Le suivi des développements, bugs et évolutions est centralisé sur GitHub :
   ```
   *(Une seule commande synchronise automatiquement les deux dépôts à la fois).*
 
+### Base de données
+
+- **Installer sur une base vierge** (production par exemple) : exécuter `database/install.sql`, seul, sur une base PostgreSQL vide en UTF-8. Il contient tous les modules, sans les données de test. Il refuse de s'exécuter si l'application est déjà installée.
+  ```bash
+  psql -v ON_ERROR_STOP=1 -d ma_base -f database/install.sql
+  ```
+  Changer ensuite les mots de passe des comptes par défaut avant d'ouvrir le site.
+- **Mettre à jour une base existante** : relancer les scripts des modules, dans l'ordre `lang`, `system`, `user`, `zone`, `main`, `sport`.
+- **Régénérer `install.sql`** après toute modification d'un script de module :
+  ```bash
+  php database/build_install.php
+  ```
+
 ### Assistant IA (Antigravity)
 
 - **Mémorisation de règles** : tapez `/learn` dans le chat de l'assistant après une correction ou une nouvelle décision de conception pour l'ancrer durablement dans les règles d'agents (`.agents/AGENTS.md`).

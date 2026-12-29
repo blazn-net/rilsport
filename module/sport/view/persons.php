@@ -32,7 +32,7 @@ $renderPersonPhoto = function ($val, $row) {
         $photoUrl = URLROOT . '/' . ltrim($row['photo'], '/');
         return '<img src="' . htmlspecialchars($photoUrl) . '" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;">';
     }
-    return '<span class="mif-user mif-2x fg-darkCyan"></span>';
+    return '<span class="mif-person mif-2x fg-darkCyan"></span>';
 };
 
 $listConfig = [
@@ -57,6 +57,7 @@ $listConfig = [
         ],
         [
             'field'       => 'photo',
+            'card' => 'media',
             'label'       => $data['txt']['SYS_COL_ICON'] ?? 'SYS_COL_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
@@ -69,16 +70,20 @@ $listConfig = [
         ],
         [
             'field'  => 'last_name',
+            'card' => 'title',
             'label'  => $data['txt']['SPORT_PERSON_FULLNAME'] ?? 'SPORT_PERSON_FULLNAME',
             'render' => $renderFullName,
+            'sortValue' => fn($row) => ($row['last_name'] ?? '') . ' ' . ($row['first_name'] ?? ''),
         ],
         [
             'field'  => 'role_name',
+            'card' => 'info',
             'label'  => $data['txt']['SPORT_PERSON_ROLE'] ?? 'SPORT_PERSON_ROLE',
             'render' => $renderRole,
         ],
         [
             'field' => 'country_name',
+            'card' => 'info',
             'label' => $data['txt']['SPORT_PERSON_NATIONALITY'] ?? 'SPORT_PERSON_NATIONALITY',
             'type'  => 'text',
         ],

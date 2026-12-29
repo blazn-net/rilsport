@@ -39,7 +39,7 @@ ob_start();
     </div>
 
     <div style="flex: 0.9; min-width: 110px;">
-        <label class="text-bold d-block"><span class="mif-user mr-1"></span><?php echo $data['txt']['TEAM_GENDER'] ?? 'TEAM_GENDER'; ?></label>
+        <label class="text-bold d-block"><span class="mif-person mr-1"></span><?php echo $data['txt']['TEAM_GENDER'] ?? 'TEAM_GENDER'; ?></label>
         <select name="gender" data-role="select">
             <option value="">-- Tous --</option>
             <option value="M" <?php echo ($data['selectedGender'] === 'M') ? 'selected' : ''; ?>>Masculin</option>
@@ -63,7 +63,7 @@ $renderTeamLogo = function ($val, $row) {
         return '<img src="' . htmlspecialchars($logoUrl) . '" alt="" style="max-height:36px;max-width:36px;object-fit:contain;vertical-align:middle;">';
     }
     $color = !empty($row['club_primary_color']) ? htmlspecialchars($row['club_primary_color']) : '#0072c6';
-    return '<span class="mif-shield mif-2x" style="color:' . $color . ';"></span>';
+    return '<span class="mif-security mif-2x" style="color:' . $color . ';"></span>';
 };
 
 // Rendu personnalisé de la colonne "Équipe" (nom + sous-titre)
@@ -98,10 +98,10 @@ $renderTeamSport = function ($val, $row) {
 };
 
 // Rendu personnalisé de la colonne "Catégorie / Genre" (2 badges)
-$renderTeamCategoryGender = function ($val, $row) {
+$renderTeamCategoryGender = function ($val, $row, $data) {
     $genderLabel = ($row['gender'] === 'F') ? 'Féminin' : (($row['gender'] === 'MIXED') ? 'Mixte' : 'Masculin');
     $genderBadge = ($row['gender'] === 'F') ? 'alert' : (($row['gender'] === 'MIXED') ? 'warning' : 'info');
-    $html  = '<span class="badge light mr-1">' . htmlspecialchars($row['category']) . '</span>';
+    $html  = '<span class="badge light mr-1">' . htmlspecialchars($val ? ($data['txt'][$val] ?? $val) : '—') . '</span>';
     $html .= '<span class="badge ' . $genderBadge . '">' . htmlspecialchars($genderLabel) . '</span>';
     return $html;
 };
@@ -131,6 +131,7 @@ $listConfig = [
         ],
         [
             'field'       => 'club_logo',
+            'card' => 'media',
             'label'       => $data['txt']['SYS_COL_LOGO'] ?? 'SYS_COL_LOGO',
             'render'      => $renderTeamLogo,
             'headerStyle' => 'width:60px;text-align:center;',
@@ -143,11 +144,13 @@ $listConfig = [
         ],
         [
             'field'  => 'name',
+            'card' => 'title',
             'label'  => $data['txt']['TEAM_NAME'] ?? 'TEAM_NAME',
             'render' => $renderTeamName,
         ],
         [
             'field'  => 'club_name',
+            'card' => 'info',
             'label'  => $data['txt']['TEAM_CLUB'] ?? 'TEAM_CLUB',
             'render' => $renderTeamClub,
         ],
@@ -157,12 +160,14 @@ $listConfig = [
             'render' => $renderTeamSport,
         ],
         [
-            'field'  => 'category',
+            'field'  => 'category_text_code',
+            'card' => 'info',
             'label'  => ($data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY') . ' / ' . ($data['txt']['TEAM_GENDER'] ?? 'TEAM_GENDER'),
             'render' => $renderTeamCategoryGender,
         ],
         [
             'field'  => 'level',
+            'card' => 'info',
             'label'  => $data['txt']['TEAM_LEVEL'] ?? 'TEAM_LEVEL',
             'render' => $renderOrDash,
         ],

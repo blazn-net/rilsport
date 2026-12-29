@@ -27,9 +27,9 @@ $personLink = function ($row) use ($t) {
 };
 
 $typeLabel = function ($row) use ($t) {
-    $colors = ['yellow_card' => '#eab308', 'red_card' => '#dc2626'];
+    $colors = ['yellow_card' => '#eab308', 'red_card' => '#dc2626', 'white_card' => '#ffffff'];
     $mark = $row['category'] === 'card'
-        ? '<span style="display:inline-block;width:10px;height:14px;border-radius:2px;vertical-align:middle;margin-right:6px;background:' . ($colors[$row['type_code']] ?? '#64748b') . ';"></span>'
+        ? '<span style="display:inline-block;width:10px;height:14px;border-radius:2px;vertical-align:middle;margin-right:6px;border:1px solid #94a3b8;background:' . ($colors[$row['type_code']] ?? '#64748b') . ';"></span>'
         : '';
     return $mark . $t($row['type_text']);
 };

@@ -14,6 +14,14 @@
  * - searchFields   : Champs filtrés par la recherche Metro UI (ex: 'code,name')
  * - customFiltersHtml : HTML optionnel de filtres supplémentaires au-dessus du tableau
  * - columns        : Définition des colonnes du tableau
+ *     Sur mobile, chaque ligne devient une carte. Clé 'card' de la colonne :
+ *       'media' (logo ou icône), 'title' (nom, avec le lien de la fiche),
+ *       'info' (à la suite des autres infos), 'full' (sur sa propre ligne) ; absente = masquée sur la carte.
+ *     'cardLabel' => true : libellé de la colonne affiché devant la valeur (ex. dates).
+ *     Sans colonne 'title', la liste reste un tableau sur mobile.
+ *     Tri : un clic sur l'en-tête trie toutes les pages de la liste (sauf colonnes 'media').
+ *       'sortable' => false : colonne sans tri ;
+ *       'sortValue' => fn($row) : valeur de tri, si différente de la valeur affichée.
  * - items          : Tableau de données
  * - idField        : Nom de la clé d'ID (défaut: 'id')
  * - statusField    : Nom du champ statut (défaut: 'status_id')
@@ -24,7 +32,7 @@ $isAdmin = !empty($data['isAdmin'])
     || !empty($data['is_admin']) 
     || (\Core\Auth::isAdmin());
 
-// L'identifiant (id / #) est visible uniquement par les administrateurs
+// L'identifiant (id / #) et les colonnes de type 'code' sont visibles uniquement par les administrateurs
 if (empty($isAdmin) && !empty($config['columns'])) {
     $idField = $config['idField'] ?? 'id';
     $config['columns'] = array_values(array_filter($config['columns'], function($col) use ($idField) {
@@ -33,9 +41,42 @@ if (empty($isAdmin) && !empty($config['columns'])) {
         if ($field === $idField || $field === 'id' || $label === '#') {
             return false;
         }
-        return empty($col['adminOnly']);
+        return empty($col['adminOnly']) && ($col['type'] ?? '') !== 'code';
     }));
 }
+
+// Cartes sur mobile. Metro UI reconstruit les cellules : il ne reprend que la classe
+// donnée par data-cls-column sur l'en-tête, d'où sa présence à côté de la classe de la cellule.
+$hasCards = !empty($config['items']) && in_array('title', array_column($config['columns'] ?? [], 'card'), true);
+$cardClass = function (array $col): string {
+    return empty($col['card']) ? '' : 'lc-' . $col['card'] . (!empty($col['cardLabel']) ? ' lc-label' : '');
+};
+
+// Tri par en-tête. Metro UI compare le HTML des cellules : chacune commence donc par une clé de tri
+// en commentaire, invisible (nombres complétés par des zéros, dates AAAA-MM-JJ, texte sans accents, vides à la fin).
+$isSortable = fn(array $col): bool => ($col['sortable'] ?? true) && ($col['card'] ?? '') !== 'media' && !empty($col['field']);
+$sortKey = function ($value): string {
+    $value = trim((string)$value);
+    if ($value === '' || $value === '-' || $value === '—') {
+        $key = '~';
+    } elseif (is_numeric($value)) {
+        $key = sprintf('%020.4f', (float)$value);
+    } else {
+        $key = strtr($value, [
+            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'ç' => 'c', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
+            'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o',
+            'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ÿ' => 'y', 'œ' => 'oe', 'æ' => 'ae',
+            'À' => 'a', 'Á' => 'a', 'Â' => 'a', 'Ã' => 'a', 'Ä' => 'a', 'Å' => 'a', 'Ç' => 'c', 'È' => 'e', 'É' => 'e', 'Ê' => 'e', 'Ë' => 'e',
+            'Ì' => 'i', 'Í' => 'i', 'Î' => 'i', 'Ï' => 'i', 'Ñ' => 'n', 'Ò' => 'o', 'Ó' => 'o', 'Ô' => 'o', 'Õ' => 'o', 'Ö' => 'o',
+            'Ù' => 'u', 'Ú' => 'u', 'Û' => 'u', 'Ü' => 'u', 'Œ' => 'oe', 'Æ' => 'ae',
+            '-' => ' ', '<' => ' ', '>' => ' ',
+        ]);
+        $key = preg_replace('/\s+/', ' ', $key);
+    }
+    // Tabulation finale : plus petite que l'espace, « Pau » passe avant « Pau Nord »
+    return '<!--' . $key . "\t-->";
+};
+
 // Bouton d'action d'en-tête ("+ Ajouter" pour les administrateurs)
 ob_start();
 if (!empty($isAdmin) && !empty($config['addUrl'])): ?>
@@ -67,12 +108,18 @@ ob_start();
 
     <!-- Filtres (personnalisés + recherche GET), regroupés dans une zone repliable -->
     <?php if ($hasAnyFilter): ?>
-        <?php $filterSectionId = 'list-filter-section-' . $listTemplateInstance; ?>
+        <?php
+        $filterSectionId = 'list-filter-section-' . $listTemplateInstance;
+        // Nombre de filtres en cours, visible quand la zone est repliée
+        $activeFilters = count(array_filter(array_diff_key($_GET, ['url' => 1, 'lang' => 1]), fn($v) => $v !== '' && $v !== []));
+        ?>
         <div class="list-filter-section mb-3" id="<?php echo $filterSectionId; ?>" style="flex-shrink: 0;">
             <div class="list-filter-summary"
                  onclick="event.preventDefault(); event.stopPropagation(); document.getElementById('<?php echo $filterSectionId; ?>').classList.toggle('collapsed'); return false;">
                 <span class="list-filter-arrow">▾</span>
+                <span class="mif-search mr-1"></span>
                 <?php echo htmlspecialchars($data['txt']['SYS_FILTERS'] ?? 'SYS_FILTERS'); ?>
+                <?php if ($activeFilters > 0): ?><span class="badge inline info ml-1"><?php echo $activeFilters; ?></span><?php endif; ?>
             </div>
             <div class="list-filter-body">
                 <?php if ($showGetSearch): ?>
@@ -106,6 +153,12 @@ ob_start();
             </div>
 
         </div>
+        <script>
+            // Mobile (portrait ou paysage, même condition que .list-cards dans style.css) : filtres repliés à l'ouverture
+            if (window.matchMedia('(max-width: 768px), (max-height: 500px)').matches) {
+                document.getElementById('<?php echo $filterSectionId; ?>').classList.add('collapsed');
+            }
+        </script>
         <style>
             .list-filter-section { background: #fff; border: 1px solid #e3e3e3; border-radius: 6px; }
             .list-filter-summary { padding: 10px 14px; font-size: 13px; font-weight: 600; color: #444; cursor: pointer; user-select: none; border-bottom: 1px solid #eee; }
@@ -138,9 +191,63 @@ ob_start();
         </style>
     <?php endif; ?>
 
+    <?php
+    // Cartes (mobile) : pas d'en-têtes, donc un menu « Trier par » avec les colonnes visibles sur la carte.
+    // Clé = rang de la colonne parmi les en-têtes triables.
+    $sortOptions = [];
+    if ($hasCards && count($config['items']) > 1) {
+        $sortableColumns = array_values(array_filter($config['columns'], $isSortable));
+        foreach ($sortableColumns as $rank => $col) {
+            if (!empty($col['card'])) {
+                $sortOptions[$rank] = $col['label'];
+            }
+        }
+        if (!empty($isAdmin)) {
+            $sortOptions[count($sortableColumns)] = $data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS';
+        }
+    }
+    if (!empty($sortOptions)): ?>
+    <div class="list-sort">
+        <select aria-label="<?php echo htmlspecialchars($data['txt']['SYS_SORT_BY'] ?? 'SYS_SORT_BY'); ?>" autocomplete="off">
+            <option value="" disabled selected hidden><?php echo htmlspecialchars($data['txt']['SYS_SORT_BY'] ?? 'SYS_SORT_BY'); ?></option>
+            <?php foreach ($sortOptions as $rank => $label): ?>
+                <option value="<?php echo (int)$rank; ?>"><?php echo htmlspecialchars($label); ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="button" class="button light" disabled
+                title="<?php echo htmlspecialchars($data['txt']['SYS_SORT_REVERSE'] ?? 'SYS_SORT_REVERSE'); ?>"
+                aria-label="<?php echo htmlspecialchars($data['txt']['SYS_SORT_REVERSE'] ?? 'SYS_SORT_REVERSE'); ?>">
+            <span class="mif-arrow-up"></span>
+        </button>
+        <script>
+            (function (bar) {
+                const select = bar.querySelector('select');
+                const button = bar.querySelector('button');
+                // Clic sur l'en-tête masqué : Metro UI trie (croissant, ou décroissant si déjà croissant)
+                const sort = function (restart) {
+                    const header = bar.nextElementSibling.querySelectorAll('table.list-cards thead .sortable-column')[select.value];
+                    if (!header) return;
+                    if (restart) header.classList.remove('sort-asc', 'sort-desc');
+                    header.click();
+                };
+                select.addEventListener('change', function () {
+                    button.disabled = false;
+                    button.firstElementChild.className = 'mif-arrow-up';
+                    sort(true);
+                });
+                button.addEventListener('click', function () {
+                    const icon = button.firstElementChild;
+                    icon.className = icon.className === 'mif-arrow-up' ? 'mif-arrow-down' : 'mif-arrow-up';
+                    sort(false);
+                });
+            })(document.currentScript.parentElement);
+        </script>
+    </div>
+    <?php endif; ?>
+
     <!-- Tableau de Données Responsive -->
     <div class="table-scroll-wrapper">
-    <table class="table striped table-border mt-4 w-100" 
+    <table class="table striped table-border mt-4 w-100<?php echo $hasCards ? ' list-cards' : (empty($config['items']) ? ' list-empty' : ''); ?>" 
            data-role="table"
            data-horizontal-scroll="true"
            data-show-search="false"
@@ -155,15 +262,17 @@ ob_start();
         <thead>
             <tr>
                 <?php foreach ($config['columns'] as $col): ?>
-                    <th <?php if (!empty($col['field'])): ?>data-name="<?php echo htmlspecialchars($col['field']); ?>"<?php endif; ?>
+                    <th <?php if ($isSortable($col)): ?>class="sortable-column"<?php endif; ?>
+                        <?php if ($cardClass($col) !== ''): ?>data-cls-column="<?php echo $cardClass($col); ?>"<?php endif; ?>
+                        <?php if (!empty($col['field'])): ?>data-name="<?php echo htmlspecialchars($col['field']); ?>"<?php endif; ?>
                         <?php if (!empty($col['headerStyle'])): ?>style="<?php echo htmlspecialchars($col['headerStyle']); ?>"<?php endif; ?>>
                         <?php echo htmlspecialchars($col['label']); ?>
                     </th>
                 <?php endforeach; ?>
 
                 <?php if (!empty($isAdmin)): ?>
-                    <th><?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'); ?></th>
-                    <th><?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?></th>
+                    <th class="sortable-column" data-cls-column="lc-status"><?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'); ?></th>
+                    <th data-cls-column="lc-actions"><?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?></th>
                 <?php endif; ?>
             </tr>
         </thead>
@@ -185,8 +294,8 @@ ob_start();
                             $label = $col['label'] ?? '';
                             $type = $col['type'] ?? 'text';
                         ?>
-                            <td data-label="<?php echo htmlspecialchars($label); ?>">
-                                <?php 
+                            <td class="<?php echo $cardClass($col); ?>" data-label="<?php echo htmlspecialchars($label); ?>"><?php
+                                ob_start();
                                 if (isset($col['render']) && is_callable($col['render'])) {
                                     echo call_user_func($col['render'], $val, $row, $data);
                                 } elseif ($type === 'code') {
@@ -203,18 +312,31 @@ ob_start();
                                 } else {
                                     echo htmlspecialchars((string)$val);
                                 }
-                                ?>
-                            </td>
+                                $cellHtml = trim(ob_get_clean());
+                                if ($isSortable($col)) {
+                                    // Nombre ou date : valeur brute ; sinon texte affiché
+                                    if (isset($col['sortValue'])) {
+                                        $sortSource = call_user_func($col['sortValue'], $row);
+                                    } elseif ($val === null || $val === '' || (is_scalar($val) && preg_match('/^(-?\d+(\.\d+)?|\d{4}-\d{2}-\d{2}.*)$/', (string)$val))) {
+                                        $sortSource = $val;
+                                    } else {
+                                        $sortSource = html_entity_decode(strip_tags($cellHtml), ENT_QUOTES);
+                                    }
+                                    echo $sortKey($sortSource);
+                                }
+                                // Valeur vide ("-") : repérée pour être masquée sur la carte
+                                echo in_array(trim(strip_tags($cellHtml)), ['-', '—'], true) ? '<span class="lc-none">' . $cellHtml . '</span>' : $cellHtml;
+                            ?></td>
                         <?php endforeach; ?>
 
                         <?php if (!empty($isAdmin)): ?>
                             <!-- Colonne Statut (Admin uniquement) -->
-                            <td data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'); ?>">
-                                <span class="badge <?php echo $badgeClass; ?>"><?php echo htmlspecialchars($statusText); ?></span>
+                            <td class="lc-status" data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_STATUS'] ?? 'SYS_COL_STATUS'); ?>">
+                                <?php echo $sortKey($statusText); ?><span class="badge <?php echo $badgeClass; ?>"><?php echo htmlspecialchars($statusText); ?></span>
                             </td>
 
                             <!-- Colonne Actions (Admin uniquement) -->
-                            <td data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?>">
+                            <td class="lc-actions" data-label="<?php echo htmlspecialchars($data['txt']['SYS_COL_ACTIONS'] ?? 'SYS_COL_ACTIONS'); ?>">
                                 <div class="d-flex flex-row flex-wrap" style="gap: 5px;">
                                     <?php 
                                     $actions = $config['actions'] ?? [];

@@ -5,9 +5,11 @@ use Core\EntityController;
 
 class Team extends EntityController {
     private $teamModel;
+    private $categoryModel;
 
     public function __construct() {
-        $this->teamModel = $this->model('sport/Team');
+        $this->teamModel     = $this->model('sport/Team');
+        $this->categoryModel = $this->model('sport/Category');
     }
 
     public function index($id = null, $action = null) {
@@ -40,8 +42,9 @@ class Team extends EntityController {
             $sectionId = !empty($_POST['section_id']) ? (int)$_POST['section_id'] : null;
             $code      = strtolower(trim($_POST['code'] ?? ''));
             $name      = trim($_POST['name'] ?? '');
+            $categoryId = $this->categoryModel->idFromInput($_POST['category_id'] ?? null);
 
-            if (empty($sectionId) || empty($code) || empty($name)) {
+            if (empty($sectionId) || empty($code) || empty($name) || !$categoryId) {
                 $_SESSION['flash_error'] = $txt['TEAM_ERR_MISSING_FIELDS'] ?? 'TEAM_ERR_MISSING_FIELDS';
                 return $this->redirect($teamData ? 'sport/team/' . $teamData['code'] : 'sport/team');
             }
@@ -62,7 +65,7 @@ class Team extends EntityController {
                 'name'       => $name,
                 'short_name' => trim($_POST['short_name'] ?? ''),
                 'gender'     => trim($_POST['gender'] ?? 'M'),
-                'category'   => trim($_POST['category'] ?? 'Senior'),
+                'category_id' => $categoryId,
                 'level'      => trim($_POST['level'] ?? 'National'),
                 'status_id'  => \Core\Status::fromInput($_POST['status_id'] ?? null),
                 'created_by' => $_SESSION['user_id'] ?? null,
@@ -100,6 +103,7 @@ class Team extends EntityController {
             'title'       => $title . ' - ' . SITENAME,
             'team'        => $teamData ? (object) $teamData : null,
             'allSections' => $allSections,
+            'categories'  => $this->categoryModel->getAllCategories(),
             'mode'        => $mode,
             'isAdmin'     => $isAdmin,
             'error'       => $_SESSION['flash_error'] ?? '',

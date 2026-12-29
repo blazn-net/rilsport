@@ -26,7 +26,7 @@
     <!-- En-tete -->
     <div class="d-flex flex-justify-between flex-align-center flex-wrap mb-4">
         <h2 class="mb-0">
-            <span class="mif-users mr-2"></span>
+            <span class="mif-groups mr-2"></span>
             <?php echo htmlspecialchars($data['group']->name ?? ($data['txt']['COMPETITION_GROUP_ADD_TITLE'] ?? 'COMPETITION_GROUP_ADD_TITLE')); ?>
         </h2>
         <div class="d-flex" style="gap: 8px;">
@@ -44,29 +44,17 @@
     <?php if ($data['mode'] === 'view'): ?>
     <!-- VIEW -->
     <div class="grid">
-        <div class="row">
-            <div class="cell-md-8">
-                <div class="p-3 border bd-default border-radius-4 mb-4">
-                    <h5 class="mb-3">Informations</h5>
-                    <table class="table compact w-100">
-                        <tbody>
-                            <tr><td class="text-bold" style="width:35%">Code</td><td><code><?php echo htmlspecialchars($data['group']->code ?? ''); ?></code></td></tr>
-                            <tr><td class="text-bold">Nom</td><td><?php echo htmlspecialchars($data['group']->name ?? ''); ?></td></tr>
-                            <tr><td class="text-bold">Ordre</td><td><?php echo (int)($data['group']->group_order ?? 1); ?></td></tr>
-                            <?php if (!empty($data['group']->parent_group_name)): ?>
-                            <tr><td class="text-bold">Groupe parent</td><td><?php echo htmlspecialchars($data['group']->parent_group_name); ?></td></tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="cell-md-4">
-                <div class="p-3 border bd-default border-radius-4 mb-4 text-center">
-                    <div style="font-size:2em;font-weight:700;"><?php echo count($data['entries']); ?></div>
-                    <div class="text-muted">Equipes inscrites</div>
-                </div>
-            </div>
-        </div>
+        <?php
+        $group = $data['group'];
+        $infoRows = [
+            ['icon' => 'mif-tag', 'label' => $data['txt']['SYS_COL_CODE'] ?? 'SYS_COL_CODE', 'value' => !empty($data['isAdmin']) ? ($group->code ?? '') : ''],
+            ['icon' => 'mif-list-numbered', 'label' => $data['txt']['COMPETITION_LBL_ORDER'] ?? 'COMPETITION_LBL_ORDER', 'value' => (int)($group->group_order ?? 1)],
+            ['icon' => 'mif-layers', 'label' => $data['txt']['COMPETITION_LBL_PARENT_GROUP'] ?? 'COMPETITION_LBL_PARENT_GROUP', 'value' => $group->parent_group_name ?? ''],
+            ['icon' => 'mif-groups', 'label' => $data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'COMPETITION_EDITION_ENTRIES', 'value' => count($data['entries'])],
+        ];
+        $infoSummary = [($data['txt']['COMPETITION_EDITION_ENTRIES'] ?? 'COMPETITION_EDITION_ENTRIES') . ' : ' . count($data['entries'])];
+        require 'module/system/view/common/info_block.php';
+        ?>
 
         <!-- Classement du groupe -->
         <div class="row">

@@ -6,10 +6,12 @@ use Core\EntityController;
 class CompetitionEdition extends EntityController {
     private $editionModel;
     private $competitionModel;
+    private $categoryModel;
 
     public function __construct() {
         $this->editionModel     = $this->model('sport/CompetitionEdition');
         $this->competitionModel = $this->model('sport/Competition');
+        $this->categoryModel    = $this->model('sport/Category');
     }
 
     public function index($id = null, $action = null) {
@@ -70,6 +72,7 @@ class CompetitionEdition extends EntityController {
                 'competition_id'    => $competitionId,
                 'parent_edition_id' => !empty($_POST['parent_edition_id']) ? (int)$_POST['parent_edition_id'] : null,
                 'season_id'         => !empty($_POST['season_id'])         ? (int)$_POST['season_id']         : null,
+                'category_id'       => $this->categoryModel->idFromInput($_POST['category_id'] ?? null),
                 'edition_number'    => !empty($_POST['edition_number'])     ? (int)$_POST['edition_number']    : null,
                 'is_container'      => !empty($_POST['is_container'])       ? true                             : false,
                 'date_start'        => !empty($_POST['date_start'])         ? $_POST['date_start']             : null,
@@ -128,6 +131,7 @@ class CompetitionEdition extends EntityController {
             'subEditions'       => $subEditions,
             'allCompetitions'   => $allCompetitions,
             'allSeasons'        => $allSeasons,
+            'categories'        => $this->categoryModel->getAllCategories(),
             'parentCandidates'  => $parentCandidates,
             'preselectedCompetitionId'  => $preselectedCompetitionId,
             'preselectedParentEditionId' => $preselectedParentEditionId ?? null,

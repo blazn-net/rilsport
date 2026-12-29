@@ -70,38 +70,17 @@ $formConfig = [
             <?php endif; ?>
         </div>
 
-        <!-- Détails du Match (Blocs stylisés) -->
-        <div class="row">
-            <?php foreach ([
-                ['mif-calendar fg-blue', 'MATCH_LBL_DATE', !empty($item->match_date) ? date('d/m/Y H:i', strtotime($item->match_date)) : '—'],
-                ['mif-location fg-red', 'MATCH_LBL_VENUE', !empty($item->venue_name) ? $item->venue_name : '—'],
-                ['mif-organization fg-teal', 'MATCH_LBL_ROUND', !empty($item->round_name) ? $item->round_name : '—'],
-            ] as [$icon, $labelKey, $value]): ?>
-            <div class="cell-md-4 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="<?php echo $icon; ?> mr-1"></span> <?php echo htmlspecialchars($txt[$labelKey] ?? $labelKey); ?>
-                    </div>
-                    <div class="mt-1 text-bold" style="font-size: 16px; color: #1e293b;">
-                        <?php echo htmlspecialchars($value); ?>
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
-        </div>
-
-        <?php if (!empty($item->note)): ?>
-        <div class="mb-3">
-            <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                <div class="text-muted text-upper text-bold mb-1" style="font-size: 11px; letter-spacing: 0.5px;">
-                    <span class="mif-info fg-amber mr-1"></span> <?php echo $txt['MATCH_LBL_NOTE'] ?? 'MATCH_LBL_NOTE'; ?>
-                </div>
-                <div style="color: #334155; line-height: 1.5;">
-                    <?php echo nl2br(htmlspecialchars($item->note)); ?>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
+        <?php
+        $matchDate = !empty($item->match_date) ? date('d/m/Y H:i', strtotime($item->match_date)) : '';
+        $infoRows = [
+            ['icon' => 'mif-calendar', 'label' => $data['txt']['MATCH_LBL_DATE'] ?? 'MATCH_LBL_DATE', 'value' => $matchDate],
+            ['icon' => 'mif-location', 'label' => $data['txt']['MATCH_LBL_VENUE'] ?? 'MATCH_LBL_VENUE', 'value' => $item->venue_name ?? ''],
+            ['icon' => 'mif-organization', 'label' => $data['txt']['MATCH_LBL_ROUND'] ?? 'MATCH_LBL_ROUND', 'value' => $item->round_name ?? ''],
+            ['icon' => 'mif-file-text', 'label' => $data['txt']['MATCH_LBL_NOTE'] ?? 'MATCH_LBL_NOTE', 'value' => $item->note ?? ''],
+        ];
+        $infoSummary = [$matchDate, $item->venue_name ?? ''];
+        require 'module/system/view/common/info_block.php';
+        ?>
 
         <?php if ($isAdmin && ($isLocked || $item->has_stats)): ?>
         <!-- Admin : pourquoi le score ne se saisit pas ici -->
@@ -114,7 +93,7 @@ $formConfig = [
         <!-- Bloc Admin : Saisie rapide du score -->
         <div class="card mt-3 mb-3 p-3" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px;">
             <div class="text-bold fg-emerald mb-2" style="font-size: 14px;">
-                <span class="mif-scoreboard mr-1"></span> <?php echo $txt['MATCH_BTN_ENTER_SCORE'] ?? 'MATCH_BTN_ENTER_SCORE'; ?>
+                <span class="mif-pencil mr-1"></span> <?php echo $txt['MATCH_BTN_ENTER_SCORE'] ?? 'MATCH_BTN_ENTER_SCORE'; ?>
             </div>
             <form method="POST" action="<?php echo URLROOT; ?>/sport/match/score/<?php echo (int)$item->id; ?>" class="d-flex flex-row flex-wrap flex-align-end" style="gap: 12px;">
                 <?php echo \Core\Csrf::field(); ?>

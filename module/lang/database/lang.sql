@@ -139,10 +139,11 @@ CREATE TABLE IF NOT EXISTS t_lang_column_i18n (
 -- DONNÉES : langues initiales
 -- ============================================================
 
+-- Français publié ; anglais et espagnol en brouillon (statut conservé lors d'une ré-exécution).
 INSERT INTO t_lang_lang (lang_code, lang_name, lang_flag, status_id) VALUES
 ('fr', 'Français', 'fi-fr', 1),
-('en', 'English',  'fi-gb', 1),
-('es', 'Español',  'fi-es', 1)
+('en', 'English',  'fi-gb', 0),
+('es', 'Español',  'fi-es', 0)
 ON CONFLICT (lang_code) DO NOTHING;
 
 

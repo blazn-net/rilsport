@@ -25,11 +25,13 @@ class Team {
                    s.id AS sport_id,
                    s.name AS sport_name,
                    s.icon AS sport_icon,
+                   cat.text_code AS category_text_code,
                    ts.text_code AS status_text_code
             FROM t_sport_team t
             JOIN t_sport_section sec ON t.section_id = sec.id
             JOIN t_sport_club c ON sec.club_id = c.id
             JOIN t_sport_sport s ON sec.sport_id = s.id
+            LEFT JOIN t_sport_category   cat ON t.category_id = cat.id
             LEFT JOIN t_system_status     ts ON t.status_id = ts.id
             WHERE 1=1
         ";
@@ -84,6 +86,7 @@ class Team {
                    c.country_code AS club_country,
                    s.name AS sport_name,
                    s.icon AS sport_icon,
+                   cat.text_code AS category_text_code,
                    ts.text_code AS status_text_code,
                    u_c.username AS created_by_name,
                    u_m.username AS modified_by_name
@@ -91,6 +94,7 @@ class Team {
             JOIN t_sport_section sec ON t.section_id = sec.id
             JOIN t_sport_club c ON sec.club_id = c.id
             JOIN t_sport_sport s ON sec.sport_id = s.id
+            LEFT JOIN t_sport_category   cat ON t.category_id = cat.id
             LEFT JOIN t_system_status     ts ON t.status_id = ts.id
             LEFT JOIN t_user_user u_c ON t.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON t.modified_by = u_m.id
@@ -115,6 +119,7 @@ class Team {
                    c.country_code AS club_country,
                    s.name AS sport_name,
                    s.icon AS sport_icon,
+                   cat.text_code AS category_text_code,
                    ts.text_code AS status_text_code,
                    u_c.username AS created_by_name,
                    u_m.username AS modified_by_name
@@ -122,6 +127,7 @@ class Team {
             JOIN t_sport_section sec ON t.section_id = sec.id
             JOIN t_sport_club c ON sec.club_id = c.id
             JOIN t_sport_sport s ON sec.sport_id = s.id
+            LEFT JOIN t_sport_category   cat ON t.category_id = cat.id
             LEFT JOIN t_system_status     ts ON t.status_id = ts.id
             LEFT JOIN t_user_user u_c ON t.created_by = u_c.id
             LEFT JOIN t_user_user u_m ON t.modified_by = u_m.id
@@ -158,10 +164,10 @@ class Team {
     public function addTeam($data) {
         $this->db->query("
             INSERT INTO t_sport_team (
-                section_id, code, name, short_name, gender, category, level,
+                section_id, code, name, short_name, gender, category_id, level,
                 status_id, created_by, created_at
             ) VALUES (
-                :section_id, :code, :name, :short_name, :gender, :category, :level,
+                :section_id, :code, :name, :short_name, :gender, :category_id, :level,
                 :status_id, :created_by, CURRENT_TIMESTAMP
             ) RETURNING id
         ");
@@ -183,7 +189,7 @@ class Team {
                 name = :name,
                 short_name = :short_name,
                 gender = :gender,
-                category = :category,
+                category_id = :category_id,
                 level = :level,
                 status_id = :status_id,
                 modified_by = :modified_by,
@@ -253,7 +259,7 @@ class Team {
         $this->db->bind(':name', trim($data['name']));
         $this->db->bind(':short_name', !empty($data['short_name']) ? trim($data['short_name']) : null);
         $this->db->bind(':gender', !empty($data['gender']) ? trim($data['gender']) : 'M');
-        $this->db->bind(':category', !empty($data['category']) ? trim($data['category']) : 'Senior');
+        $this->db->bind(':category_id', !empty($data['category_id']) ? (int)$data['category_id'] : null);
         $this->db->bind(':level', !empty($data['level']) ? trim($data['level']) : 'National');
         $this->db->bind(':status_id', \Core\Status::fromInput($data['status_id'] ?? null));
     }

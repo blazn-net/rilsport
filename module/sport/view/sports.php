@@ -26,6 +26,7 @@ $listConfig = [
         ],
         [
             'field'       => 'icon',
+            'card' => 'media',
             'label'       => $data['txt']['SPORT_ICON'] ?? 'SPORT_ICON',
             'headerStyle' => 'width:60px;text-align:center;',
             'cellStyle'   => 'text-align:center;',
@@ -41,6 +42,7 @@ $listConfig = [
         ],
         [
             'field'     => 'name',
+            'card' => 'title',
             'label'     => $data['txt']['SPORT_NAME'] ?? 'SPORT_NAME',
             'type'      => 'link',
             'linkUrl'   => URLROOT . '/sport/sport/{code}',
@@ -48,6 +50,7 @@ $listConfig = [
         ],
         [
             'field' => 'description',
+            'card' => 'full',
             'label' => $data['txt']['SPORT_DESCRIPTION'] ?? 'SPORT_DESCRIPTION',
             'type'  => 'text',
         ],

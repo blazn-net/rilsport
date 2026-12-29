@@ -15,9 +15,10 @@ $formConfig = [
     'item'           => $user,
     'idField'        => 'id',
     'codeField'      => 'username',
+    'codeAdminOnly'  => false, // l'utilisateur voit son identifiant de connexion
     'nameField'      => 'displayName',
     'statusField'    => 'status_id',
-    'icon'           => 'mif-user',
+    'icon'           => 'mif-person',
     'viewTitle'      => 'Fiche de l\'utilisateur : ' . htmlspecialchars($user->displayName ?? ''),
     'editTitle'      => $data['txt']['USER_EDIT_USER_TITLE'] ?? 'USER_EDIT_USER_TITLE',
     'addTitle'       => $data['txt']['USER_ADD_USER_BTN'] ?? 'USER_ADD_USER_BTN',
@@ -25,73 +26,28 @@ $formConfig = [
     'editUrl'        => $userCodeOrId ? URLROOT . '/user/edit/' . $userCodeOrId : null,
     'cancelUrl'      => $userCodeOrId ? URLROOT . '/user/' . $userCodeOrId : $backUrl,
     'formAction'     => URLROOT . '/user' . (($data['mode'] === 'edit' && $userCodeOrId) ? '/edit/' . $userCodeOrId : ''),
-    'viewAvatarIcon' => 'mif-user',
+    'viewAvatarIcon' => 'mif-person',
 
     // ── Mode VIEW : Consultation pure (Zéro input, textes & badges) ───────────
     'viewContent' => function($item, $data) {
         $roles          = $item->roles ?? [];
         $availableRoles = $data['available_roles'] ?? [];
+        $roleLabels     = array_map(function ($roleId) use ($availableRoles, $data) {
+            $textCode = $availableRoles[$roleId]['text_code'] ?? $roleId;
+            return $data['txt'][$textCode] ?? $textCode;
+        }, is_array($roles) ? $roles : []);
+        $rolesText      = implode(', ', $roleLabels);
     ?>
-        <div class="row">
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-user mr-1 fg-primary"></span> <?php echo $data['txt']['USER_FIRSTNAME'] ?? 'USER_FIRSTNAME'; ?>
-                    </div>
-                    <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
-                        <?php echo !empty($item->prenom) ? htmlspecialchars($item->prenom) : '—'; ?>
-                    </div>
-                </div>
-            </div>
-
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-user mr-1 fg-primary"></span> <?php echo $data['txt']['USER_LASTNAME'] ?? 'USER_LASTNAME'; ?>
-                    </div>
-                    <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
-                        <?php echo !empty($item->nom) ? htmlspecialchars($item->nom) : '—'; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-mail mr-1 fg-orange"></span> <?php echo $data['txt']['USER_EMAIL'] ?? 'USER_EMAIL'; ?>
-                    </div>
-                    <div class="mt-2 text-bold" style="font-size: 16px; color: #1e293b;">
-                        <?php echo !empty($item->email) ? htmlspecialchars($item->email) : '—'; ?>
-                    </div>
-                </div>
-            </div>
-
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="text-muted text-upper text-bold" style="font-size: 11px; letter-spacing: 0.5px;">
-                        <span class="mif-badge mr-1 fg-emerald"></span> <?php echo $data['txt']['USER_ROLE'] ?? 'USER_ROLE'; ?>
-                    </div>
-                    <div class="mt-2 d-flex flex-wrap" style="gap: 5px;">
-                        <?php if (!empty($roles) && is_array($roles)): ?>
-                            <?php foreach ($roles as $roleId): ?>
-                                <?php 
-                                    $badgeCode = $availableRoles[$roleId]['badge_code'] ?? 'primary';
-                                    $textCode  = $availableRoles[$roleId]['text_code'] ?? $roleId;
-                                    $roleLabel = $data['txt'][$textCode] ?? $textCode;
-                                ?>
-                                <span class="badge <?php echo htmlspecialchars($badgeCode); ?> p-2" style="font-size: 13px;">
-                                    <?php echo htmlspecialchars($roleLabel); ?>
-                                </span>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <span class="badge primary p-2" style="font-size: 13px;">—</span>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <?php
+        $infoRows = [
+            ['icon' => 'mif-person', 'label' => $data['txt']['USER_FIRSTNAME'] ?? 'USER_FIRSTNAME', 'value' => $item->prenom ?? ''],
+            ['icon' => 'mif-person', 'label' => $data['txt']['USER_LASTNAME'] ?? 'USER_LASTNAME', 'value' => $item->nom ?? ''],
+            ['icon' => 'mif-mail', 'label' => $data['txt']['USER_EMAIL'] ?? 'USER_EMAIL', 'value' => $item->email ?? ''],
+            ['icon' => 'mif-person-card', 'label' => $data['txt']['USER_ROLE'] ?? 'USER_ROLE', 'value' => $rolesText],
+        ];
+        $infoSummary = [$rolesText, $item->email ?? ''];
+        require 'module/system/view/common/info_block.php';
+        ?>
     <?php },
 
     // ── Mode EDIT / ADD : Formulaire interactif ──────────────────────────────

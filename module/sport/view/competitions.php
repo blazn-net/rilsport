@@ -67,6 +67,18 @@ $renderType = function ($val, $row, $data) {
     return '<span class="badge inline bg-dark fg-white">' . htmlspecialchars($label) . '</span>';
 };
 
+// ── Render Zones : les 3 premières, puis le nombre restant (liste complète au survol) ──
+$renderZones = function ($val) {
+    if (empty($val)) {
+        return '';
+    }
+    [$text, $rest] = \Module\Sport\Model\Competition::shortZones($val);
+    return '<span class="cell-wrap" title="' . htmlspecialchars($val) . '">'
+         . htmlspecialchars($text)
+         . ($rest > 0 ? ' <span class="badge inline secondary">+' . $rest . '</span>' : '')
+         . '</span>';
+};
+
 // ── Config template ───────────────────────────────────────────────────────────
 $listConfig = [
     'title'             => $data['txt']['COMPETITION_COMPETITIONS_MGT'] ?? 'COMPETITION_COMPETITIONS_MGT',
@@ -88,6 +100,7 @@ $listConfig = [
         ],
         [
             'field'       => 'logo',
+            'card' => 'media',
             'label'       => $data['txt']['SYS_COL_LOGO'] ?? 'SYS_COL_LOGO',
             'render'      => $renderCompLogo,
             'headerStyle' => 'width:60px;text-align:center;',
@@ -100,23 +113,27 @@ $listConfig = [
         ],
         [
             'field'  => 'name',
+            'card' => 'title',
             'label'  => $data['txt']['COMPETITION_TABLE_NAME'] ?? 'COMPETITION_TABLE_NAME',
             'render' => $renderCompName,
         ],
         [
             'field' => 'sport_name',
+            'card' => 'info',
             'label' => $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT',
             'type'  => 'text',
         ],
         [
             'field'  => 'type_text_code',
+            'card' => 'info',
             'label'  => $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE',
             'render' => $renderType,
         ],
         [
-            'field' => 'country_name',
-            'label' => $data['txt']['COMPETITION_COUNTRY'] ?? 'COMPETITION_COUNTRY',
-            'type'  => 'text',
+            'field' => 'zone_names',
+            'card' => 'full',
+            'label' => $data['txt']['COMPETITION_LBL_ZONES'] ?? 'COMPETITION_LBL_ZONES',
+            'render' => $renderZones,
         ],
         [
             'field'       => 'editions_count',

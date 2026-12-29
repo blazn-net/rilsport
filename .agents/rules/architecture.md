@@ -33,7 +33,7 @@ Tout module sous `module/[nom]/` comprend :
 - **Règle de parité absolue List vs Entity** : Les champs, colonnes et informations visibles ou masqués selon les privilèges de l'utilisateur (visiteur vs administrateur) doivent être **rigoureusement identiques** entre la page List et la page Entity.
 - **Identifiant technique (`id` / `#`)** : Les identifiants techniques internes ne doivent être visibles **que pour les administrateurs** (`!empty($data['isAdmin'])`) :
   - Sur les pages **List**, la colonne `#` (`id`) est masquée pour les visiteurs et non-administrateurs (géré automatiquement par `list_template.php`).
-  - Sur les pages **Entity**, l'ID technique est masqué pour les visiteurs (qui n'utilisent que le code métier et le nom) et visible uniquement pour les administrateurs dans l'en-tête.
+  - Sur les pages **Entity**, l'ID technique et le code métier sont masqués pour les visiteurs (qui ne voient que le nom ; le code reste dans l'URL) et visibles uniquement pour les administrateurs. Même règle sur les pages **List** (colonnes de type `code`). Exception : l'identifiant de connexion sur la fiche utilisateur.
 - **Statut (`status_id`)** : Les statuts des entités ne doivent être visibles **que pour les administrateurs** (`!empty($data['isAdmin'])`), sauf exceptions métier dûment justifiées :
   - Sur les pages **List**, la colonne "Statut" est masquée pour les visiteurs et non-administrateurs.
   - Sur les pages **Entity**, le badge de statut dans l'en-tête (mode View) et le champ statut (mode Edit) sont masqués pour les non-administrateurs et visibles **uniquement pour les administrateurs**.
@@ -52,8 +52,8 @@ Tout module sous `module/[nom]/` comprend :
 ## 6. Mobile First (Point [20260908-2319]) — Viewport étroit ≤ 414px
 - Tout écran (`List`, `View`, `Form`) est conçu et testé en priorité sur mobile (viewport ≤ 414px).
 - **Boutons avec icône seule** : Sur mobile (≤ 414px), les boutons masquent leur texte (classe `.btn-text` masquée en CSS) et n'affichent que leur icône dans un carré ergonomique (36×36px) avec infobulle `title`.
-- **Tableaux avec ascenseur horizontal** : Les données s'affichent sous forme de tableau. Si les colonnes dépassent la largeur mobile, un ascenseur horizontal est obligatoire (via `data-horizontal-scroll="true"`, `.table-container` stylisé, et contrôles interactifs `.table-scroll-controls` avec boutons `[ ◄ ]` / `[ ► ]`).
-- **Isolation du défilement** : Seul le tableau (`.table-container`) défile horizontalement. Le conteneur principal (`main`), le titre, le filtre de recherche et la pagination restent fixes à 100% de largeur.
+- **Listes en cartes** (largeur ≤ 768px, ou hauteur ≤ 500px : téléphone en paysage) : sur les pages List, chaque ligne devient une carte entièrement cliquable, sans défilement horizontal. Chaque colonne utile déclare sa place avec la clé `card` (`media`, `title`, `info`, `full`) dans `$listConfig['columns']` ; les autres sont masquées sur mobile. Filtres repliés à l'ouverture. Styles `.list-cards` dans `style.css`.
+- **Tableaux qui restent des tableaux** (classement, tableaux des fiches) : réduits aux colonnes qui tiennent à l'écran. Le défilement horizontal du seul tableau reste un dernier recours, jamais celui de la page.
 - Zéro débordement horizontal global (`main { overflow-x: hidden !important; }`).
 - Cibles tactiles ≥ 44px, volet `NavView` replié en hamburger sur mobile.
 

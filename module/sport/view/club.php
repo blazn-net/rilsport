@@ -16,13 +16,12 @@ $hasValidLogo   = ($logoUrl && $logoPath && file_exists($logoPath));
 $clubPrimaryColor = (!empty($club->primary_color) && strtolower($club->primary_color) !== '#ffffff' && strtolower($club->primary_color) !== '#fff') 
     ? htmlspecialchars($club->primary_color) : '#0072c6';
 
-$avatarHtml = '<div style="width: 56px; height: 56px; min-width: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ' . $clubPrimaryColor . '; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.15); border: 2px solid #fff; overflow: hidden;">';
+// Logo entier dans un cadre carré ; sans logo, icône dans un rond
 if ($hasValidLogo) {
-    $avatarHtml .= '<img src="' . htmlspecialchars($logoUrl) . '" alt="Logo" style="width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px;">';
+    $avatarHtml = '<div class="entity-logo"><img src="' . htmlspecialchars($logoUrl) . '" alt="Logo"></div>';
 } else {
-    $avatarHtml .= '<span class="mif-security mif-2x"></span>';
+    $avatarHtml = '<div style="width: 56px; height: 56px; min-width: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ' . $clubPrimaryColor . '; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.15);"><span class="mif-security mif-2x"></span></div>';
 }
-$avatarHtml .= '</div>';
 
 $formConfig = [
     'mode'           => $data['mode'] ?? 'view',
@@ -41,83 +40,52 @@ $formConfig = [
 
     // Contenu spécifique du mode View (Consultation pure, zéro input)
     'viewContent' => function($item, $data) use ($sections, $logoUrl, $hasValidLogo) { ?>
-        <div class="row">
-            <!-- Colonne gauche : Carte d'identité et Ancrage -->
-            <div class="cell-md-5 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                        <span class="mif-location fg-crimson mr-1"></span> Coordonnées & Localisation
-                    </h5>
-                    
-                    <p class="mb-2"><strong>Ville :</strong> <?php echo htmlspecialchars($item->city_name ?? ''); ?> (<?php echo htmlspecialchars($item->country_name ?? $item->country_code ?? ''); ?>)</p>
-                    <?php if (!empty($item->postal_code)): ?>
-                        <p class="mb-2"><strong>Code postal :</strong> <?php echo htmlspecialchars($item->postal_code); ?></p>
-                    <?php endif; ?>
-                    <?php if (!empty($item->address)): ?>
-                        <p class="mb-2"><strong>Adresse :</strong> <?php echo htmlspecialchars($item->address); ?></p>
-                    <?php endif; ?>
-                    <?php if (!empty($item->foundation_year)): ?>
-                        <p class="mb-2"><strong>Fondation :</strong> <?php echo htmlspecialchars($item->foundation_year); ?></p>
-                    <?php endif; ?>
+        <?php
+        $country  = $item->country_name ?? $item->country_code ?? '';
+        $location = trim(($item->city_name ?? '') . ($country !== '' ? ' (' . $country . ')' : ''));
+        $website  = $item->website ?? '';
+        $infoRows = [
+            ['icon' => 'mif-location', 'label' => $data['txt']['CLUB_TABLE_LOCATION'] ?? 'CLUB_TABLE_LOCATION', 'value' => $location],
+            ['icon' => 'mif-map2', 'label' => $data['txt']['CLUB_POSTAL_CODE'] ?? 'CLUB_POSTAL_CODE', 'value' => $item->postal_code ?? ''],
+            ['icon' => 'mif-home', 'label' => $data['txt']['CLUB_ADDRESS'] ?? 'CLUB_ADDRESS', 'value' => $item->address ?? ''],
+            ['icon' => 'mif-calendar', 'label' => $data['txt']['CLUB_FOUNDATION'] ?? 'CLUB_FOUNDATION', 'value' => $item->foundation_year ?? ''],
+            ['icon' => 'mif-link', 'label' => $data['txt']['CLUB_WEBSITE'] ?? 'CLUB_WEBSITE', 'value' => $website, 'url' => preg_match('#^https?://#i', $website) ? $website : null],
+            ['icon' => 'mif-mail', 'label' => $data['txt']['CLUB_EMAIL'] ?? 'CLUB_EMAIL', 'value' => $item->email ?? '', 'url' => !empty($item->email) ? 'mailto:' . $item->email : null],
+            ['icon' => 'mif-phone', 'label' => $data['txt']['CLUB_PHONE'] ?? 'CLUB_PHONE', 'value' => $item->phone ?? ''],
+            ['icon' => 'mif-file-text', 'label' => $data['txt']['CLUB_DESCRIPTION'] ?? 'CLUB_DESCRIPTION', 'value' => $item->description ?? ''],
+        ];
+        $infoSummary = [$location, implode(', ', array_unique(array_column($sections, 'sport_name')))];
+        require 'module/system/view/common/info_block.php';
+        ?>
 
-                    <?php if (!empty($item->website) || !empty($item->email) || !empty($item->phone)): ?>
-                        <hr class="thin my-3">
-                        <h6 class="text-bold mb-2" style="font-size: 13px; color: #475569;">
-                            <span class="mif-contacts mr-1"></span> Contact & Web
-                        </h6>
-                        <?php if (!empty($item->website)): ?>
-                            <p class="mb-1"><span class="mif-link mr-1"></span><a href="<?php echo htmlspecialchars($item->website); ?>" target="_blank" rel="noopener"><?php echo htmlspecialchars($item->website); ?></a></p>
-                        <?php endif; ?>
-                        <?php if (!empty($item->email)): ?>
-                            <p class="mb-1"><span class="mif-envelop mr-1"></span><a href="mailto:<?php echo htmlspecialchars($item->email); ?>"><?php echo htmlspecialchars($item->email); ?></a></p>
-                        <?php endif; ?>
-                        <?php if (!empty($item->phone)): ?>
-                            <p class="mb-1"><span class="mif-phone mr-1"></span><?php echo htmlspecialchars($item->phone); ?></p>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </div>
+        <!-- Sections sportives -->
+        <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+            <div class="d-flex flex-justify-between flex-align-center mb-3">
+                <h5 class="text-bold mb-0" style="font-size: 14px; color: #475569;">
+                    <span class="mif-trophy mr-1"></span> Sections & Disciplines sportives
+                </h5>
+                <span class="badge secondary"><?php echo count($sections); ?> discipline(s)</span>
             </div>
 
-            <!-- Colonne droite : Présentation & Sections sportives -->
-            <div class="cell-md-7 mb-3">
-                <?php if (!empty($item->description)): ?>
-                    <div class="p-3 mb-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                        <h5 class="text-bold mb-2" style="font-size: 14px; color: #475569;">
-                            <span class="mif-file-text mr-1"></span> Présentation & Histoire
-                        </h5>
-                        <p class="mb-0" style="white-space: pre-line;"><?php echo htmlspecialchars($item->description); ?></p>
-                    </div>
-                <?php endif; ?>
-
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <div class="d-flex flex-justify-between flex-align-center mb-3">
-                        <h5 class="text-bold mb-0" style="font-size: 14px; color: #475569;">
-                            <span class="mif-trophy mr-1"></span> Sections & Disciplines sportives
-                        </h5>
-                        <span class="badge secondary"><?php echo count($sections); ?> discipline(s)</span>
-                    </div>
-
-                    <?php if (!empty($sections)): ?>
-                        <div class="row">
-                            <?php foreach ($sections as $sec): ?>
-                                <div class="cell-md-6 mb-2">
-                                    <div class="p-2 border bd-default border-radius-4 d-flex flex-align-center bg-white">
-                                        <span class="<?php echo !empty($sec['sport_icon']) ? htmlspecialchars($sec['sport_icon']) : 'mif-trophy'; ?> mif-2x fg-primary mr-2"></span>
-                                        <div>
-                                            <strong class="d-block" style="font-size: 13px;"><?php echo htmlspecialchars($sec['name']); ?></strong>
-                                            <small class="fg-gray">Sport : <?php echo htmlspecialchars($sec['sport_name']); ?></small>
-                                        </div>
-                                    </div>
+            <?php if (!empty($sections)): ?>
+                <div class="row">
+                    <?php foreach ($sections as $sec): ?>
+                        <div class="cell-md-6 mb-2">
+                            <div class="p-2 border bd-default border-radius-4 d-flex flex-align-center bg-white">
+                                <span class="<?php echo !empty($sec['sport_icon']) ? htmlspecialchars($sec['sport_icon']) : 'mif-trophy'; ?> mif-2x fg-primary mr-2"></span>
+                                <div>
+                                    <strong class="d-block" style="font-size: 13px;"><?php echo htmlspecialchars($sec['name']); ?></strong>
+                                    <small class="fg-gray">Sport : <?php echo htmlspecialchars($sec['sport_name']); ?></small>
                                 </div>
-                            <?php endforeach; ?>
+                            </div>
                         </div>
-                    <?php else: ?>
-                        <div class="remark info mb-0">
-                            Ce club ne possède aucune section sportive enregistrée pour le moment.
-                        </div>
-                    <?php endif; ?>
+                    <?php endforeach; ?>
                 </div>
-            </div>
+            <?php else: ?>
+                <div class="remark info mb-0">
+                    Ce club ne possède aucune section sportive enregistrée pour le moment.
+                </div>
+            <?php endif; ?>
         </div>
     <?php },
 

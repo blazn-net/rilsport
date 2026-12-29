@@ -14,7 +14,7 @@ class ErrorPage {
      * Icône Metro UI et clé du titre selon le code HTTP.
      */
     private const PAGES = [
-        403 => ['icon' => 'mif-blocked', 'title' => 'SYS_ERR_TITLE_403'],
+        403 => ['icon' => 'mif-block', 'title' => 'SYS_ERR_TITLE_403'],
         404 => ['icon' => 'mif-search',  'title' => 'SYS_ERR_TITLE_404'],
     ];
 

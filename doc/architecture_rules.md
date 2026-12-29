@@ -101,8 +101,8 @@ Sur le tableau d'une page List :
 ### E. Mobile First (Point [20260908-2319]) — Viewport étroit ≤ 414px
 - **Priorité absolue au mobile** : Tout écran (List, View, Form) doit être conçu, testé et utilisable en priorité sur écran mobile étroit (≤ 414px) avant le desktop.
 - **Boutons avec icône seule** : Sur écran mobile (≤ 414px), les boutons masquent leur texte (via `.btn-text` masqué en CSS) et n'affichent que leur icône dans un format carré ergonomique (36×36px) avec infobulle `title`.
-- **Tableaux avec ascenseur horizontal** : Les données restent sous forme de tableau. Si les colonnes dépassent la largeur mobile, un ascenseur horizontal est obligatoire (via `data-horizontal-scroll="true"`, styles sur `.table-container` et contrôles tactiles interactifs `.table-scroll-controls` avec boutons `[ ◄ ]` / `[ ► ]`).
-- **Isolation du défilement** : Seul le tableau (`.table-container`) défile horizontalement. Le conteneur principal (`main`), le titre, le champ de recherche et la pagination restent fixes à 100% de la largeur.
+- **Listes en cartes** (largeur ≤ 768px, ou hauteur ≤ 500px : téléphone en paysage) : sur les pages List, chaque ligne devient une carte entièrement cliquable, sans défilement horizontal. Chaque colonne utile déclare sa place avec la clé `card` (`media`, `title`, `info`, `full`) dans `$listConfig['columns']` ; les autres sont masquées sur mobile. Filtres repliés à l'ouverture. Styles `.list-cards` dans `style.css`.
+- **Tableaux qui restent des tableaux** (classement, tableaux des fiches) : réduits aux colonnes qui tiennent à l'écran. Le défilement horizontal du seul tableau reste un dernier recours, jamais celui de la page.
 - **Aucun scroll horizontal parasite sur la page** : La page globale ne doit présenter aucun débordement horizontal (`main { overflow-x: hidden !important; }`).
 - **Ergonomie tactile** : Les boutons, sélecteurs et liens doivent offrir une zone de frappe confortable (hauteur minimale de 36px à 44px).
 - **Navigation mobile** : Le volet latéral NavView doit se replier en menu hamburger et se fermer automatiquement au clic en dehors.

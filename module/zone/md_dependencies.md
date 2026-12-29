@@ -26,6 +26,8 @@
 - **Monde → Continents → Pays** : **pré-seedés** dans ce fichier SQL. `children_loaded = TRUE` pour Monde et Continents.
 - **Continents** : Continents officiels GeoNames avec leur `geonames_id` (Afrique, Amérique du Nord, Amérique du Sud, Antarctique, Asie, Europe, Océanie). Chaque zone possède désormais un `geonames_id` officiel GeoNames.
 - **Pays** : 193 membres ONU pré-seedés. Chaque pays possède son `geonames_id` GeoNames officiel pour le lazy-loading des sous-niveaux (Amérique du Nord : 23, Amérique du Sud : 12, Afrique : 54, Asie : 47, Europe : 44, Océanie : 13).
+- **France** : 13 régions et 13 départements d'Occitanie **pré-seedés** (pas d'import GeoNames).
+- **Statuts à la création** : valides pour Monde, Europe, France, Occitanie et 8 départements (09, 12, 31, 32, 46, 65, 81, 82) ; brouillon pour tout le reste.
 - **Admin1 (régions/états)** : lazy-loaded depuis l'API GeoNames au premier clic.
 - **Admin2 (départements/provinces)** : lazy-loaded depuis l'API GeoNames au premier clic.
 - **Villes** : chargées à la demande dans `t_zone_city` (hors treeview principal).

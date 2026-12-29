@@ -1,6 +1,12 @@
 Options -MultiViews
 RewriteEngine On
 
+# Interdire l'accès web aux fichiers internes : documentation, scripts SQL, configuration,
+# fichiers et dossiers cachés (.git, .agents...), sauf .well-known (certificats HTTPS)
+RewriteRule \.(md|sql)$ - [F,NC]
+RewriteRule ^(config|database)(/|$) - [F,NC]
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F,NC]
+
 # Si la requête n'est pas un fichier existant ou un répertoire
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f

@@ -53,7 +53,7 @@ $formConfig = [
                     </span>
                 <?php else: ?>
                     <span class="badge info" title="Calcul automatique à partir des matchs">
-                        <span class="mif-sync"></span> Calcul automatique
+                        <span class="mif-refresh"></span> Calcul automatique
                     </span>
                 <?php endif; ?>
             </div>

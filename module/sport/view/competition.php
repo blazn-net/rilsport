@@ -8,17 +8,20 @@ $comp = $data['competition'] ?? null;
 $editions = $data['editions'] ?? [];
 $allSports = $data['allSports'] ?? [];
 $allTypes = $data['allTypes'] ?? [];
-$countries = $data['countries'] ?? [];
+$zoneIds = $data['zoneIds'] ?? [];
+$zonesByType = [];
+foreach ($data['zones'] ?? [] as $zone) {
+    $zonesByType[$zone['type_name']][] = $zone;
+}
 
 $logoUrl = (!empty($comp->logo)) ? URLROOT . '/' . ltrim($comp->logo, '/') : null;
 
-$avatarHtml = '<div style="width: 56px; height: 56px; min-width: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #0072c6; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.15); border: 2px solid #fff; overflow: hidden;">';
+// Logo entier dans un cadre carré ; sans logo, icône dans un rond
 if ($logoUrl) {
-    $avatarHtml .= '<img src="' . htmlspecialchars($logoUrl) . '" alt="Logo" style="width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px;">';
+    $avatarHtml = '<div class="entity-logo"><img src="' . htmlspecialchars($logoUrl) . '" alt="Logo"></div>';
 } else {
-    $avatarHtml .= '<span class="mif-trophy mif-2x"></span>';
+    $avatarHtml = '<div style="width: 56px; height: 56px; min-width: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #0072c6; color: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.15);"><span class="mif-trophy mif-2x"></span></div>';
 }
-$avatarHtml .= '</div>';
 
 $formConfig = [
     'mode' => $data['mode'] ?? 'view',
@@ -37,43 +40,19 @@ $formConfig = [
 
     // Contenu spécifique du mode View (Consultation pure)
     'viewContent' => function ($item, $data) use ($editions) { ?>
-    <div class="row">
-        <div class="cell-md-6 mb-3">
-            <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                    <span class="mif-info mr-1"></span> Caractéristiques
-                </h5>
-
-                <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT'; ?> :</strong>
-                    <?php echo htmlspecialchars($item->sport_name ?? ''); ?></p>
-                <p class="mb-2">
-                    <strong><?php echo $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE'; ?> :</strong>
-                    <span class="badge inline bg-dark fg-white ml-1">
-                        <?php echo htmlspecialchars($data['txt'][$item->type_text_code ?? ''] ?? ($item->type_text_code ?? '')); ?>
-                    </span>
-                </p>
-                <?php if (!empty($item->country_name)): ?>
-                    <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_COUNTRY'] ?? 'COMPETITION_COUNTRY'; ?> :</strong>
-                        <?php echo htmlspecialchars($item->country_name); ?></p>
-                <?php endif; ?>
-                <?php if (!empty($item->acronym)): ?>
-                    <p class="mb-2"><strong><?php echo $data['txt']['COMPETITION_ACRONYM'] ?? 'COMPETITION_ACRONYM'; ?> :</strong>
-                        <?php echo htmlspecialchars($item->acronym); ?></p>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <div class="cell-md-6 mb-3">
-            <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; min-height: 100%;">
-                <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                    <span class="mif-file-text mr-1"></span> Description
-                </h5>
-                <p class="mb-0" style="white-space: pre-line;">
-                    <?php echo !empty($item->description) ? htmlspecialchars($item->description) : '<em class="text-muted">Aucune description renseignée.</em>'; ?>
-                </p>
-            </div>
-        </div>
-    </div>
+    <?php
+    $typeLabel = $data['txt'][$item->type_text_code ?? ''] ?? ($item->type_text_code ?? '');
+    [$zonesText, $zonesRest] = \Module\Sport\Model\Competition::shortZones($item->zone_names ?? '');
+    $infoRows = [
+        ['icon' => 'mif-trophy', 'label' => $data['txt']['COMPETITION_SPORT'] ?? 'COMPETITION_SPORT', 'value' => $item->sport_name ?? ''],
+        ['icon' => 'mif-filter-list', 'label' => $data['txt']['COMPETITION_TYPE'] ?? 'COMPETITION_TYPE', 'value' => $typeLabel],
+        ['icon' => 'mif-tag', 'label' => $data['txt']['COMPETITION_ACRONYM'] ?? 'COMPETITION_ACRONYM', 'value' => $item->acronym ?? ''],
+        ['icon' => 'mif-location', 'label' => $data['txt']['COMPETITION_LBL_ZONES'] ?? 'COMPETITION_LBL_ZONES', 'value' => $item->zone_names ?? ''],
+        ['icon' => 'mif-file-text', 'label' => $data['txt']['COMPETITION_DESCRIPTION'] ?? 'COMPETITION_DESCRIPTION', 'value' => $item->description ?? ''],
+    ];
+    $infoSummary = [$typeLabel, $item->sport_name ?? '', $zonesText . ($zonesRest > 0 ? ' +' . $zonesRest : '')];
+    require 'module/system/view/common/info_block.php';
+    ?>
 
     <!-- Tableau des Éditions -->
     <div class="mt-4">
@@ -146,7 +125,7 @@ $formConfig = [
 <?php },
 
     // Contenu spécifique du mode Edit / Add (Formulaire interactif)
-    'formContent' => function ($item, $data, $mode) use ($allSports, $allTypes, $countries, $logoUrl) { ?>
+    'formContent' => function ($item, $data, $mode) use ($allSports, $allTypes, $zonesByType, $zoneIds, $logoUrl) { ?>
     <div class="row">
         <div class="cell-md-8">
             <div class="form-group mb-3">
@@ -205,15 +184,17 @@ $formConfig = [
             </div>
 
             <div class="form-group mb-3">
-                <label class="text-bold"><?php echo $data['txt']['COMPETITION_COUNTRY'] ?? 'COMPETITION_COUNTRY'; ?></label>
-                <select name="country_code" data-role="select">
-                    <option value="">-- International / Aucun --</option>
-                    <?php foreach ($countries as $c): ?>
-                        <option value="<?php echo htmlspecialchars($c['country_code']); ?>" <?php echo (isset($item->country_code) && $item->country_code === $c['country_code']) ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($c['name']); ?> (<?php echo htmlspecialchars($c['country_code']); ?>)
-                        </option>
+                <label class="text-bold"><?php echo $data['txt']['COMPETITION_LBL_ZONES'] ?? 'COMPETITION_LBL_ZONES'; ?></label>
+                <select name="zone_ids[]" data-role="select" multiple data-filter="true" data-show-group-name="true">
+                    <?php foreach ($zonesByType as $typeName => $zones): ?>
+                        <optgroup label="<?php echo htmlspecialchars($typeName); ?>">
+                            <?php foreach ($zones as $zone): ?>
+                                <option value="<?php echo (int) $zone['id']; ?>" <?php echo in_array((int) $zone['id'], $zoneIds, true) ? 'selected' : ''; ?>><?php echo htmlspecialchars($zone['name']); ?></option>
+                            <?php endforeach; ?>
+                        </optgroup>
                     <?php endforeach; ?>
                 </select>
+                <small class="text-muted d-block mt-1"><?php echo $data['txt']['COMPETITION_MSG_ZONES_HELP'] ?? 'COMPETITION_MSG_ZONES_HELP'; ?></small>
             </div>
 
             <div class="form-group mb-3">

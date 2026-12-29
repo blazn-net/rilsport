@@ -137,6 +137,8 @@ Tous les scripts `.sql` doivent être **entièrement ré-entrants** : ils doiven
 
 Chaque module contient un fichier `module/[module]/md_dependencies.md` qui liste les prérequis et l'ordre d'exécution.
 
+`database/install.sql` (installation complète sur une base vierge) est généré à partir de ces scripts : après toute modification d'un script de module, lancer `php database/build_install.php`. Un nouveau module s'ajoute à la liste de ce générateur.
+
 L'ordre standard dans un fichier `[module].sql` est :
 1. Enregistrement éventuel dans `t_system_module` et `t_system_module_i18n`.
 2. Schéma des tables de statuts (`t_[module]_[objet]_status`).

@@ -29,7 +29,7 @@ Les directives complètes sont détaillées dans le dossier [doc/](file:///c:/wa
   - **Formulaire (`Edit` / `Add`)** : Éléments interactifs réservés aux utilisateurs avec privilèges d'édition (Admins).
 - **Règle de Parité Stricte de Visibilité (List vs Entity)** :
   - Les champs, colonnes et informations visibles ou non visibles doivent être **strictement identiques** entre la page List et la page Entity pour chaque profil d'utilisateur (visiteurs vs administrateurs).
-  - **Identifiant technique (`id` / `#`)** : La colonne `#` (`id`) sur la page List ET la mention de l'ID technique sur la fiche Entity (mode View) sont visibles **uniquement pour les administrateurs** (`!empty($isAdmin)`), totalement masqués pour les non-admins (qui n'identifient les entités que par leur code métier et leur nom).
+  - **Identifiant technique (`id` / `#`)** : La colonne `#` (`id`) sur la page List ET la mention de l'ID technique sur la fiche Entity (mode View) sont visibles **uniquement pour les administrateurs** (`!empty($isAdmin)`), totalement masqués pour les non-admins. Même règle pour le **code métier** (colonnes de type `code`, code sur la fiche) : les non-admins ne voient que le nom.
   - **Statut (`status_id`)** : La colonne « Statut » sur la page List ET le badge « Statut » dans l'en-tête de la fiche Entity (mode View) sont visibles **uniquement pour les administrateurs** (`!empty($isAdmin)`), totalement masqués pour les non-admins sur les deux pages.
   - **Actions & Modification** : Le bouton « + Ajouter » et la colonne « Actions » sur la page List, ainsi que le bouton « Modifier » et l'accès aux formulaires interactifs (`Edit` / `Add`) sur la page Entity, sont réservés **uniquement aux administrateurs**.
   - **Données métier** : Tout champ ou donnée restreinte aux administrateurs sur la page List doit l'être également sur la page Entity (et inversement). Zéro fuite d'information d'administration vers les visiteurs sur la fiche Entity.
@@ -49,8 +49,8 @@ Les directives complètes sont détaillées dans le dossier [doc/](file:///c:/wa
   - **Mode Edit / Add (Formulaire)** : Formulaire dans une card réservé aux administrateurs, champ Code `readonly` en mode édition, validation stricte, boutons de pied Enregistrer/Mettre à jour (vert `button success`, `mif-floppy-disk`) et Annuler (neutre `button secondary`, `mif-cancel`).
 - **Règles Mobile First (Point [20260908-2319]) — Viewport étroit ≤ 414px** :
   - **Boutons avec icône seule** : Sur mobile (≤ 414px), les boutons n'affichent **que leur icône** (pas de texte, classe `.btn-text` masquée), format carré ergonomique 36×36px avec infobulle `title`.
-  - **Tableaux avec ascenseur horizontal** : Les données restent sous forme de tableau. Si les colonnes dépassent la largeur mobile, un ascenseur horizontal est obligatoire (via `data-horizontal-scroll="true"` sur la table, styles sur `.table-container`, et contrôles `.table-scroll-controls` avec boutons `[ ◄ ]` / `[ ► ]`).
-  - **Isolation du défilement** : Seul le tableau (`.table-container`) défile horizontalement ; la carte (`main`), la barre de recherche et la pagination restent fixes à 100% de largeur.
+  - **Listes en cartes** (largeur ≤ 768px, ou hauteur ≤ 500px : téléphone en paysage) : sur les pages List, chaque ligne devient une carte entièrement cliquable, sans défilement horizontal. Chaque colonne utile déclare sa place avec la clé `card` (`media`, `title`, `info`, `full`) dans `$listConfig['columns']` ; les autres sont masquées sur mobile. Filtres repliés à l'ouverture. Styles `.list-cards` dans `style.css`.
+  - **Tableaux qui restent des tableaux** (classement, tableaux des fiches) : réduits aux colonnes qui tiennent à l'écran. Le défilement horizontal du seul tableau reste un dernier recours, jamais celui de la page.
   - Zéro débordement horizontal global sur la page (`main { overflow-x: hidden !important; }`).
   - Cibles tactiles ≥ 44px, volet `NavView` replié en hamburger et fermeture au tap extérieur.
 

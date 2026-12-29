@@ -79,6 +79,13 @@ main p {
      > .table-bottominfo / pagination (reste fixe à 100% largeur)
 */
 
+/* Cellule au texte long : largeur limitée et retour à la ligne */
+.table .cell-wrap {
+    display: inline-block;
+    max-width: 260px;
+    white-space: normal;
+}
+
 /* Zone défilante du tableau : prend tout l'espace vertical restant dans main.list-page */
 .table-scroll-wrapper {
     width: 100% !important;
@@ -272,6 +279,311 @@ table[data-role="table"] {
         margin-right: 0 !important;
         font-size: 1.1rem !important;
     }
+}
+
+/* ==========================================================================
+   Listes en cartes : écran étroit (768px au plus) ou peu haut (500px au plus,
+   téléphone en paysage). Même condition dans list_template.php (filtres repliés).
+   Le tableau de list_template.php s'affiche en cartes, sans défilement horizontal.
+   Classes lc-* : clé 'card' des colonnes ; une cellule sans classe lc-* est masquée.
+   ========================================================================== */
+.list-sort {
+    display: none;
+}
+@media screen and (max-width: 768px), screen and (max-height: 500px) {
+
+    /* Menu « Trier par » */
+    .list-sort {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    .list-sort select {
+        flex: 1;
+        min-width: 0;
+        max-width: 320px;
+        height: 44px;
+        padding: 0 12px;
+        font-size: 16px;
+        color: #334155;
+        background: #ffffff;
+        border: 1px solid #e3e3e3;
+        border-radius: 6px;
+    }
+    .list-sort .button {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    /* La page entière défile, pas une petite zone à l'intérieur */
+    main.list-page {
+        padding-left: 12px;
+        padding-right: 12px;
+        min-height: 0;
+        overflow-y: auto;
+    }
+    main.list-page > * {
+        flex-shrink: 0;
+    }
+    main.list-page .table-scroll-wrapper:has(.list-cards, .list-empty) {
+        flex: none;
+        overflow: visible !important;
+    }
+    .table-scroll-wrapper:has(.list-cards, .list-empty) .table-container {
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .table-scroll-wrapper:has(.list-cards, .list-empty) + .table-scroll-controls {
+        display: none !important;
+    }
+
+    .table-scroll-wrapper table.list-cards,
+    .table-scroll-wrapper table.list-empty {
+        min-width: 0 !important;
+        width: 100% !important;
+        white-space: normal !important;
+        margin-top: 0 !important;
+        border: 0 !important;
+    }
+    .table-scroll-wrapper table.list-cards {
+        display: block !important;
+    }
+    .table-scroll-wrapper table.list-empty thead,
+    .table-scroll-wrapper table.list-cards thead {
+        display: none !important;
+    }
+    .table-scroll-wrapper table.list-cards tbody {
+        display: block !important;
+    }
+
+    /* La carte */
+    .table-scroll-wrapper table.list-cards tbody tr {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        position: relative;
+        min-height: 64px;
+        margin-bottom: 10px;
+        padding: 12px 32px 12px 64px;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    .table-scroll-wrapper table.list-cards tbody tr:active {
+        background: #f1f5f9 !important;
+    }
+    .table-scroll-wrapper table.list-cards tbody tr::after {
+        content: "\203A";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.5rem;
+        line-height: 1;
+        color: #94a3b8;
+    }
+
+    /* Les cellules */
+    .table-scroll-wrapper table.list-cards tbody td {
+        display: none !important;
+        width: auto !important;
+        max-width: 100%;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-media,
+    .table-scroll-wrapper table.list-cards tbody td.lc-title,
+    .table-scroll-wrapper table.list-cards tbody td.lc-info,
+    .table-scroll-wrapper table.list-cards tbody td.lc-full,
+    .table-scroll-wrapper table.list-cards tbody td.lc-status,
+    .table-scroll-wrapper table.list-cards tbody td.lc-actions {
+        display: block !important;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-media {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        width: 40px !important;
+        max-height: 40px;
+        overflow: hidden;
+        text-align: center !important;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-title {
+        order: 1;
+        flex: 0 0 100%;
+        font-size: 1rem;
+    }
+    /* Toute la carte ouvre la fiche */
+    .table-scroll-wrapper table.list-cards tbody td.lc-title a:first-of-type::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-info {
+        order: 2;
+        color: #475569;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-full {
+        order: 3;
+        flex: 0 0 100%;
+        color: #475569;
+    }
+    /* Metro UI place le contenu de chaque cellule dans un .data-wrapper (sans retour à la ligne) */
+    .table-scroll-wrapper table.list-cards tbody td .data-wrapper {
+        white-space: normal;
+        overflow: visible;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-full .data-wrapper {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    .table-scroll-wrapper table.list-cards .cell-wrap {
+        max-width: 100%;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-label .data-wrapper {
+        display: inline;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-label::before {
+        content: attr(data-label) " : ";
+        color: #64748b;
+    }
+    .table-scroll-wrapper table.list-cards tbody td.lc-status {
+        order: 4;
+    }
+    /* Au-dessus du lien de la carte, pour rester cliquables */
+    .table-scroll-wrapper table.list-cards tbody td.lc-actions {
+        order: 5;
+        position: relative;
+        z-index: 2;
+        margin-left: auto;
+    }
+    /* Valeurs vides masquées */
+    .table-scroll-wrapper table.list-cards tbody td:empty,
+    .table-scroll-wrapper table.list-cards tbody td:has(> .data-wrapper:empty),
+    .table-scroll-wrapper table.list-cards tbody td:has(.lc-none) {
+        display: none !important;
+    }
+}
+
+/* Téléphone en paysage : pied de page réduit, pour laisser la hauteur au contenu */
+@media screen and (max-height: 500px) {
+    .navview-content > footer {
+        padding: 4px 16px !important;
+    }
+    .navview-content > footer p {
+        margin: 0 !important;
+        font-size: 0.75rem;
+    }
+}
+
+/* Bloc repliable des fiches : Infos, audit (info_block.php), même aspect que les filtres des listes */
+.info-block {
+    background: #ffffff;
+    border: 1px solid #e3e3e3;
+    border-radius: 6px;
+}
+.info-block summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    font-size: 13px;
+}
+.info-block summary::-webkit-details-marker {
+    display: none;
+}
+.info-block summary::before {
+    content: "\25BE";
+    font-size: 11px;
+    color: #999999;
+    transition: transform .15s;
+}
+.info-block:not([open]) summary::before {
+    transform: rotate(-90deg);
+}
+.info-block .info-block-title {
+    font-weight: 600;
+    color: #444444;
+}
+.info-block .info-block-summary {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #64748b;
+}
+.info-block[open] .info-block-summary {
+    display: none;
+}
+.info-block dl {
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid #eeeeee;
+}
+.info-block dl > div {
+    display: flex;
+    gap: 12px;
+    padding: 4px 0;
+}
+.info-block dt {
+    flex: 0 0 130px;
+    margin: 0;
+    font-weight: 400;
+    color: #64748b;
+}
+.info-block dd {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Mobile (même condition que .list-cards) : libellé au-dessus de la valeur */
+@media screen and (max-width: 768px), screen and (max-height: 500px) {
+    .info-block dl > div {
+        display: block;
+        padding: 6px 0;
+    }
+    .info-block dt {
+        font-size: 12px;
+    }
+}
+
+/* Logo d'une fiche (club, compétition) : image entière dans un cadre carré */
+.entity-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    box-sizing: border-box;
+    padding: 3px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+.entity-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
 }
 
 /* main ne doit jamais scroller horizontalement (règle de sécurité) */

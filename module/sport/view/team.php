@@ -28,55 +28,24 @@ $formConfig = [
 
     // Contenu spécifique du mode View (Consultation pure)
     'viewContent' => function($item, $data) { 
-        $gLbl = ($item->gender === 'F') ? 'Féminin' : (($item->gender === 'MIXED') ? 'Mixte' : 'Masculin');
-        $gBadge = ($item->gender === 'F') ? 'alert' : (($item->gender === 'MIXED') ? 'warning' : 'info');
+        $genderKey     = ['F' => 'TEAM_GENDER_F', 'MIXED' => 'TEAM_GENDER_MIXED'][$item->gender ?? ''] ?? 'TEAM_GENDER_M';
+        $genderLabel   = $data['txt'][$genderKey] ?? $genderKey;
+        $categoryKey   = $item->category_text_code ?? '';
+        $categoryLabel = $data['txt'][$categoryKey] ?? $categoryKey;
+        $clubPlace     = implode(', ', array_filter([$item->club_city ?? '', $item->club_country ?? '']));
     ?>
-        <div class="row">
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                        <span class="mif-organization mr-1"></span> Rattachement & Discipline
-                    </h5>
-                    
-                    <p class="mb-2">
-                        <span class="mif-security fg-primary mr-1"></span> <strong>Club :</strong>
-                        <a href="<?php echo URLROOT; ?>/sport/club/<?php echo htmlspecialchars($item->club_code ?? $item->club_id ?? ''); ?>" class="fg-primary text-bold">
-                            <?php echo htmlspecialchars($item->club_name ?? ''); ?>
-                        </a>
-                        <small class="fg-gray">(<?php echo htmlspecialchars($item->club_city ?? ''); ?>, <?php echo htmlspecialchars($item->club_country ?? ''); ?>)</small>
-                    </p>
-
-                    <p class="mb-0">
-                        <span class="<?php echo !empty($item->sport_icon) ? htmlspecialchars($item->sport_icon) : 'mif-trophy'; ?> mr-1"></span> <strong>Discipline :</strong>
-                        <?php echo htmlspecialchars($item->sport_name ?? ''); ?>
-                        <small class="fg-gray">(Section : <?php echo htmlspecialchars($item->section_name ?? ''); ?>)</small>
-                    </p>
-                </div>
-            </div>
-
-            <div class="cell-md-6 mb-3">
-                <div class="p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
-                    <h5 class="text-bold mb-3" style="font-size: 14px; color: #475569;">
-                        <span class="mif-tag mr-1"></span> Caractéristiques
-                    </h5>
-
-                    <p class="mb-2">
-                        <strong>Genre :</strong>
-                        <span class="badge <?php echo $gBadge; ?>"><?php echo htmlspecialchars($gLbl); ?></span>
-                    </p>
-
-                    <p class="mb-2">
-                        <strong>Catégorie :</strong>
-                        <span class="badge light"><?php echo htmlspecialchars($item->category ?? 'Senior'); ?></span>
-                    </p>
-
-                    <p class="mb-0">
-                        <strong>Niveau / Division :</strong>
-                        <?php echo htmlspecialchars($item->level ?? 'Non renseigné'); ?>
-                    </p>
-                </div>
-            </div>
-        </div>
+        <?php
+        $infoRows = [
+            ['icon' => 'mif-security', 'label' => $data['txt']['TEAM_CLUB'] ?? 'TEAM_CLUB', 'value' => ($item->club_name ?? '') . ($clubPlace !== '' ? ' (' . $clubPlace . ')' : ''), 'url' => URLROOT . '/sport/club/' . ($item->club_code ?? $item->club_id ?? '')],
+            ['icon' => !empty($item->sport_icon) ? $item->sport_icon : 'mif-trophy', 'label' => $data['txt']['TEAM_SPORT'] ?? 'TEAM_SPORT', 'value' => $item->sport_name ?? ''],
+            ['icon' => 'mif-organization', 'label' => $data['txt']['TEAM_SECTION'] ?? 'TEAM_SECTION', 'value' => $item->section_name ?? ''],
+            ['icon' => 'mif-tag', 'label' => $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY', 'value' => $categoryLabel],
+            ['icon' => 'mif-person', 'label' => $data['txt']['TEAM_GENDER'] ?? 'TEAM_GENDER', 'value' => $genderLabel],
+            ['icon' => 'mif-layers', 'label' => $data['txt']['TEAM_LEVEL'] ?? 'TEAM_LEVEL', 'value' => $item->level ?? ''],
+        ];
+        $infoSummary = [$item->club_name ?? '', $categoryLabel, $genderLabel];
+        require 'module/system/view/common/info_block.php';
+        ?>
     <?php },
 
     // Contenu spécifique du mode Edit / Add (Formulaire interactif)
@@ -136,11 +105,12 @@ $formConfig = [
         </div>
 
         <div class="row mb-3">
-            <!-- Catégorie d'âge -->
+            <!-- Catégorie -->
             <div class="cell-sm-6">
-                <label class="text-bold"><?php echo $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY'; ?></label>
-                <input type="text" name="category" data-role="input" placeholder="Senior, U21, U19, U17, Vétéran..."
-                       value="<?php echo htmlspecialchars($item->category ?? 'Senior'); ?>">
+                <label class="text-bold"><?php echo $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY'; ?> <span class="fg-red">*</span></label>
+                <select name="category_id" data-role="select" required>
+                    <?php echo \Module\Sport\Model\Category::options($data['categories'] ?? [], $item->category_id ?? null, $data['txt']); ?>
+                </select>
             </div>
 
             <!-- Niveau / Rang -->

@@ -97,7 +97,7 @@ Format standardisé du routage :
 
 ### C. Colonnes admin-only
 - Les colonnes **`#` (`id`)**, **Statut** et **Actions** sont visibles **uniquement pour les admins** (`!empty($isAdmin)`).
-- Les visiteurs non-admins ne voient ni identifiant technique, ni statut, ni actions.
+- Les visiteurs non-admins ne voient ni identifiant technique, ni code, ni statut, ni actions.
 
 ### D. Badges de statut
 | Statut | Classe badge |
