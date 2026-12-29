@@ -25,6 +25,72 @@ body {
     flex-direction: column !important;
 }
 
+/* Bouton hamburger de la barre du haut et fond du menu : mobile uniquement */
+.nav-toggle,
+.menu-backdrop {
+    display: none;
+}
+
+/* Mobile : aucune colonne à gauche, le menu s'ouvre par-dessus la page (script : header.php) */
+@media (max-width: 768px), (max-height: 500px) {
+    .nav-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #ffffff;
+        font-size: 24px;
+        cursor: pointer;
+    }
+    .navview-content > .app-bar {
+        padding-left: 0;
+    }
+    .navview .navview-content {
+        margin-left: 0 !important;
+    }
+    .navview .navview-pane {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        max-width: 85vw;
+        height: auto;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .2s ease, visibility .2s;
+    }
+    .navview.menu-open .navview-pane {
+        visibility: visible;
+        transform: none;
+        box-shadow: 0 0 16px rgba(0, 0, 0, 0.35);
+    }
+    .navview.menu-open .menu-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1028;
+        background: rgba(0, 0, 0, 0.45);
+    }
+    /* Même place que le bouton de la barre : un second appui au même endroit referme le menu */
+    .navview-pane .logo-container {
+        padding-left: 0;
+    }
+    /* Lignes assez hautes pour le doigt */
+    .navview-pane .navview-menu a {
+        height: 44px;
+        font-size: 15px;
+    }
+    .navview-pane .navview-menu a .icon {
+        top: 12px;
+    }
+}
+
 /* main standard (hors pages List) : carte centrée avec scrollbar propre */
 main {
     flex: 1;

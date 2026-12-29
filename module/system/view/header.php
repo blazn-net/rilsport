@@ -19,21 +19,61 @@
 
 <div id="navview" data-role="navview" data-expand-point="md">
     <script>
-        // Téléphone en paysage (écran peu haut) : menu replié à l'ouverture et après une rotation.
+        // Mobile : menu masqué, ouvert par-dessus la page avec le bouton hamburger (classe menu-open, style.css).
         // Doit précéder le chargement de Metro UI.
         (function () {
             var nav = document.getElementById('navview');
-            var shortScreen = window.matchMedia('(max-height: 500px)');
-            if (shortScreen.matches) {
-                nav.setAttribute('data-initial-view', 'compact');
-            }
-            // À la rotation, Metro UI déplie le menu dès que la largeur le permet ;
-            // la classe handmade l'empêche de le refaire aux redimensionnements suivants.
-            shortScreen.addEventListener('change', function (e) {
-                if (e.matches) {
-                    nav.classList.remove('expanded');
-                    nav.classList.add('compacted', 'handmade');
+            var mobile = window.matchMedia('(max-width: 768px), (max-height: 500px)');
+
+            function setOpen(open) {
+                nav.classList.toggle('menu-open', open);
+                var button = nav.querySelector('.nav-toggle');
+                if (button) {
+                    button.setAttribute('aria-expanded', open ? 'true' : 'false');
                 }
+            }
+
+            // Sur mobile, le menu garde toujours ses libellés : Metro UI ne doit pas le réduire aux icônes.
+            // La classe handmade empêche Metro UI de changer cet état aux redimensionnements.
+            function keepExpanded() {
+                if (mobile.matches && (!nav.classList.contains('expanded') || nav.classList.contains('compacted')
+                        || !nav.classList.contains('handmade'))) {
+                    nav.classList.remove('compacted');
+                    nav.classList.add('expanded', 'handmade');
+                }
+            }
+            new MutationObserver(keepExpanded).observe(nav, { attributes: true, attributeFilter: ['class'] });
+            keepExpanded();
+
+            mobile.addEventListener('change', function (e) {
+                setOpen(false);
+                if (e.matches) {
+                    keepExpanded();
+                    return;
+                }
+                // Retour sur grand écran : état choisi par l'utilisateur (mémorisé par Metro UI)
+                var compact = !!window.Metro && Metro.storage.getItem('navview:compacted') === true;
+                nav.classList.toggle('expanded', !compact);
+                nav.classList.toggle('compacted', compact);
+                nav.classList.toggle('handmade', compact);
+            });
+
+            // Phase de capture : sur mobile, le clic ne doit pas atteindre Metro UI (repli en icônes)
+            nav.addEventListener('click', function (e) {
+                if (!mobile.matches || !e.target.closest('.nav-toggle, .pull-button, .menu-backdrop')) {
+                    return;
+                }
+                e.stopPropagation();
+                setOpen(!nav.classList.contains('menu-open'));
+            }, true);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && nav.classList.contains('menu-open')) {
+                    setOpen(false);
+                }
+            });
+            // Retour à la page précédente : le navigateur peut la réafficher avec le menu ouvert
+            window.addEventListener('pageshow', function () {
+                setOpen(false);
             });
         })();
     </script>

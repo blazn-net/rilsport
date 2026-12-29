@@ -1,7 +1,8 @@
 <!-- Volet latéral NavView -->
-<div class="navview-pane">
+<div class="navview-pane" id="navview-pane">
     <div class="logo-container">
-        <button class="pull-button">
+        <button class="pull-button" type="button"
+            aria-label="<?php echo htmlspecialchars($data['txt']['SYS_MENU'] ?? 'SYS_MENU'); ?>">
             <span class="mif-menu"></span>
         </button>
         <a href="<?php echo URLROOT; ?>/" class="d-flex flex-align-center text-logo bg-transparent"
@@ -232,9 +233,17 @@
     </ul>
 </div>
 
+<!-- Mobile : fond sombre derrière le menu ouvert, un appui le referme -->
+<div class="menu-backdrop"></div>
+
 <!-- Zone de Contenu Principal (navview-content) -->
 <div class="navview-content d-flex flex-column min-vh-100">
     <div class="app-bar bg-dark pos-relative z-1 flex-align-center" data-role="appbar" id="app-bar-1">
+        <!-- Mobile uniquement : ouvre le menu -->
+        <button class="nav-toggle" type="button" aria-controls="navview-pane" aria-expanded="false"
+            aria-label="<?php echo htmlspecialchars($data['txt']['SYS_MENU'] ?? 'SYS_MENU'); ?>">
+            <span class="mif-menu"></span>
+        </button>
         <a href="<?php echo URLROOT; ?>/"
             class="button square bg-transparent fg-white bd-white border-radius-4 p-2 ml-2 d-flex flex-align-center flex-justify-center"
             style="width: 38px; height: 38px; text-decoration: none;"
