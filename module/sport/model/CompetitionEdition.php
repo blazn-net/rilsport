@@ -245,8 +245,8 @@ class CompetitionEdition {
     }
 
     /**
-     * Crée un tournoi par catégorie dans un événement multi-tournois : nom, code, saison et statut
-     * viennent de l'édition parente. $labels : [id de catégorie => libellé]. Tout est créé, ou rien.
+     * Crée des tournois dans un événement multi-tournois : nom, code, saison et statut viennent
+     * de l'édition parente. $labels : [id de catégorie => nom court, ex. « Mixte 2 »]. Tout est créé, ou rien.
      */
     public function addTournaments(array $parent, array $labels, $userId): int {
         return $this->db->transaction(function () use ($parent, $labels, $userId) {
@@ -276,6 +276,14 @@ class CompetitionEdition {
             $free = $base . '-' . $i;
         }
         return $free;
+    }
+
+    /**
+     * Nom court d'un tournoi, sans le nom de son édition parente :
+     * « Pyrénées Tour 2026-27 Benjamins » devient « Benjamins ». Nom complet s'il est différent.
+     */
+    public static function shortName(string $name, string $parentName): string {
+        return str_starts_with($name, $parentName . ' ') ? trim(substr($name, strlen($parentName))) : $name;
     }
 
     /**

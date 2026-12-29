@@ -186,17 +186,31 @@ class CompetitionEdition extends EntityController {
             return $this->redirect('sport/competition-editions');
         }
 
-        // Catégories qui n'ont pas encore de tournoi : [id => libellé]
-        $used   = array_column($this->editionModel->getSubEditions($parent['id']), 'category_id');
-        $labels = [];
+        // Une ligne par catégorie : tournois existants et nom court proposé (« Mixte », puis « Mixte 2 »...)
+        $names  = [];
+        $counts = [];
+        foreach ($this->editionModel->getSubEditions($parent['id']) as $sub) {
+            $names[] = $this->editionModel::shortName($sub['name'], $parent['name']);
+            $counts[(int)$sub['category_id']] = ($counts[(int)$sub['category_id']] ?? 0) + 1;
+        }
+        $rows = [];
         foreach ($this->categoryModel->getAllCategories() as $category) {
-            if (!in_array($category['id'], $used)) {
-                $labels[(int)$category['id']] = $txt[$category['text_code']] ?? $category['text_code'];
+            $label = $txt[$category['text_code']] ?? $category['text_code'];
+            $count = $counts[(int)$category['id']] ?? 0;
+            $name  = $count === 0 ? $label : $label . ' ' . ($count + 1);
+            for ($i = $count + 2; in_array($name, $names, true); $i++) {
+                $name = $label . ' ' . $i;
             }
+            $rows[(int)$category['id']] = ['label' => $label, 'count' => $count, 'name' => $name];
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $selected = array_intersect_key($labels, array_flip(array_map('intval', (array)($_POST['category_ids'] ?? []))));
+            $selected = [];
+            foreach (array_map('intval', (array)($_POST['category_ids'] ?? [])) as $categoryId) {
+                if (isset($rows[$categoryId])) {
+                    $selected[$categoryId] = trim((string)($_POST['names'][$categoryId] ?? '')) ?: $rows[$categoryId]['name'];
+                }
+            }
             if (empty($selected)) {
                 $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_NO_CATEGORY'] ?? 'COMPETITION_EDITION_ERR_NO_CATEGORY';
                 return $this->redirect('sport/competition-edition/tournaments/' . $parent['id']);
@@ -210,7 +224,7 @@ class CompetitionEdition extends EntityController {
             'txt'     => $txt,
             'title'   => ($txt['COMPETITION_EDITION_NEW_SUB_TOURNAMENT'] ?? 'COMPETITION_EDITION_NEW_SUB_TOURNAMENT') . ' - ' . SITENAME,
             'parent'  => $parent,
-            'labels'  => $labels,
+            'rows'    => $rows,
             'mode'    => 'add',
             'isAdmin' => true,
             'error'   => $_SESSION['flash_error']   ?? '',

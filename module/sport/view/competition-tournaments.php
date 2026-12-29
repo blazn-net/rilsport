@@ -16,20 +16,26 @@ $formConfig = [
     'backUrl'     => $parentUrl,
     'formAction'  => URLROOT . '/sport/competition-edition/tournaments/' . (int)$parent['id'],
     'formContent' => function ($item, $data) use ($parent) { ?>
-        <?php if (empty($data['labels'])): ?>
-            <div class="remark info"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_TOURNAMENTS_NONE_LEFT'] ?? 'COMPETITION_EDITION_TOURNAMENTS_NONE_LEFT'); ?></div>
-        <?php else: ?>
-            <p class="mt-0"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_TOURNAMENTS_HELP'] ?? 'COMPETITION_EDITION_TOURNAMENTS_HELP'); ?></p>
-            <?php foreach ($data['labels'] as $categoryId => $label): ?>
-                <label class="check-row">
-                    <input type="checkbox" name="category_ids[]" value="<?php echo (int)$categoryId; ?>">
-                    <span>
-                        <strong><?php echo htmlspecialchars($label); ?></strong>
-                        <small class="d-block text-muted"><?php echo htmlspecialchars($parent['name'] . ' ' . $label); ?></small>
-                    </span>
-                </label>
-            <?php endforeach; ?>
+        <?php if (!in_array(0, array_column($data['rows'], 'count'), true)): ?>
+            <div class="remark warning mt-0"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_TOURNAMENTS_ALL_USED'] ?? 'COMPETITION_EDITION_TOURNAMENTS_ALL_USED'); ?></div>
         <?php endif; ?>
+        <p class="mt-0"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_TOURNAMENTS_HELP'] ?? 'COMPETITION_EDITION_TOURNAMENTS_HELP'); ?></p>
+        <?php foreach ($data['rows'] as $categoryId => $row): ?>
+            <div class="check-row">
+                <label>
+                    <input type="checkbox" name="category_ids[]" value="<?php echo (int)$categoryId; ?>">
+                    <strong><?php echo htmlspecialchars($row['label']); ?></strong>
+                    <?php if ($row['count'] > 0): ?>
+                        <small class="text-muted"><?php echo htmlspecialchars(sprintf($data['txt']['COMPETITION_EDITION_TOURNAMENTS_EXISTING'] ?? 'COMPETITION_EDITION_TOURNAMENTS_EXISTING', $row['count'])); ?></small>
+                    <?php endif; ?>
+                </label>
+                <div class="check-row-details">
+                    <small class="text-muted"><?php echo htmlspecialchars($parent['name']); ?></small>
+                    <input type="text" name="names[<?php echo (int)$categoryId; ?>]" maxlength="60" value="<?php echo htmlspecialchars($row['name']); ?>"
+                           aria-label="<?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_NAME'] ?? 'COMPETITION_EDITION_NAME'); ?>">
+                </div>
+            </div>
+        <?php endforeach; ?>
         <p class="mt-4 mb-0">
             <a href="<?php echo URLROOT; ?>/sport/competition-edition?competition_id=<?php echo (int)$parent['competition_id']; ?>&amp;parent_edition_id=<?php echo (int)$parent['id']; ?>"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_TOURNAMENTS_OTHER'] ?? 'COMPETITION_EDITION_TOURNAMENTS_OTHER'); ?></a>
         </p>

@@ -84,12 +84,10 @@ $formConfig = [
 
             <?php if (!empty($subEditions)): ?>
                 <div class="row" style="gap: 0;">
-                    <?php
-                    $categoryCounts = array_count_values(array_filter(array_column($subEditions, 'category_text_code')));
-                    foreach ($subEditions as $sub):
-                        // La catégorie suffit, le nom complet est dans le titre de la page ; sauf nom choisi à la main, catégorie absente ou en double
-                        $subKey   = $sub['category_text_code'] ?? '';
-                        $subLabel = ($categoryCounts[$subKey] ?? 0) === 1 && str_starts_with($sub['name'], $item->name . ' ') ? ($data['txt'][$subKey] ?? $subKey) : $sub['name'];
+                    <?php foreach ($subEditions as $sub):
+                        // Nom sans celui de l'édition parente, déjà dans le titre ; catégorie en dessous si elle n'y figure pas
+                        $subLabel    = \Module\Sport\Model\CompetitionEdition::shortName($sub['name'], $item->name);
+                        $subCategory = $data['txt'][$sub['category_text_code'] ?? ''] ?? '';
                     ?>
                         <div class="cell-md-6 mb-3">
                             <div class="p-3 border bd-default border-radius-4 bg-white d-flex flex-align-center flex-justify-between" style="min-height: 72px;">
@@ -97,6 +95,9 @@ $formConfig = [
                                     <a href="<?php echo URLROOT; ?>/sport/competition-edition/<?php echo htmlspecialchars($sub['code'] ?? $sub['id']); ?>" class="text-bold d-block" style="font-size: 15px;">
                                         <?php echo htmlspecialchars($subLabel); ?>
                                     </a>
+                                    <?php if ($subCategory !== '' && !str_contains($subLabel, $subCategory)): ?>
+                                        <small class="text-muted d-block"><?php echo htmlspecialchars($subCategory); ?></small>
+                                    <?php endif; ?>
                                     <?php if (!empty($sub['date_start']) || !empty($sub['date_end'])): ?>
                                         <small class="text-muted">
                                             <?php echo !empty($sub['date_start']) ? date('d/m/Y', strtotime($sub['date_start'])) : '?'; ?>
