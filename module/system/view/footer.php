@@ -32,6 +32,24 @@
     });
     </script>
 
+    <!-- Tout formulaire avec date_start et date_end : la date de début ne peut pas dépasser la date de fin -->
+    <script>
+    document.querySelectorAll('form').forEach(function (form) {
+        const start = form.querySelector('input[name="date_start"]');
+        const end = form.querySelector('input[name="date_end"]');
+        if (!start || !end) return;
+        const message = <?php echo json_encode($data['txt']['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID', JSON_HEX_TAG); ?>;
+        const check = function () {
+            end.setCustomValidity(start.value && end.value && start.value > end.value ? message : '');
+        };
+        ['input', 'change'].forEach(function (name) {
+            start.addEventListener(name, check);
+            end.addEventListener(name, check);
+        });
+        check();
+    });
+    </script>
+
     <!-- Contrôles de défilement horizontal permanent pour tableaux responsive -->
     <script>
     (function() {

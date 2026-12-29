@@ -65,6 +65,14 @@ class CompetitionEdition extends EntityController {
                 }
             }
 
+            // Contrôlé aussi dans le navigateur (footer.php), sans perte de la saisie
+            if (!empty($_POST['date_start']) && !empty($_POST['date_end']) && $_POST['date_start'] > $_POST['date_end']) {
+                $_SESSION['flash_error'] = $txt['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID';
+                return $this->redirect($editionData
+                    ? 'sport/competition-edition/edit/' . ($editionData['code'] ?? $editionData['id'])
+                    : 'sport/competition-edition?competition_id=' . $competitionId . '&parent_edition_id=' . (int)($_POST['parent_edition_id'] ?? 0));
+            }
+
             $postData = [
                 'id'                => $editionData ? $editionData['id'] : null,
                 'code'              => $code,
@@ -90,7 +98,11 @@ class CompetitionEdition extends EntityController {
                 $newId = $this->editionModel->addEdition($postData);
                 if ($newId) {
                     $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_ADDED'] ?? 'COMPETITION_EDITION_MSG_ADDED';
-                    // Redirige vers la fiche competition parente
+                    // Tournoi d'un événement : retour à cet événement, pour créer le suivant
+                    if (!empty($postData['parent_edition_id'])) {
+                        return $this->redirect('sport/competition-edition/' . $postData['parent_edition_id']);
+                    }
+                    // Sinon, retour à la fiche de la compétition
                     $comp = $this->competitionModel->getCompetitionById($competitionId);
                     return $this->redirect('sport/competition/' . (!empty($comp['code']) ? $comp['code'] : $competitionId));
                 } else {

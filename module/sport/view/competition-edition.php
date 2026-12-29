@@ -280,13 +280,21 @@ $formConfig = [
                     <input type="hidden" name="parent_edition_id" value="<?php echo (int)$_GET['parent_edition_id']; ?>">
                 <?php endif; ?>
 
-                <!-- Catégorie (sans effet sur une édition multi-tournois) -->
-                <div class="form-group mb-3">
+                <!-- Catégorie : masquée pour un événement multi-tournois, ce sont ses tournois qui en ont une -->
+                <div class="form-group mb-3" id="edition-category"<?php echo !empty($item->is_container) ? ' style="display: none;"' : ''; ?>>
                     <label class="text-bold"><?php echo $data['txt']['TEAM_CATEGORY'] ?? 'TEAM_CATEGORY'; ?></label>
                     <select name="category_id" data-role="select">
                         <?php echo \Module\Sport\Model\Category::options($data['categories'] ?? [], $item->category_id ?? null, $data['txt']); ?>
                     </select>
                 </div>
+                <script>
+                    document.querySelectorAll('input[name="is_container"]').forEach(function (radio) {
+                        radio.addEventListener('change', function () {
+                            const container = document.querySelector('input[name="is_container"]:checked').value === '1';
+                            document.getElementById('edition-category').style.display = container ? 'none' : '';
+                        });
+                    });
+                </script>
 
                 <!-- Code -->
                 <div class="form-group mb-3">

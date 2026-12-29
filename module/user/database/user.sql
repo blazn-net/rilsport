@@ -240,18 +240,16 @@ ON CONFLICT (table_name) DO UPDATE SET
 -- DONNÉES : utilisateurs par défaut (admin & user)
 -- ============================================================
 
--- Admin (login / mdp) : willbask / admin123
--- Test User (login / mdp) : ireneadler / user123
+-- Créés seulement si la table est vide : relancer le script ne réécrit pas un mot de passe changé
+-- et ne recrée pas un compte supprimé. Mots de passe initiaux à changer dès l'installation
+-- (documentés hors du projet).
 -- Note : L'utilisateur de type admin n'a besoin que du rôle 'admin' (rôle admin = tous les droits).
-INSERT INTO t_user_user (username, email, password_hash, nom, prenom, status_id) VALUES
-('willbask',   'willbask@rilsport.com',   '$2y$10$gFxOZ4d6l22xXRdhD8dHYO2Wgpt9eqyh8TeUqy07MlrcEcp2O1Sd.', 'Baskerville', 'William', 1),
-('ireneadler', 'ireneadler@rilsport.com', '$2y$10$0qcpqf8Kgzh4FraeKCwkpu1QODtrcbCIG9q8Rsnaw7ZHJc21hFsH2', 'Adler',       'Irene',   1)
-ON CONFLICT (username) DO UPDATE SET
-    email         = EXCLUDED.email,
-    password_hash = EXCLUDED.password_hash,
-    nom           = EXCLUDED.nom,
-    prenom        = EXCLUDED.prenom,
-    status_id     = EXCLUDED.status_id;
+INSERT INTO t_user_user (username, email, password_hash, nom, prenom, status_id)
+SELECT v.* FROM (VALUES
+    ('willbask',   'willbask@rilsport.com',   '$2y$10$gFxOZ4d6l22xXRdhD8dHYO2Wgpt9eqyh8TeUqy07MlrcEcp2O1Sd.', 'Baskerville', 'William', 1),
+    ('ireneadler', 'ireneadler@rilsport.com', '$2y$10$0qcpqf8Kgzh4FraeKCwkpu1QODtrcbCIG9q8Rsnaw7ZHJc21hFsH2', 'Adler',       'Irene',   1)
+) AS v(username, email, password_hash, nom, prenom, status_id)
+WHERE NOT EXISTS (SELECT 1 FROM t_user_user);
 
 -- Attribution du rôle 'admin' à l'utilisateur admin
 INSERT INTO t_user_user_role (user_id, role)

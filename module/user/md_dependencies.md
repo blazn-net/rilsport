@@ -40,7 +40,8 @@
 - Rôles : `admin`, `user`
 - Compte administrateur par défaut : `willbask` / `willbask@rilsport.com` (Nom: Baskerville, Prénom: William, Rôle: `admin` uniquement)
 - Compte utilisateur par défaut : `ireneadler` / `ireneadler@rilsport.com` (Nom: Adler, Prénom: Irene, Rôle: `user`)
-- Mots de passe de test documentés dans [pwd.md](file:///c:/wamp64/www/rilsport/module/user/pwd.md)
+- Ces deux comptes sont créés seulement si `t_user_user` est vide : relancer le script ne modifie aucun compte.
+- Mots de passe initiaux : documentés hors du projet, **à changer dès l'installation**.
 
 ## Ordre d'exécution recommandé
 ```

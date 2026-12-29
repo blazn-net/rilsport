@@ -1198,13 +1198,13 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('CATEGORY_FAMILY_YOUTH', 'en', 'Youth'),
 ('CATEGORY_FAMILY_YOUTH', 'es', 'Jóvenes'),
 
-('CATEGORY_SENIOR_MIXED', 'fr', 'Senior mixte'),
-('CATEGORY_SENIOR_MIXED', 'en', 'Senior mixed'),
-('CATEGORY_SENIOR_MIXED', 'es', 'Sénior mixto'),
+('CATEGORY_SENIOR_MIXED', 'fr', 'Mixte'),
+('CATEGORY_SENIOR_MIXED', 'en', 'Mixed'),
+('CATEGORY_SENIOR_MIXED', 'es', 'Mixto'),
 
-('CATEGORY_SENIOR_FEMALE', 'fr', 'Senior féminine'),
-('CATEGORY_SENIOR_FEMALE', 'en', 'Senior women'),
-('CATEGORY_SENIOR_FEMALE', 'es', 'Sénior femenino'),
+('CATEGORY_SENIOR_FEMALE', 'fr', 'Féminine'),
+('CATEGORY_SENIOR_FEMALE', 'en', 'Women'),
+('CATEGORY_SENIOR_FEMALE', 'es', 'Femenino'),
 
 ('CATEGORY_CADET', 'fr', 'Cadets'),
 ('CATEGORY_CADET', 'en', 'Cadets'),

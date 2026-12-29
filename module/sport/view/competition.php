@@ -59,7 +59,7 @@ $formConfig = [
         <div class="d-flex flex-justify-between flex-align-center mb-2">
             <h5 class="text-bold mb-0" style="font-size: 15px; color: #1e293b;">
                 <span class="mif-calendar mr-1"></span>
-                <?php echo $data['txt']['COMPETITION_EDITION_PHASES'] ?? 'COMPETITION_EDITION_PHASES'; ?>
+                <?php echo $data['txt']['COMPETITION_EDITIONS_MGT'] ?? 'COMPETITION_EDITIONS_MGT'; ?>
             </h5>
             <?php if (!empty($data['isAdmin'])): ?>
                 <a href="<?php echo URLROOT; ?>/sport/competition-edition?competition_id=<?php echo (int) $item->id; ?>"

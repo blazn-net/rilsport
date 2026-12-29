@@ -48,6 +48,12 @@ class CompetitionPhase extends Controller {
                 return $this->redirect($phaseData ? 'sport/competition-phase/edit/' . $phaseData['id'] : 'sport/competition-phase');
             }
 
+            // Contrôlé aussi dans le navigateur (footer.php), sans perte de la saisie
+            if (!empty($_POST['date_start']) && !empty($_POST['date_end']) && $_POST['date_start'] > $_POST['date_end']) {
+                $_SESSION['flash_error'] = $txt['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID';
+                return $this->redirect($phaseData ? 'sport/competition-phase/edit/' . $phaseData['id'] : 'sport/competition-phase?edition_id=' . $editionId);
+            }
+
             $postData = [
                 'id'          => $phaseData ? $phaseData['id'] : null,
                 'code'        => strtolower(trim($_POST['code'] ?? '')),
