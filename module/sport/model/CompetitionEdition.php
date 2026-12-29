@@ -245,6 +245,56 @@ class CompetitionEdition {
     }
 
     /**
+     * Crée un tournoi par catégorie dans un événement multi-tournois : nom, code, saison et statut
+     * viennent de l'édition parente. $labels : [id de catégorie => libellé]. Tout est créé, ou rien.
+     */
+    public function addTournaments(array $parent, array $labels, $userId): int {
+        return $this->db->transaction(function () use ($parent, $labels, $userId) {
+            foreach ($labels as $categoryId => $label) {
+                $this->addEdition([
+                    'competition_id'    => $parent['competition_id'],
+                    'parent_edition_id' => $parent['id'],
+                    'season_id'         => $parent['season_id'],
+                    'category_id'       => $categoryId,
+                    'code'              => $this->freeCode($parent['code'] . '-' . \Core\Text::slug($label)),
+                    'name'              => mb_substr($parent['name'] . ' ' . $label, 0, 150),
+                    'status_id'         => $parent['status_id'],
+                    'created_by'        => $userId,
+                ]);
+            }
+            return count($labels);
+        });
+    }
+
+    /**
+     * Code libre : ajoute un numéro si le code demandé est déjà pris
+     */
+    private function freeCode(string $code): string {
+        $base = substr($code, 0, 46);
+        $free = $base;
+        for ($i = 2; $this->getEditionByCode($free); $i++) {
+            $free = $base . '-' . $i;
+        }
+        return $free;
+    }
+
+    /**
+     * L'édition parente change de nom : ses tournois suivent, sauf ceux dont le nom
+     * ne commence pas par l'ancien nom (renommés à la main).
+     */
+    public function renameTournaments(int $parentId, string $oldName, string $newName): void {
+        foreach ($this->getSubEditions($parentId) as $sub) {
+            if (!str_starts_with($sub['name'], $oldName . ' ')) {
+                continue;
+            }
+            $this->db->query("UPDATE t_sport_competition_edition SET name = :name WHERE id = :id");
+            $this->db->bind(':name', mb_substr($newName . substr($sub['name'], strlen($oldName)), 0, 150));
+            $this->db->bind(':id', (int)$sub['id']);
+            $this->db->execute();
+        }
+    }
+
+    /**
      * Met a jour une edition
      */
     public function updateEdition($data) {

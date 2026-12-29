@@ -76,7 +76,7 @@ $formConfig = [
                     <span class="mif-apps mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_SUB_TOURNAMENTS'] ?? 'COMPETITION_EDITION_SUB_TOURNAMENTS'; ?>
                 </h5>
                 <?php if (!empty($data['isAdmin']) && !empty($item)): ?>
-                    <a href="<?php echo URLROOT; ?>/sport/competition-edition?competition_id=<?php echo (int)$item->competition_id; ?>&parent_edition_id=<?php echo (int)$item->id; ?>" class="button small success">
+                    <a href="<?php echo URLROOT; ?>/sport/competition-edition/tournaments/<?php echo (int)$item->id; ?>" class="button small success">
                         <span class="mif-plus mr-1"></span> <?php echo $data['txt']['COMPETITION_EDITION_NEW_SUB_TOURNAMENT'] ?? 'COMPETITION_EDITION_NEW_SUB_TOURNAMENT'; ?>
                     </a>
                 <?php endif; ?>
@@ -84,12 +84,18 @@ $formConfig = [
 
             <?php if (!empty($subEditions)): ?>
                 <div class="row" style="gap: 0;">
-                    <?php foreach ($subEditions as $sub): ?>
+                    <?php
+                    $categoryCounts = array_count_values(array_filter(array_column($subEditions, 'category_text_code')));
+                    foreach ($subEditions as $sub):
+                        // La catégorie suffit, le nom complet est dans le titre de la page ; sauf nom choisi à la main, catégorie absente ou en double
+                        $subKey   = $sub['category_text_code'] ?? '';
+                        $subLabel = ($categoryCounts[$subKey] ?? 0) === 1 && str_starts_with($sub['name'], $item->name . ' ') ? ($data['txt'][$subKey] ?? $subKey) : $sub['name'];
+                    ?>
                         <div class="cell-md-6 mb-3">
                             <div class="p-3 border bd-default border-radius-4 bg-white d-flex flex-align-center flex-justify-between" style="min-height: 72px;">
                                 <div>
                                     <a href="<?php echo URLROOT; ?>/sport/competition-edition/<?php echo htmlspecialchars($sub['code'] ?? $sub['id']); ?>" class="text-bold d-block" style="font-size: 15px;">
-                                        <?php echo htmlspecialchars($sub['name']); ?>
+                                        <?php echo htmlspecialchars($subLabel); ?>
                                     </a>
                                     <?php if (!empty($sub['date_start']) || !empty($sub['date_end'])): ?>
                                         <small class="text-muted">
@@ -226,6 +232,7 @@ $formConfig = [
                         <option value="">-- Choisir une compétition --</option>
                         <?php foreach ($allCompetitions as $c): ?>
                             <option value="<?php echo (int)$c['id']; ?>"
+                                data-name="<?php echo htmlspecialchars($c['short_name'] ?: $c['name']); ?>" data-code="<?php echo htmlspecialchars($c['acronym'] ?: $c['code']); ?>"
                                 <?php $selectedComp = $item->competition_id ?? $preselectedCompetitionId ?? 0; echo ($selectedComp == $c['id']) ? 'selected' : ''; ?>>
                                 <?php echo htmlspecialchars($c['name']); ?> (<?php echo htmlspecialchars($c['sport_name'] ?? ''); ?>)
                             </option>
@@ -265,7 +272,7 @@ $formConfig = [
                     <select name="parent_edition_id" data-role="select">
                         <option value="">-- Édition principale (aucune) --</option>
                         <?php foreach ($parentCandidates as $pe): ?>
-                            <option value="<?php echo (int)$pe['id']; ?>" data-season="<?php echo htmlspecialchars($pe['season_name'] ?? '—'); ?>"
+                            <option value="<?php echo (int)$pe['id']; ?>" data-name="<?php echo htmlspecialchars($pe['name']); ?>" data-code="<?php echo htmlspecialchars($pe['code']); ?>" data-season="<?php echo htmlspecialchars($pe['season_name'] ?? '—'); ?>"
                                 <?php echo (isset($item->parent_edition_id) && $item->parent_edition_id == $pe['id']) ? 'selected' : ((!isset($item->parent_edition_id) && $preselectedParentEditionId == $pe['id']) ? 'selected' : ''); ?>>
                                 <?php echo htmlspecialchars($pe['name']); ?>
                             </option>
@@ -296,6 +303,34 @@ $formConfig = [
                     });
                 </script>
 
+                <div class="row mb-3">
+                    <div class="cell-md-6">
+                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?></label>
+                        <!-- Tournoi d'une édition parente : saison de celle-ci, non modifiable -->
+                        <div id="edition-season-parent" class="py-2" style="display: none;">
+                            <strong></strong>
+                            <small class="text-muted d-block"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_SEASON_PARENT'] ?? 'COMPETITION_EDITION_SEASON_PARENT'); ?></small>
+                        </div>
+                        <div id="edition-season">
+                        <select name="season_id" data-role="select">
+                            <option value="">-- Aucune --</option>
+                            <?php foreach ($allSeasons as $s): ?>
+                                <option value="<?php echo (int)$s['id']; ?>" data-code="<?php echo htmlspecialchars($s['code']); ?>"
+                                    <?php echo (isset($item->season_id) && $item->season_id == $s['id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($s['name']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        </div>
+                    </div>
+                    <div class="cell-md-6">
+                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER'; ?></label>
+                        <input type="number" name="edition_number" data-role="input" min="1"
+                               value="<?php echo htmlspecialchars($item->edition_number ?? ''); ?>"
+                               placeholder="ex: 1, 33...">
+                    </div>
+                </div>
+
                 <!-- Code -->
                 <div class="form-group mb-3">
                     <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_CODE'] ?? 'COMPETITION_EDITION_CODE'; ?> <span class="fg-red">*</span></label>
@@ -315,33 +350,40 @@ $formConfig = [
                            value="<?php echo htmlspecialchars($item->name ?? ''); ?>">
                 </div>
 
-                <div class="row mb-3">
-                    <div class="cell-md-6">
-                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_SEASON'] ?? 'COMPETITION_EDITION_SEASON'; ?></label>
-                        <!-- Tournoi d'une édition parente : saison de celle-ci, non modifiable -->
-                        <div id="edition-season-parent" class="py-2" style="display: none;">
-                            <strong></strong>
-                            <small class="text-muted d-block"><?php echo htmlspecialchars($data['txt']['COMPETITION_EDITION_SEASON_PARENT'] ?? 'COMPETITION_EDITION_SEASON_PARENT'); ?></small>
-                        </div>
-                        <div id="edition-season">
-                        <select name="season_id" data-role="select">
-                            <option value="">-- Aucune --</option>
-                            <?php foreach ($allSeasons as $s): ?>
-                                <option value="<?php echo (int)$s['id']; ?>"
-                                    <?php echo (isset($item->season_id) && $item->season_id == $s['id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($s['name']); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        </div>
-                    </div>
-                    <div class="cell-md-6">
-                        <label class="text-bold"><?php echo $data['txt']['COMPETITION_EDITION_NUMBER'] ?? 'COMPETITION_EDITION_NUMBER'; ?></label>
-                        <input type="number" name="edition_number" data-role="input" min="1"
-                               value="<?php echo htmlspecialchars($item->edition_number ?? ''); ?>"
-                               placeholder="ex: 1, 33...">
-                    </div>
-                </div>
+                <?php if ($mode === 'add'): ?>
+                <script>
+                    // Nom et code proposés d'après les choix du formulaire, tant qu'ils ne sont pas saisis à la main
+                    (function () {
+                        const form = document.getElementById('entity-form-main');
+                        const field = function (name) { return form.elements[name]; };
+                        const chosen = function (name) {
+                            const option = field(name) && field(name).selectedOptions ? field(name).selectedOptions[0] : null;
+                            return option && option.value ? option : null;
+                        };
+                        const slug = function (text) {
+                            return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-|-$/g, '');
+                        };
+                        const manual = {};
+                        const fill = function () {
+                            const parent = chosen('parent_edition_id');
+                            const base = parent || chosen('competition_id');
+                            if (!base) return;
+                            const season = parent ? null : chosen('season_id');
+                            const category = field('is_container').value === '1' ? null : chosen('category_id');
+                            const details = [season && season.dataset.code, category && category.textContent.trim()].filter(Boolean);
+                            if (!manual.name) field('name').value = [base.dataset.name].concat(details).join(' ').slice(0, 150);
+                            if (!manual.code) field('code').value = [base.dataset.code].concat(details).map(slug).join('-').slice(0, 50);
+                        };
+                        ['name', 'code'].forEach(function (name) {
+                            field(name).addEventListener('input', function () { manual[name] = this.value !== ''; });
+                        });
+                        form.addEventListener('change', function (event) {
+                            if (!['name', 'code'].includes(event.target.name)) fill();
+                        });
+                        fill();
+                    })();
+                </script>
+                <?php endif; ?>
 
                 <script>
                     (function () {

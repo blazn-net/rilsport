@@ -101,6 +101,9 @@ class CompetitionEdition extends EntityController {
 
             if ($editionData) {
                 $this->editionModel->updateEdition($postData);
+                if ($name !== $editionData['name']) {
+                    $this->editionModel->renameTournaments((int)$editionData['id'], $editionData['name'], $name);
+                }
                 $_SESSION['flash_message'] = $txt['COMPETITION_EDITION_MSG_UPDATED'] ?? 'COMPETITION_EDITION_MSG_UPDATED';
                 return $this->redirect('sport/competition-edition/' . ($editionData['code'] ?? $editionData['id']));
             } else {
@@ -110,6 +113,10 @@ class CompetitionEdition extends EntityController {
                     // Tournoi d'un événement : retour à cet événement, pour créer le suivant
                     if (!empty($postData['parent_edition_id'])) {
                         return $this->redirect('sport/competition-edition/' . $postData['parent_edition_id']);
+                    }
+                    // Événement multi-tournois : sa fiche, pour créer ses tournois
+                    if ($postData['is_container']) {
+                        return $this->redirect('sport/competition-edition/' . $newId);
                     }
                     // Sinon, retour à la fiche de la compétition
                     $comp = $this->competitionModel->getCompetitionById($competitionId);
@@ -158,9 +165,57 @@ class CompetitionEdition extends EntityController {
             'preselectedParentEditionId' => $preselectedParentEditionId ?? null,
             'mode'              => $mode,
             'isAdmin'           => $isAdmin,
+            'error'             => $_SESSION['flash_error']   ?? '',
+            'message'           => $_SESSION['flash_message'] ?? '',
         ];
 
         $this->renderEntity('sport/competition-edition', $data);
+    }
+
+    /**
+     * Création des tournois d'un événement multi-tournois : il suffit de cocher les catégories
+     */
+    public function tournaments($id = null) {
+        $txt = $this->loadLanguages(['sport']);
+        if (!$this->isAdmin()) {
+            \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED');
+        }
+
+        $parent = $this->editionModel->getEditionById((int)$id);
+        if (!$parent || empty($parent['is_container'])) {
+            return $this->redirect('sport/competition-editions');
+        }
+
+        // Catégories qui n'ont pas encore de tournoi : [id => libellé]
+        $used   = array_column($this->editionModel->getSubEditions($parent['id']), 'category_id');
+        $labels = [];
+        foreach ($this->categoryModel->getAllCategories() as $category) {
+            if (!in_array($category['id'], $used)) {
+                $labels[(int)$category['id']] = $txt[$category['text_code']] ?? $category['text_code'];
+            }
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $selected = array_intersect_key($labels, array_flip(array_map('intval', (array)($_POST['category_ids'] ?? []))));
+            if (empty($selected)) {
+                $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_NO_CATEGORY'] ?? 'COMPETITION_EDITION_ERR_NO_CATEGORY';
+                return $this->redirect('sport/competition-edition/tournaments/' . $parent['id']);
+            }
+            $count = $this->editionModel->addTournaments($parent, $selected, $_SESSION['user_id'] ?? null);
+            $_SESSION['flash_message'] = sprintf($txt['COMPETITION_EDITION_MSG_TOURNAMENTS_ADDED'] ?? 'COMPETITION_EDITION_MSG_TOURNAMENTS_ADDED', $count);
+            return $this->redirect('sport/competition-edition/' . $parent['code']);
+        }
+
+        $this->renderEntity('sport/competition-tournaments', [
+            'txt'     => $txt,
+            'title'   => ($txt['COMPETITION_EDITION_NEW_SUB_TOURNAMENT'] ?? 'COMPETITION_EDITION_NEW_SUB_TOURNAMENT') . ' - ' . SITENAME,
+            'parent'  => $parent,
+            'labels'  => $labels,
+            'mode'    => 'add',
+            'isAdmin' => true,
+            'error'   => $_SESSION['flash_error']   ?? '',
+            'message' => $_SESSION['flash_message'] ?? '',
+        ]);
     }
 
     public function delete($id = null) {

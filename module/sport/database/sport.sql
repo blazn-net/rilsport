@@ -964,9 +964,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_VIEW_CLUB_TITLE',      'en', 'Club details'),
 ('SPORT_VIEW_CLUB_TITLE',      'es', 'Ficha del club'),
 
-('CLUB_CODE',                  'fr', 'Code / Identifiant'),
-('CLUB_CODE',                  'en', 'Code / Slug'),
-('CLUB_CODE',                  'es', 'Código / Slug'),
+('CLUB_CODE',                  'fr', 'Code'),
+('CLUB_CODE',                  'en', 'Code'),
+('CLUB_CODE',                  'es', 'Código'),
 
 ('CLUB_NAME',                  'fr', 'Nom officiel'),
 ('CLUB_NAME',                  'en', 'Official Name'),
@@ -1146,9 +1146,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('SPORT_VIEW_TEAM_TITLE',      'en', 'Team Details'),
 ('SPORT_VIEW_TEAM_TITLE',      'es', 'Ficha del Equipo'),
 
-('TEAM_CODE',                  'fr', 'Code / Identifiant'),
-('TEAM_CODE',                  'en', 'Code / Slug'),
-('TEAM_CODE',                  'es', 'Código / Slug'),
+('TEAM_CODE',                  'fr', 'Code'),
+('TEAM_CODE',                  'en', 'Code'),
+('TEAM_CODE',                  'es', 'Código'),
 
 ('TEAM_NAME',                  'fr', 'Nom de l''équipe'),
 ('TEAM_NAME',                  'en', 'Team Name'),
@@ -1800,6 +1800,11 @@ INSERT INTO t_sport_text_key (text_code) VALUES
 ('COMPETITION_EDITION_TYPE_SINGLE'),
 ('COMPETITION_EDITION_TYPE_CONTAINER'),
 ('COMPETITION_EDITION_SUB_TOURNAMENTS'),
+('COMPETITION_EDITION_TOURNAMENTS_HELP'),
+('COMPETITION_EDITION_TOURNAMENTS_NONE_LEFT'),
+('COMPETITION_EDITION_TOURNAMENTS_OTHER'),
+('COMPETITION_EDITION_MSG_TOURNAMENTS_ADDED'),
+('COMPETITION_EDITION_ERR_NO_CATEGORY'),
 ('COMPETITION_EDITION_NEW_SUB_TOURNAMENT'),
 ('COMPETITION_EDITION_MULTI_TOURNAMENTS')
 ON CONFLICT (text_code) DO NOTHING;
@@ -2005,9 +2010,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_VIEW_TITLE','en', 'Edition details'),
 ('COMPETITION_EDITION_VIEW_TITLE','es', 'Ficha de edición'),
 
-('COMPETITION_CODE',             'fr', 'Code / Identifiant'),
-('COMPETITION_CODE',             'en', 'Code / Slug'),
-('COMPETITION_CODE',             'es', 'Código / Slug'),
+('COMPETITION_CODE',             'fr', 'Code'),
+('COMPETITION_CODE',             'en', 'Code'),
+('COMPETITION_CODE',             'es', 'Código'),
 
 ('COMPETITION_NAME',             'fr', 'Nom officiel'),
 ('COMPETITION_NAME',             'en', 'Official Name'),
@@ -2073,9 +2078,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_STATUS',           'en', 'Status'),
 ('COMPETITION_STATUS',           'es', 'Estado'),
 
-('COMPETITION_EDITION_CODE',     'fr', 'Code / Identifiant'),
-('COMPETITION_EDITION_CODE',     'en', 'Code / Slug'),
-('COMPETITION_EDITION_CODE',     'es', 'Código / Slug'),
+('COMPETITION_EDITION_CODE',     'fr', 'Code'),
+('COMPETITION_EDITION_CODE',     'en', 'Code'),
+('COMPETITION_EDITION_CODE',     'es', 'Código'),
 
 ('COMPETITION_EDITION_NAME',     'fr', 'Nom de l''édition'),
 ('COMPETITION_EDITION_NAME',     'en', 'Edition name'),
@@ -2096,9 +2101,9 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_SEASON',   'en', 'Season'),
 ('COMPETITION_EDITION_SEASON',   'es', 'Temporada'),
 
-('COMPETITION_EDITION_PARENT',   'fr', 'Édition parente (sous-compétition)'),
-('COMPETITION_EDITION_PARENT',   'en', 'Parent edition (sub-competition)'),
-('COMPETITION_EDITION_PARENT',   'es', 'Edición padre (sub-competición)'),
+('COMPETITION_EDITION_PARENT',   'fr', 'Édition parente'),
+('COMPETITION_EDITION_PARENT',   'en', 'Parent edition'),
+('COMPETITION_EDITION_PARENT',   'es', 'Edición principal'),
 
 ('COMPETITION_EDITION_NUMBER',   'fr', 'Numéro d''édition'),
 ('COMPETITION_EDITION_NUMBER',   'en', 'Edition number'),
@@ -2256,9 +2261,24 @@ INSERT INTO t_sport_text (text_code, lang_code, text_label) VALUES
 ('COMPETITION_EDITION_TYPE_CONTAINER',  'en', 'Multi-tournament event'),
 ('COMPETITION_EDITION_TYPE_CONTAINER',  'es', 'Evento multi-torneo'),
 
-('COMPETITION_EDITION_SUB_TOURNAMENTS', 'fr', 'Tournois de cet événement'),
-('COMPETITION_EDITION_SUB_TOURNAMENTS', 'en', 'Tournaments in this event'),
-('COMPETITION_EDITION_SUB_TOURNAMENTS', 'es', 'Torneos de este evento'),
+('COMPETITION_EDITION_TOURNAMENTS_HELP', 'fr', 'Cochez les catégories à créer. Le nom, le code, la saison et le statut viennent de l''édition parente.'),
+('COMPETITION_EDITION_TOURNAMENTS_HELP', 'en', 'Tick the categories to create. The name, code, season and status come from the parent edition.'),
+('COMPETITION_EDITION_TOURNAMENTS_HELP', 'es', 'Marque las categorías que desea crear. El nombre, el código, la temporada y el estado vienen de la edición principal.'),
+('COMPETITION_EDITION_TOURNAMENTS_NONE_LEFT', 'fr', 'Toutes les catégories ont déjà un tournoi.'),
+('COMPETITION_EDITION_TOURNAMENTS_NONE_LEFT', 'en', 'Every category already has a tournament.'),
+('COMPETITION_EDITION_TOURNAMENTS_NONE_LEFT', 'es', 'Todas las categorías ya tienen un torneo.'),
+('COMPETITION_EDITION_TOURNAMENTS_OTHER', 'fr', 'Créer un tournoi avec le formulaire complet'),
+('COMPETITION_EDITION_TOURNAMENTS_OTHER', 'en', 'Create a tournament with the full form'),
+('COMPETITION_EDITION_TOURNAMENTS_OTHER', 'es', 'Crear un torneo con el formulario completo'),
+('COMPETITION_EDITION_MSG_TOURNAMENTS_ADDED', 'fr', 'Tournois créés : %d'),
+('COMPETITION_EDITION_MSG_TOURNAMENTS_ADDED', 'en', 'Tournaments created: %d'),
+('COMPETITION_EDITION_MSG_TOURNAMENTS_ADDED', 'es', 'Torneos creados: %d'),
+('COMPETITION_EDITION_ERR_NO_CATEGORY', 'fr', 'Cochez au moins une catégorie.'),
+('COMPETITION_EDITION_ERR_NO_CATEGORY', 'en', 'Tick at least one category.'),
+('COMPETITION_EDITION_ERR_NO_CATEGORY', 'es', 'Marque al menos una categoría.'),
+('COMPETITION_EDITION_SUB_TOURNAMENTS', 'fr', 'Tournois'),
+('COMPETITION_EDITION_SUB_TOURNAMENTS', 'en', 'Tournaments'),
+('COMPETITION_EDITION_SUB_TOURNAMENTS', 'es', 'Torneos'),
 
 ('COMPETITION_EDITION_NEW_SUB_TOURNAMENT','fr', 'Nouveau tournoi'),
 ('COMPETITION_EDITION_NEW_SUB_TOURNAMENT','en', 'New tournament'),
