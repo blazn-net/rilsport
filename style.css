@@ -543,15 +543,18 @@ table[data-role="table"] {
     }
 }
 
-/* Téléphone en paysage : pied de page réduit, pour laisser la hauteur au contenu */
-@media screen and (max-height: 500px) {
-    .navview-content > footer {
-        padding: 4px 16px !important;
-    }
-    .navview-content > footer p {
-        margin: 0 !important;
-        font-size: 0.75rem;
-    }
+/* Pied de page discret : une petite ligne grise, sans bandeau */
+.site-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding: 4px 16px;
+    text-align: center;
+}
+.site-footer p {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: #6b7280;
 }
 
 /* Bloc repliable des fiches : Infos, audit (info_block.php), même aspect que les filtres des listes */

@@ -21,9 +21,7 @@ $compCodeOrId    = !empty($edition->competition_code) ? htmlspecialchars($editio
 // is_container : édition chapeau qui regroupe plusieurs sous-tournois (ex: Roland Garros 2024)
 $isContainer = !empty($edition->is_container);
 
-$backUrl = !empty($compCodeOrId)
-    ? URLROOT . '/sport/competition/' . $compCodeOrId
-    : URLROOT . '/sport/competition-editions';
+$backUrl = URLROOT . '/' . $data['back']['route'];
 
 $cancelUrl = $editionCodeOrId
     ? URLROOT . '/sport/competition-edition/' . $editionCodeOrId
@@ -37,6 +35,7 @@ $formConfig = [
     'viewTitle'      => 'Fiche de l\'édition : ' . htmlspecialchars($edition->name ?? ''),
     'editTitle'      => $data['txt']['COMPETITION_EDITION_EDIT_TITLE'] ?? 'COMPETITION_EDITION_EDIT_TITLE',
     'addTitle'       => $data['txt']['COMPETITION_EDITION_ADD_TITLE'] ?? 'COMPETITION_EDITION_ADD_TITLE',
+    'listTitle'      => $data['back']['title'],
     'backUrl'        => $backUrl,
     'editUrl'        => $editionCodeOrId ? URLROOT . '/sport/competition-edition/edit/' . $editionCodeOrId : null,
     'cancelUrl'      => $cancelUrl,

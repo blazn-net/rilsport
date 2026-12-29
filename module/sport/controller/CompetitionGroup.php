@@ -32,7 +32,7 @@ class CompetitionGroup extends Controller {
 
         if ($id !== null && $id !== '') {
             $groupData = $this->groupModel->getGroupById((int)$id);
-            if (!$groupData) { return $this->redirect('sport/competition-editions'); }
+            if (!$groupData) { return $this->redirect('sport/competitions'); }
             $entries = $this->groupModel->getEntriesByGroup($groupData['id']);
         }
 
@@ -46,7 +46,7 @@ class CompetitionGroup extends Controller {
 
             if (empty($name) || empty($phaseId)) {
                 $_SESSION['flash_error'] = $txt['COMPETITION_GROUP_ERR_MISSING'] ?? 'COMPETITION_GROUP_ERR_MISSING';
-                return $this->redirect($groupData ? 'sport/competition-group/edit/' . $groupData['id'] : 'sport/competition-group');
+                return $this->redirect($groupData ? 'sport/competition-group/edit/' . $groupData['id'] : 'sport/competition-group?phase_id=' . $phaseId);
             }
 
             $postData = [
@@ -72,7 +72,7 @@ class CompetitionGroup extends Controller {
                     return $this->redirect('sport/competition-phase/' . $phaseId);
                 }
                 $_SESSION['flash_error'] = 'Erreur lors de la creation.';
-                return $this->redirect('sport/competition-group');
+                return $this->redirect('sport/competition-group?phase_id=' . $phaseId);
             }
         }
 
@@ -125,7 +125,7 @@ class CompetitionGroup extends Controller {
         if (!$isAdmin || !$id) { \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $group     = $this->groupModel->getGroupById((int)$id);
-        $returnUrl = $group ? 'sport/competition-phase/' . $group['phase_id'] : 'sport/competition-editions';
+        $returnUrl = $group ? 'sport/competition-phase/' . $group['phase_id'] : 'sport/competitions';
 
         $force  = isset($_GET['force']) && $_GET['force'] == 1;
         $userId = $_SESSION['user_id'] ?? null;

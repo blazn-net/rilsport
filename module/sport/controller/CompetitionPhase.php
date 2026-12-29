@@ -29,7 +29,7 @@ class CompetitionPhase extends Controller {
 
         if ($id !== null && $id !== '') {
             $phaseData = $this->phaseModel->getPhaseById((int)$id);
-            if (!$phaseData) { return $this->redirect('sport/competition-editions'); }
+            if (!$phaseData) { return $this->redirect('sport/competitions'); }
             $groups = $this->phaseModel->getGroupsByPhase($phaseData['id']);
             $rounds = $this->phaseModel->getRoundsByPhase($phaseData['id']);
         }
@@ -45,7 +45,7 @@ class CompetitionPhase extends Controller {
 
             if (empty($name) || empty($editionId)) {
                 $_SESSION['flash_error'] = $txt['COMPETITION_PHASE_ERR_MISSING'] ?? 'COMPETITION_PHASE_ERR_MISSING';
-                return $this->redirect($phaseData ? 'sport/competition-phase/edit/' . $phaseData['id'] : 'sport/competition-phase');
+                return $this->redirect($phaseData ? 'sport/competition-phase/edit/' . $phaseData['id'] : 'sport/competition-phase?edition_id=' . $editionId);
             }
 
             // Dates calculées à partir des matchs : absentes du formulaire, les dates prévues sont gardées
@@ -82,7 +82,7 @@ class CompetitionPhase extends Controller {
                     return $this->redirect('sport/competition-edition/' . $editionId);
                 }
                 $_SESSION['flash_error'] = 'Erreur lors de la creation.';
-                return $this->redirect('sport/competition-phase');
+                return $this->redirect('sport/competition-phase?edition_id=' . $editionId);
             }
         }
 
@@ -122,7 +122,7 @@ class CompetitionPhase extends Controller {
         if (!$isAdmin || !$id) { \Core\ErrorPage::show(403, $txt['USER_ERR_UNAUTHORIZED'] ?? 'USER_ERR_UNAUTHORIZED'); }
 
         $phase     = $this->phaseModel->getPhaseById((int)$id);
-        $returnUrl = $phase ? 'sport/competition-edition/' . $phase['edition_id'] : 'sport/competition-editions';
+        $returnUrl = $phase ? 'sport/competition-edition/' . $phase['edition_id'] : 'sport/competitions';
 
         $force  = isset($_GET['force']) && $_GET['force'] == 1;
         $userId = $_SESSION['user_id'] ?? null;

@@ -32,7 +32,7 @@ class CompetitionEdition extends EntityController {
             [$this->editionModel, 'getEditionById'],
             $id,
             'sport/competition-edition',
-            'sport/competition-editions',
+            'sport/competitions',
             $action
         );
 
@@ -52,16 +52,21 @@ class CompetitionEdition extends EntityController {
             $name          = trim($_POST['name'] ?? '');
             $competitionId = !empty($_POST['competition_id']) ? (int)$_POST['competition_id'] : 0;
 
+            // En cas d'erreur : retour au même formulaire, avec sa compétition et son édition parente
+            $formRoute = $editionData
+                ? 'sport/competition-edition/edit/' . ($editionData['code'] ?? $editionData['id'])
+                : 'sport/competition-edition?competition_id=' . $competitionId . '&parent_edition_id=' . (int)($_POST['parent_edition_id'] ?? 0);
+
             if (empty($code) || empty($name) || empty($competitionId)) {
                 $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_MISSING_FIELDS'] ?? 'COMPETITION_EDITION_ERR_MISSING_FIELDS';
-                return $this->redirect($editionData ? 'sport/competition-edition/edit/' . ($editionData['code'] ?? $editionData['id']) : 'sport/competition-edition');
+                return $this->redirect($formRoute);
             }
 
             if (!$editionData) {
                 $existing = $this->editionModel->getEditionByCode($code);
                 if ($existing) {
                     $_SESSION['flash_error'] = $txt['COMPETITION_EDITION_ERR_CODE_EXISTS'] ?? 'COMPETITION_EDITION_ERR_CODE_EXISTS';
-                    return $this->redirect('sport/competition-edition');
+                    return $this->redirect($formRoute);
                 }
             }
 
@@ -77,9 +82,7 @@ class CompetitionEdition extends EntityController {
             // Contrôlé aussi dans le navigateur (footer.php), sans perte de la saisie
             if (!empty($_POST['date_start']) && !empty($_POST['date_end']) && $_POST['date_start'] > $_POST['date_end']) {
                 $_SESSION['flash_error'] = $txt['SPORT_ERR_DATES_INVALID'] ?? 'SPORT_ERR_DATES_INVALID';
-                return $this->redirect($editionData
-                    ? 'sport/competition-edition/edit/' . ($editionData['code'] ?? $editionData['id'])
-                    : 'sport/competition-edition?competition_id=' . $competitionId . '&parent_edition_id=' . (int)($_POST['parent_edition_id'] ?? 0));
+                return $this->redirect($formRoute);
             }
 
             $postData = [
@@ -123,7 +126,7 @@ class CompetitionEdition extends EntityController {
                     return $this->redirect('sport/competition/' . (!empty($comp['code']) ? $comp['code'] : $competitionId));
                 } else {
                     $_SESSION['flash_error'] = 'Erreur lors de la creation.';
-                    return $this->redirect('sport/competition-edition');
+                    return $this->redirect($formRoute);
                 }
             }
         }
@@ -142,6 +145,18 @@ class CompetitionEdition extends EntityController {
         }
         if ($competitionIdUsed) {
             $parentCandidates = $this->editionModel->getParentEditionCandidates($competitionIdUsed, $editionData ? $editionData['id'] : null);
+        }
+
+        // Bouton Retour : l'événement pour un de ses tournois, sinon la compétition
+        $backParentId = $editionData ? $editionData['parent_edition_id'] : $preselectedParentEditionId;
+        $backParent   = $backParentId ? $this->editionModel->getEditionById((int)$backParentId) : null;
+        $backCompetition = $competitionIdUsed ? $this->competitionModel->getCompetitionById($competitionIdUsed) : null;
+        if ($backParent) {
+            $back = ['route' => 'sport/competition-edition/' . $backParent['code'], 'title' => $backParent['name']];
+        } elseif ($backCompetition) {
+            $back = ['route' => 'sport/competition/' . ($backCompetition['code'] ?: $backCompetition['id']), 'title' => $backCompetition['name']];
+        } else {
+            $back = ['route' => 'sport/competitions', 'title' => $txt['COMPETITION_NAV_COMPETITIONS'] ?? 'COMPETITION_NAV_COMPETITIONS'];
         }
 
         $title = $id
@@ -163,6 +178,7 @@ class CompetitionEdition extends EntityController {
             'parentCandidates'  => $parentCandidates,
             'preselectedCompetitionId'  => $preselectedCompetitionId,
             'preselectedParentEditionId' => $preselectedParentEditionId ?? null,
+            'back'              => $back,
             'mode'              => $mode,
             'isAdmin'           => $isAdmin,
             'error'             => $_SESSION['flash_error']   ?? '',
@@ -183,7 +199,7 @@ class CompetitionEdition extends EntityController {
 
         $parent = $this->editionModel->getEditionById((int)$id);
         if (!$parent || empty($parent['is_container'])) {
-            return $this->redirect('sport/competition-editions');
+            return $this->redirect('sport/competitions');
         }
 
         // Une ligne par catégorie : tournois existants et nom court proposé (« Mixte », puis « Mixte 2 »...)
@@ -243,7 +259,7 @@ class CompetitionEdition extends EntityController {
         $edition    = $this->editionModel->getEditionById((int)$id);
         $returnUrl  = (isset($_GET['return']) && $_GET['return'] === 'list') 
             ? 'sport/competition-editions' 
-            : ($edition ? 'sport/competition/' . $edition['competition_id'] : 'sport/competition-editions');
+            : ($edition ? 'sport/competition/' . $edition['competition_id'] : 'sport/competitions');
 
         $force  = isset($_GET['force']) && $_GET['force'] == 1;
         $userId = $_SESSION['user_id'] ?? null;
@@ -273,7 +289,7 @@ class CompetitionEdition extends EntityController {
         $edition    = $this->editionModel->getEditionById((int)$id);
         $returnUrl  = (isset($_GET['return']) && $_GET['return'] === 'list')
             ? 'sport/competition-editions'
-            : ($edition ? 'sport/competition/' . $edition['competition_id'] : 'sport/competition-editions');
+            : ($edition ? 'sport/competition/' . $edition['competition_id'] : 'sport/competitions');
 
         $userId = $_SESSION['user_id'] ?? null;
         $this->editionModel->activateEdition((int)$id, $userId);

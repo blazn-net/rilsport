@@ -1,3 +1,8 @@
+<?php
+// Boutons Retour et Annuler : élément parent, sinon la liste des compétitions
+$parentId = (int)($data['group']->phase_id ?? $data['phaseData']['id'] ?? 0);
+$backUrl  = URLROOT . ($parentId ? '/sport/competition-phase/' . $parentId : '/sport/competitions');
+?>
 <!-- Fiche / Formulaire Groupe de competition -->
 <main class="p-4" style="margin-top: 60px;">
 
@@ -35,7 +40,7 @@
                     <span class="mif-pencil mr-1"></span><?php echo $data['txt']['SYS_BTN_EDIT'] ?? 'SYS_BTN_EDIT'; ?>
                 </a>
             <?php endif; ?>
-            <a href="<?php echo URLROOT; ?>/sport/competition-phase/<?php echo (int)($data['group']->phase_id ?? $data['phaseData']['id'] ?? 0); ?>" class="button secondary">
+            <a href="<?php echo $backUrl; ?>" class="button secondary">
                 <span class="mif-arrow-left mr-1"></span><?php echo $data['txt']['SYS_BTN_BACK'] ?? 'SYS_BTN_BACK'; ?>
             </a>
         </div>
@@ -216,7 +221,7 @@
                     <button type="submit" class="button primary mr-2" id="group-submit">
                         <span class="mif-checkmark mr-1"></span><?php echo !empty($data['group']) ? ($data['txt']['SYS_BTN_SAVE'] ?? 'SYS_BTN_SAVE') : 'Creer'; ?>
                     </button>
-                    <a href="<?php echo URLROOT; ?>/sport/competition-phase/<?php echo (int)($data['group']->phase_id ?? $data['phaseData']['id'] ?? 0); ?>" class="button secondary">
+                    <a href="<?php echo $backUrl; ?>" class="button secondary">
                         <span class="mif-cancel mr-1"></span><?php echo $data['txt']['SYS_BTN_CANCEL'] ?? 'SYS_BTN_CANCEL'; ?>
                     </a>
                 </div>

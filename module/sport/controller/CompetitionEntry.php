@@ -30,11 +30,11 @@ class CompetitionEntry extends Controller {
         }
 
         if (!$editionId) {
-            return $this->redirect('sport/competition-editions');
+            return $this->redirect('sport/competitions');
         }
 
         $editionData = $this->editionModel->getEditionById((int)$editionId);
-        if (!$editionData) { return $this->redirect('sport/competition-editions'); }
+        if (!$editionData) { return $this->redirect('sport/competitions'); }
 
         // POST : inscription(s)
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
